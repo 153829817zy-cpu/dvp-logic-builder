@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD - EDC DVP 逻辑核查自动构建系统</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --code-bg: #f1f5f9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 0;
+  }
+  .cover {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #3b82f6 100%);
+    color: white;
+    padding: 80px 40px 60px;
+    text-align: center;
+  }
+  .cover h1 { font-size: 2.4rem; margin-bottom: 12px; letter-spacing: 1px; }
+  .cover .subtitle { font-size: 1.1rem; opacity: 0.85; margin-bottom: 30px; }
+  .cover .meta { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; font-size: 0.9rem; opacity: 0.8; }
+  .cover .meta div { display: flex; align-items: center; gap: 6px; }
+  .cover .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; margin-top: 20px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  .toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .toc h2 { font-size: 1.2rem; margin-bottom: 16px; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--primary); text-decoration: none; transition: color 0.2s; }
+  .toc a:hover { color: #1d4ed8; text-decoration: underline; }
+
+  section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.5rem;
+    color: var(--text);
+    border-left: 4px solid var(--primary);
+    padding-left: 14px;
+    margin-bottom: 20px;
+  }
+  section h3 {
+    font-size: 1.15rem;
+    color: var(--text);
+    margin: 24px 0 12px;
+  }
+  section h4 {
+    font-size: 1rem;
+    color: var(--text-light);
+    margin: 16px 0 8px;
+  }
+  section p { margin-bottom: 12px; }
+  section ul, section ol { padding-left: 22px; margin-bottom: 12px; }
+  section li { margin: 4px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+  th { background: var(--primary-light); color: var(--text); font-weight: 600; text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  td { padding: 10px 14px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) { background: #f8fafc; }
+
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; font-family: 'Fira Code', 'Consolas', monospace; color: #be185d; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; margin: 14px 0; font-size: 0.85rem; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-left: 4px solid;
+  }
+  .callout-info { background: #eff6ff; border-color: #3b82f6; }
+  .callout-warn { background: #fffbeb; border-color: #f59e0b; }
+  .callout-success { background: #f0fdf4; border-color: #22c55e; }
+  .callout-danger { background: #fef2f2; border-color: #ef4444; }
+
+  .flow-diagram { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0; text-align: center; }
+  .flow-step { display: inline-block; background: var(--primary); color: white; padding: 8px 18px; border-radius: 6px; font-size: 0.88rem; margin: 4px 2px; }
+  .flow-arrow { color: var(--text-light); margin: 0 4px; font-size: 1.2rem; }
+  .flow-step.alt { background: var(--success); }
+  .flow-step.warn { background: var(--warning); }
+  .flow-step.danger { background: var(--danger); }
+
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 500; }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-green { background: #dcfce7; color: #15803d; }
+  .tag-orange { background: #fef3c7; color: #b45309; }
+  .tag-red { background: #fee2e2; color: #b91c1c; }
+  .tag-gray { background: #f1f5f9; color: #475569; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+  .card h4 { margin-bottom: 8px; color: var(--primary); }
+
+  .footer { text-align: center; padding: 30px; color: var(--text-light); font-size: 0.85rem; }
+
+  @media (max-width: 768px) {
+    .container { padding: 20px 12px; }
+    section { padding: 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .cover { padding: 40px 20px; }
+    .cover h1 { font-size: 1.6rem; }
+  }
+
+  @media print {
+    body { background: white; }
+    section { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+    .cover { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 封面 -->
+<div class="cover">
+  <h1>EDC DVP 逻辑核查自动构建系统</h1>
+  <div class="subtitle">产品需求文档（PRD）</div>
+  <div class="meta">
+    <div>📅 版本：V1.0</div>
+    <div>📅 日期：2026-06-25</div>
+    <div>👤 状态：已落地</div>
+  </div>
+  <div class="badge">临床试验 EDC 2.0 · DVP 自动分类 · RDMP 规则推送</div>
+</div>
+
+<div class="container">
+
+<!-- 目录 -->
+<div class="toc">
+  <h2>📋 目录</h2>
+  <ol>
+    <li><a href="#s1">项目概述</a></li>
+    <li><a href="#s2">业务背景与痛点</a></li>
+    <li><a href="#s3">核心业务逻辑</a></li>
+    <li><a href="#s4">系统架构</a></li>
+    <li><a href="#s5">功能模块详细设计</a></li>
+    <li><a href="#s6">关键技术方案</a></li>
+    <li><a href="#s7">数据流与接口设计</a></li>
+    <li><a href="#s8">降级容错策略</a></li>
+    <li><a href="#s9">非功能性需求</a></li>
+    <li><a href="#s10">部署与运维</a></li>
+  </ol>
+</div>
+
+<!-- 1. 项目概述 -->
+<section id="s1">
+  <h2>1. 项目概述</h2>
+  <p>本系统是一套面向<strong>临床试验 EDC（Electronic Data Capture）系统</strong>的 <strong>DVP（Data Verification Plan）逻辑核查规则自动构建工具</strong>。核心价值在于：</p>
+  <ul>
+    <li>读取 DVP Excel 核查计划 → 通过 AI（大模型 LLM）智能识别核查类型 → 自动生成 EDC 2.0 逻辑核查规则表达式 → 推送到 RDMP 平台正式创建规则</li>
+    <li>将原本需要 DBD（数据库设计师）<strong>手工逐条编写</strong>的逻辑核查规则，转化为<strong>AI 辅助自动生成 + 人工审核确认</strong>的半自动化流程</li>
+  </ul>
+  <div class="callout callout-info">
+    <strong>一句话定位：</strong>读取 DVP → AI 分类 → 生成规则表达式 → 推送 RDMP 创建，替代纯手工编写逻辑核查规则的工作模式。
+  </div>
+
+  <h3>核心指标</h3>
+  <table>
+    <tr><th>维度</th><th>指标</th></tr>
+    <tr><td>AI 分类准确率</td><td>必填/条件必填类 ≥ 95%（可全自动生成表达式）</td></tr>
+    <tr><td>处理速度</td><td>单批 DVP 条目 AI 分类 ~10 秒（LLM 方案），规则生成 < 1 秒</td></tr>
+    <tr><td>人工介入率</td><td>必填/条件必填类 0%，比较/自定义类 100%（需人工完善表达式）</td></tr>
+    <tr><td>端到端流程</td><td>DVP 上传 → 预览解析 → 本地构建 → RDMP 试运行 → 正式推送创建</td></tr>
+  </table>
+</section>
+
+<!-- 2. 业务背景 -->
+<section id="s2">
+  <h2>2. 业务背景与痛点</h2>
+
+  <h3>2.1 现状</h3>
+  <p>在临床试验中，EDC 系统需要配置大量<strong>逻辑核查规则（Edit Checks）</strong>来保障数据质量。这些规则来源于 DVP（数据核查计划），传统流程为：</p>
+  <div class="flow-diagram">
+    <span class="flow-step">DBD 阅读 DVP</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">逐条理解核查意图</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step warn">手工编写规则表达式</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step warn">在 EDC 平台手动录入</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">测试验证</span>
+  </div>
+
+  <h3>2.2 痛点</h3>
+  <table>
+    <tr><th>痛点</th><th>描述</th><th>影响</th></tr>
+    <tr>
+      <td><span class="tag tag-red">效率低</span></td>
+      <td>DBD 需逐条阅读 DVP、理解核查意图、手写表达式</td>
+      <td>一个项目几十到上百条规则，耗时数天</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-orange">易出错</span></td>
+      <td>手工编写表达式容易拼写错误、逻辑遗漏</td>
+      <td>规则质量问题，需多轮测试返工</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-orange">依赖经验</span></td>
+      <td>不同 DBD 对同一 DVP 条目的理解可能不同</td>
+      <td>规则一致性差，质量参差不齐</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-gray">重复劳动</span></td>
+      <td>必填核查、条件必填核查等常见类型高度模板化</td>
+      <td>大量重复性手工劳动，浪费人力</td>
+    </tr>
+  </table>
+
+  <h3>2.3 解决方案</h3>
+  <p>本系统通过 <strong>AI 大模型 + 规则模板引擎</strong> 自动化上述流程：</p>
+  <div class="flow-diagram">
+    <span class="flow-step">上传 DVP Excel</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step alt">AI 自动分类核查类型</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step alt">自动生成规则表达式</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">人工审核</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step alt">一键推送 RDMP</span>
+  </div>
+</section>
+
+<!-- 3. 核心业务逻辑 -->
+<section id="s3">
+  <h2>3. 核心业务逻辑</h2>
+
+  <h3>3.1 DVP 核查类型分类体系</h3>
+  <p>系统将 DVP 核查条目分为 4 类，不同类型的自动化程度不同：</p>
+  <table>
+    <tr><th>类型</th><th>标识</th><th>描述</th><th>示例</th><th>自动化</th></tr>
+    <tr>
+      <td><strong>必填核查</strong></td>
+      <td><code>REQUIRED</code></td>
+      <td>字段不能缺失</td>
+      <td>[知情同意书签署日期]不能缺失</td>
+      <td><span class="tag tag-green">全自动</span></td>
+    </tr>
+    <tr>
+      <td><strong>条件必填核查</strong></td>
+      <td><code>CONDITIONAL_REQUIRED</code></td>
+      <td>满足条件时字段不能为空</td>
+      <td>[性别]为<男>，[怀孕检测]不能缺失</td>
+      <td><span class="tag tag-green">全自动</span></td>
+    </tr>
+    <tr>
+      <td><strong>比较/范围核查</strong></td>
+      <td><code>COMPARISON</code></td>
+      <td>涉及大于、小于、区间、日期比较</td>
+      <td>[结束日期]不能早于[开始日期]</td>
+      <td><span class="tag tag-orange">需人工</span></td>
+    </tr>
+    <tr>
+      <td><strong>自定义逻辑核查</strong></td>
+      <td><code>CUSTOM</code></td>
+      <td>复杂跨表单/跨字段逻辑</td>
+      <td>多字段联合判断、跨访视校验</td>
+      <td><span class="tag tag-orange">需人工</span></td>
+    </tr>
+  </table>
+
+  <h3>3.2 四步渐进式工作流</h3>
+  <p>系统采用<strong>渐进式确认</strong>设计，每一步都可回退、可预览：</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>① 预览解析</h4>
+      <p>上传 DVP Excel → openpyxl 解析 → AI 分类核查类型 → 展示分类结果和统计</p>
+      <p><strong>不持久化</strong>，仅预览。用户可检查 AI 分类是否正确。</p>
+    </div>
+    <div class="card">
+      <h4>② 本地构建草案</h4>
+      <p>基于分类结果 → 规则模板引擎生成 EDC 表达式 → 存储到构建历史</p>
+      <p>必填/条件必填类<strong>全自动生成</strong> <code>notna()</code> 表达式；比较/自定义类标记"需人工完善"。</p>
+    </div>
+    <div class="card">
+      <h4>③ RDMP 试运行</h4>
+      <p>将规则表达式发送到 RDMP 平台<strong>仅做语法校验</strong>，不实际创建规则</p>
+      <p>用于确认表达式语法正确、字段 OID 可解析。</p>
+    </div>
+    <div class="card">
+      <h4>④ 推送到 RDMP 创建</h4>
+      <p>试运行通过后 → 正式调用 RDMP API 创建逻辑核查规则</p>
+      <p>规则在 RDMP 平台可见、可启用。</p>
+    </div>
+  </div>
+
+  <h3>3.3 规则生成模板引擎</h3>
+  <p>规则生成器（<code>rule_generator.py</code>）根据分类类型使用不同模板：</p>
+  <table>
+    <tr><th>类型</th><th>生成逻辑</th><th>表达式示例</th></tr>
+    <tr>
+      <td><code>REQUIRED</code></td>
+      <td>目标字段 → <code>notna()</code></td>
+      <td><code>notna(${field_oid})</code></td>
+    </tr>
+    <tr>
+      <td><code>CONDITIONAL_REQUIRED</code></td>
+      <td>条件字段 == 条件值 → 目标字段 <code>notna()</code></td>
+      <td><code>eq(${cond_field}, ${cond_value}) → notna(${target_field})</code></td>
+    </tr>
+    <tr>
+      <td><code>COMPARISON</code></td>
+      <td>标记"需人工"，保留原始 DVP 描述供 DBD 参考</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>CUSTOM</code></td>
+      <td>标记"需人工"，保留原始 DVP 描述供 DBD 参考</td>
+      <td>—</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-success">
+    <strong>设计理念：</strong>能自动的自动做（必填/条件必填），不能自动的留好上下文（原始描述、目标字段、条件字段），让 DBD 只需"填空"而非"从零写"。
+  </div>
+
+  <h3>3.4 RDMP 对象智能解析</h3>
+  <p>规则表达式中的字段需要使用 RDMP 的 OID（Object Identifier），系统通过<strong>评分匹配算法</strong>自动将 DVP 中的中文字段标签映射到 RDMP 字段 OID：</p>
+  <table>
+    <tr><th>匹配策略</th><th>评分</th><th>说明</th></tr>
+    <tr><td>精确匹配</td><td>100 分</td><td>字段标签完全一致</td></tr>
+    <tr><td>包含匹配</td><td>60 分</td><td>目标标签包含搜索词</td></tr>
+    <tr><td>表单加分</td><td>+10 分</td><td>同属一个表单</td></tr>
+    <tr><td>访视加分</td><td>+5 分</td><td>同属一个访视</td></tr>
+  </table>
+  <p>同时支持<strong>CodeList 条件值自动映射</strong>：如 DVP 中写「是」，系统自动映射到 RDMP CodeList 中的 <code>1</code> 或 <code>Y</code>，通过语法校验接口试错确认。</p>
+</section>
+
+<!-- 4. 系统架构 -->
+<section id="s4">
+  <h2>4. 系统架构</h2>
+
+  <h3>4.1 技术栈</h3>
+  <table>
+    <tr><th>层级</th><th>技术</th><th>说明</th></tr>
+    <tr><td>前端</td><td>Vue 3 + Vite + Element Plus</td><td>单页应用，组件化开发</td></tr>
+    <tr><td>后端</td><td>Python Flask + Flask-CORS</td><td>RESTful API，轻量级 Web 框架</td></tr>
+    <tr><td>数据存储</td><td>MongoDB（mongoengine）+ JSON 文件</td><td>双存储模式，MongoDB 不可用时文件兜底</td></tr>
+    <tr><td>AI 分类</td><td>大模型 LLM（OpenAI 兼容接口）</td><td>火山引擎豆包 / OpenAI / Anthropic 等</td></tr>
+    <tr><td>验证码识别</td><td>视觉大模型（图片识别）</td><td>支持 OpenAI Vision / Anthropic 格式</td></tr>
+    <tr><td>Excel 解析</td><td>openpyxl</td><td>轻量级 xlsx 读取，无 pandas 依赖</td></tr>
+    <tr><td>RDMP 对接</td><td>REST API（requests）</td><td>标准 HTTP 调用，token 鉴权</td></tr>
+    <tr><td>密码加密</td><td>AES-ECB + MD5（CryptoJS 兼容）</td><td>与 RDMP 前端加密方式对齐</td></tr>
+  </table>
+
+  <h3>4.2 架构图</h3>
+  <pre><code>┌─────────────────────────────────────────────────────────┐
+│                     前端 (Vue 3 + Vite)                    │
+│  ┌──────────┐ ┌───────────┐ ┌──────────┐ ┌─────────────┐  │
+│  │ 项目管理  │ │ 构建面板   │ │ 系统设置  │ │ 规则编辑器   │  │
+│  └─────┬────┘ └─────┬─────┘ └─────┬────┘ └──────┬──────┘  │
+│        └────────────┴────────────┴─────────────┘          │
+│                         Axios HTTP                        │
+└─────────────────────────┬─────────────────────────────────┘
+                          │
+┌─────────────────────────┴─────────────────────────────────┐
+│                  后端 (Flask REST API)                     │
+│                                                           │
+│  ┌──────────┐ ┌───────────┐ ┌──────────┐ ┌────────────┐  │
+│  │ 项目管理  │ │ DVP 解析   │ │ 规则生成  │ │ RDMP 推送   │  │
+│  │          │ │ + AI 分类  │ │ + 模板引擎│ │ + 对象解析  │  │
+│  └──────┬───┘ └─────┬─────┘ └─────┬────┘ └──────┬─────┘  │
+│         │           │             │              │        │
+│  ┌──────┴───────────┴─────────────┴──────────────┴─────┐  │
+│  │              配置层 & 存储层                          │  │
+│  │  account_config  llm_configs  agent_config  projects │  │
+│  │  (JSON 文件)     (JSON 文件)  (JSON 文件)   (JSON)    │  │
+│  └─────────────────────────────────────────────────────┘  │
+└──────────┬────────────────┬───────────────────┬───────────┘
+           │                │                   │
+     ┌─────┴─────┐   ┌──────┴──────┐    ┌──────┴──────┐
+     │  LLM API  │   │  MongoDB    │    │  RDMP API   │
+     │ (火山引擎) │   │ (可选)      │    │ (REST API)  │
+     └───────────┘   └─────────────┘    └─────────────┘
+</code></pre>
+
+  <h3>4.3 项目目录结构</h3>
+  <pre><code>backend/
+├── app.py                    # Flask 主应用，路由定义
+├── config.py                 # 环境配置
+├── .env                      # 环境变量
+├── data/                     # JSON 文件存储
+│   ├── account_config.json   # RDMP 账号 & token
+│   ├── llm_configs.json      # 大模型配置列表
+│   ├── agent_config.json     # Cursor/分类配置
+│   └── projects_index.json   # 项目索引
+├── services/
+│   ├── dvp_parser.py         # DVP Excel 解析 + AI 分类
+│   ├── rule_generator.py     # 规则模板引擎
+│   ├── rdmp_client.py        # RDMP API 客户端
+│   ├── rdmp_sync.py          # RDMP 数据同步
+│   ├── rdmp_rule_pusher.py   # 规则推送 RDMP
+│   ├── rdmp_login.py         # RDMP 登录（验证码）
+│   ├── rdmp_password_crypto.py # 密码 AES 加密
+│   ├── object_resolver.py    # RDMP 对象 OID 解析
+│   ├── captcha_llm.py        # 验证码 LLM 识别
+│   ├── llm_invoke.py         # LLM 通用调用
+│   ├── project_init.py       # 项目初始化
+│   ├── project_store.py      # 项目存储管理
+│   └── cursor_agent_service.py # Cursor SDK（备选）
+├── models/
+│   ├── account_config_store.py  # 账号配置存储
+│   ├── llm_config_store.py      # LLM 配置存储
+│   └── agent_config_store.py    # Agent 配置存储
+└── tmp/                      # 项目数据目录
+
+frontend/
+├── src/
+│   ├── App.vue
+│   ├── main.js
+│   ├── api/
+│   │   ├── index.js          # API 接口定义
+│   │   └── request.js        # Axios 封装
+│   └── components/
+│       ├── ProjectPanel.vue       # 项目管理
+│       ├── BuilderPanel.vue       # 构建面板（核心）
+│       ├── AccountSettingsPanel.vue # 系统设置
+│       └── RuleEditDialog.vue     # 规则编辑
+</code></pre>
+</section>
+
+<!-- 5. 功能模块详细设计 -->
+<section id="s5">
+  <h2>5. 功能模块详细设计</h2>
+
+  <h3>5.1 项目管理模块</h3>
+  <table>
+    <tr><th>功能</th><th>描述</th></tr>
+    <tr><td>创建项目</td><td>填写项目名称 → 选择 RDMP 项目 → 系统自动同步表单/字段/规则/访视数据到本地</td></tr>
+    <tr><td>项目列表</td><td>展示所有项目，含初始化状态（初始化中/就绪/失败）</td></tr>
+    <tr><td>重新初始化</td><td>保留 DVP 文件，重新从 RDMP 同步元数据</td></tr>
+    <tr><td>删除项目</td><td>删除项目目录和数据</td></tr>
+    <tr><td>初始化状态查询</td><td>轮询初始化进度（复制学习资料 → 同步 RDMP → 设置工作路径 → 保留 DVP）</td></tr>
+  </table>
+
+  <h3>5.2 DVP 解析与 AI 分类模块</h3>
+  <table>
+    <tr><th>功能</th><th>描述</th></tr>
+    <tr><td>DVP 上传</td><td>上传 .xlsx 文件到项目 DVP 目录</td></tr>
+    <tr><td>Excel 解析</td><td>openpyxl 读取，自动识别列名（序号/核查ID/访视/表单/字段/核查内容等）</td></tr>
+    <tr><td>AI 分类</td><td>LLM 分析每条核查内容，输出结构化 JSON（类型/目标字段/条件字段/置信度）</td></tr>
+    <tr><td>降级备选</td><td>LLM 不可用时 → 尝试 Cursor SDK → 再不可用 → 最小兜底（全标记 CUSTOM）</td></tr>
+    <tr><td>预览展示</td><td>统计卡片（各类型数量）+ 明细表格（原始 DVP + 分类结果）</td></tr>
+  </table>
+
+  <h3>5.3 规则生成模块</h3>
+  <table>
+    <tr><th>功能</th><th>描述</th></tr>
+    <tr><td>本地构建</td><td>基于分类结果生成 EDC 规则表达式，存入构建历史</td></tr>
+    <tr><td>规则模板</td><td>REQUIRED → notna()；CONDITIONAL_REQUIRED → 条件 + notna()</td></tr>
+    <tr><td>需人工标记</td><td>COMPARISON / CUSTOM 标记 needs_manual=true，保留原始描述</td></tr>
+    <tr><td>规则编辑</td><td>前端弹窗编辑规则表达式、条件、目标字段</td></tr>
+    <tr><td>构建历史</td><td>MongoDB / JSON 文件存储历次构建记录</td></tr>
+  </table>
+
+  <h3>5.4 RDMP 推送模块</h3>
+  <table>
+    <tr><th>功能</th><th>描述</th></tr>
+    <tr><td>试运行（Dry Run）</td><td>仅校验规则表达式语法，不在 RDMP 创建规则</td></tr>
+    <tr><td>正式推送</td><td>调用 RDMP API 创建逻辑核查规则</td></tr>
+    <tr><td>对象解析</td><td>字段标签 → OID 评分匹配；CodeList 值自动映射</td></tr>
+    <tr><td>推送结果</td><td>每条规则返回成功/失败 + 错误信息</td></tr>
+  </table>
+
+  <h3>5.5 系统设置模块</h3>
+  <table>
+    <tr><th>子模块</th><th>功能</th></tr>
+    <tr><td>RDMP 账号</td><td>配置 RDMP 地址/账号/密码，获取 Token（自动/手动验证码）</td></tr>
+    <tr><td>大模型配置</td><td>配置 LLM API（地址/Key/模型名），支持多个，启用/禁用</td></tr>
+    <tr><td>验证码模型</td><td>选择哪个大模型用于验证码识别（需视觉能力）</td></tr>
+    <tr><td>超级管理</td><td>Cursor SDK 配置（API Key/模型/工作目录/分类 Prompt）</td></tr>
+    <tr><td>连接测试</td><td>测试 LLM 连接是否正常</td></tr>
+  </table>
+</section>
+
+<!-- 6. 关键技术方案 -->
+<section id="s6">
+  <h2>6. 关键技术方案</h2>
+
+  <h3>6.1 双 AI 引擎分工</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>🔧 LLM 大模型（主引擎）</h4>
+      <ul>
+        <li><strong>用途：</strong>DVP 核查条目语义分类</li>
+        <li><strong>接口：</strong>OpenAI 兼容 Chat Completions</li>
+        <li><strong>支持：</strong>火山引擎豆包、OpenAI、Anthropic 等</li>
+        <li><strong>输入：</strong>DVP 条目 JSON（序号/访视/表单/字段/核查内容）</li>
+        <li><strong>输出：</strong>结构化 JSON 数组（类型/字段/条件/置信度）</li>
+        <li><strong>优势：</strong>调用快（~10s），无本地依赖，配置简单</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🔧 Cursor SDK（备选引擎）</h4>
+      <ul>
+        <li><strong>用途：</strong>LLM 不可用时的降级方案</li>
+        <li><strong>接口：</strong>Cursor SDK Agent API</li>
+        <li><strong>特点：</strong>可访问本地文件上下文（工作目录）</li>
+        <li><strong>优势：</strong>能读取项目学习资料辅助分类</li>
+        <li><strong>劣势：</strong>Windows socket 兼容问题，调用慢（~90s）</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>6.2 LLM 分类 Prompt 工程</h3>
+  <p>系统使用<strong>结构化 Prompt</strong>确保 LLM 输出可解析的 JSON：</p>
+  <pre><code># System Prompt（精简版）
+你是 EDC 临床试验 DVP 分类专家。
+核查类型只能是以下之一：
+- REQUIRED：必填核查
+- CONDITIONAL_REQUIRED：条件必填核查
+- COMPARISON：比较/范围核查
+- CUSTOM：自定义逻辑核查
+
+严格只输出 JSON 数组，不要 markdown，不要额外说明。
+每个元素格式：
+{
+  "seq": "序号",
+  "check_type": "REQUIRED",
+  "target_field": "目标字段",
+  "condition_field": "条件字段",
+  "condition_value": "条件值",
+  "needs_manual": false,
+  "confidence": "high"
+}</code></pre>
+  <p>输出解析采用<strong>多级容错</strong>：直接 JSON 解析 → 正则提取 JSON 数组 → 抛异常降级。</p>
+
+  <h3>6.3 RDMP 对象 OID 智能解析</h3>
+  <p>规则表达式中的字段需要使用 RDMP 的 OID，系统通过<strong>多策略评分匹配</strong>实现自动映射：</p>
+  <pre><code>评分算法：
+  精确匹配字段标签     → 100 分
+  目标标签包含搜索词   → 60 分
+  同属一个表单         → +10 分
+  同属一个访视         → +5 分
+
+CodeList 条件值映射：
+  DVP 写「是」 → 尝试 1/Y/yes/true
+  通过 RDMP 语法校验接口试错确认正确值</code></pre>
+
+  <h3>6.4 RDMP 登录与验证码处理</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>自动验证码（LLM 识别）</h4>
+      <ul>
+        <li>获取验证码图片 → 视觉 LLM 识别 → 自动提交登录</li>
+        <li>最多重试 3 次</li>
+        <li>验证码错误自动刷新重试</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>手动验证码（用户输入）</h4>
+      <ul>
+        <li>获取验证码图片 → 前端展示 → 用户手动输入</li>
+        <li>Session 缓存保持 Cookie（5 分钟过期）</li>
+        <li>验证码错误自动刷新</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>6.5 密码加密对齐</h3>
+  <p>RDMP 登录密码需与前端加密方式一致（AES-ECB + MD5），系统使用 CryptoJS 兼容的 Python 实现：</p>
+  <pre><code>1. 以登录用户名 MD5 作为 AES 密钥
+2. AES-ECB 加密明文密码
+3. Base64 编密文作为最终 password 提交</code></pre>
+
+  <h3>6.6 双存储模式（MongoDB + JSON 文件）</h3>
+  <p>所有配置数据同时支持 MongoDB 和 JSON 文件存储，MongoDB 不可用时自动降级到文件模式：</p>
+  <table>
+    <tr><th>数据</th><th>MongoDB Collection</th><th>JSON 文件</th></tr>
+    <tr><td>Agent 配置</td><td>agent_config</td><td>data/agent_config.json</td></tr>
+    <tr><td>RDMP 账号</td><td>—</td><td>data/account_config.json</td></tr>
+    <tr><td>LLM 配置</td><td>—</td><td>data/llm_configs.json</td></tr>
+    <tr><td>项目索引</td><td>—</td><td>data/projects_index.json</td></tr>
+    <tr><td>构建历史</td><td>build_record</td><td>（不可用时不存储）</td></tr>
+  </table>
+</section>
+
+<!-- 7. 数据流与接口设计 -->
+<section id="s7">
+  <h2>7. 数据流与接口设计</h2>
+
+  <h3>7.1 核心 API 接口</h3>
+  <table>
+    <tr><th>接口</th><th>方法</th><th>功能</th></tr>
+    <tr><td><code>/api/health</code></td><td>GET</td><td>健康检查</td></tr>
+    <tr><td><code>/api/knowledge</code></td><td>GET</td><td>获取知识库</td></tr>
+    <tr><td><code>/api/settings/account</code></td><td>GET/PUT</td><td>RDMP 账号配置</td></tr>
+    <tr><td><code>/api/settings/account/fetch-captcha</code></td><td>POST</td><td>获取验证码图片（手动）</td></tr>
+    <tr><td><code>/api/settings/account/manual-login</code></td><td>POST</td><td>手动验证码登录</td></tr>
+    <tr><td><code>/api/settings/account/token</code></td><td>POST</td><td>自动获取 Token（LLM 识别验证码）</td></tr>
+    <tr><td><code>/api/settings/llm-configs</code></td><td>GET/POST/PUT/DELETE</td><td>大模型配置 CRUD</td></tr>
+    <tr><td><code>/api/settings/llm-configs/test</code></td><td>POST</td><td>测试 LLM 连接</td></tr>
+    <tr><td><code>/api/rdmp/projects</code></td><td>GET</td><td>获取 RDMP 项目列表</td></tr>
+    <tr><td><code>/api/rdmp/projects/{id}/versions</code></td><td>GET</td><td>获取项目版本列表</td></tr>
+    <tr><td><code>/api/projects</code></td><td>GET/POST</td><td>本地项目管理</td></tr>
+    <tr><td><code>/api/projects/{id}</code></td><td>GET/DELETE</td><td>项目详情/删除</td></tr>
+    <tr><td><code>/api/projects/{id}/init-status</code></td><td>GET</td><td>初始化进度查询</td></tr>
+    <tr><td><code>/api/projects/{id}/reinit</code></td><td>POST</td><td>重新初始化</td></tr>
+    <tr><td><code>/api/projects/{id}/dvp-files</code></td><td>GET/POST/DELETE</td><td>DVP 文件管理</td></tr>
+    <tr><td><code>/api/dvp/parse</code></td><td>POST</td><td>解析 DVP + AI 分类</td></tr>
+    <tr><td><code>/api/dvp/build</code></td><td>POST</td><td>本地构建规则草案</td></tr>
+    <tr><td><code>/api/dvp/push</code></td><td>POST</td><td>推送 RDMP（试运行/正式）</td></tr>
+  </table>
+
+  <h3>7.2 端到端数据流</h3>
+  <pre><code>用户操作              后端处理                           外部调用
+────────────────────────────────────────────────────────────────────
+1. 配置账号      → 保存到 account_config.json
+2. 手动登录      → RDMP 登录 API → 保存 token
+3. 创建项目      → 从 RDMP 同步表单/字段/规则  →  RDMP API
+4. 上传 DVP      → 保存到项目 dvp/ 目录
+5. 预览解析      → openpyxl 读取 → LLM 分类     →  LLM API
+6. 本地构建      → 模板引擎生成规则表达式
+7. RDMP 试运行   → 对象解析 → 语法校验          →  RDMP API
+8. 正式推送      → 创建逻辑核查规则              →  RDMP API
+</code></pre>
+</section>
+
+<!-- 8. 降级容错策略 -->
+<section id="s8">
+  <h2>8. 降级容错策略</h2>
+  <p>系统设计了多层降级机制，确保核心功能在各种环境下可用：</p>
+
+  <table>
+    <tr><th>场景</th><th>降级策略</th><th>影响</th></tr>
+    <tr>
+      <td>MongoDB 不可用</td>
+      <td>自动切换到 JSON 文件存储</td>
+      <td><span class="tag tag-orange">构建历史不可用</span>，其他功能正常</td>
+    </tr>
+    <tr>
+      <td>LLM API 不可用</td>
+      <td>降级到 Cursor SDK 分类</td>
+      <td><span class="tag tag-orange">分类速度变慢</span>（~90s vs ~10s）</td>
+    </tr>
+    <tr>
+      <td>LLM + Cursor 均不可用</td>
+      <td>最小兜底分类（全部标记 CUSTOM/需人工）</td>
+      <td><span class="tag tag-red">需全人工处理</span>，但 DVP 数据可展示</td>
+    </tr>
+    <tr>
+      <td>RDMP Token 过期</td>
+      <td>项目初始化时优先使用 account_config 最新 token</td>
+      <td><span class="tag tag-green">自动使用新 token</span></td>
+    </tr>
+    <tr>
+      <td>验证码 LLM 识别失败</td>
+      <td>支持手动输入验证码</td>
+      <td><span class="tag tag-green">用户可手动完成登录</span></td>
+    </tr>
+    <tr>
+      <td>LLM 返回非标准 JSON</td>
+      <td>多级 JSON 解析（直接解析 → 正则提取）</td>
+      <td><span class="tag tag-green">容错解析</span></td>
+    </tr>
+    <tr>
+      <td>Cursor SDK Windows socket 错误</td>
+      <td>monkey-patch selectors + 重试机制</td>
+      <td><span class="tag tag-green">Windows 兼容</span></td>
+    </tr>
+  </table>
+
+  <div class="callout callout-warn">
+    <strong>设计原则：</strong>核心链路（DVP 解析 → 规则生成 → RDMP 推送）在任何降级场景下都不应完全不可用，最差情况下也要展示 DVP 数据供人工处理。
+  </div>
+</section>
+
+<!-- 9. 非功能性需求 -->
+<section id="s9">
+  <h2>9. 非功能性需求</h2>
+
+  <h3>9.1 性能</h3>
+  <table>
+    <tr><th>指标</th><th>要求</th></tr>
+    <tr><td>DVP 解析（无 AI）</td><td>< 2 秒</td></tr>
+    <tr><td>AI 分类（LLM）</td><td>~10 秒（2-5 条目）</td></tr>
+    <tr><td>AI 分类（Cursor SDK）</td><td>~90 秒（含 Windows 兼容处理）</td></tr>
+    <tr><td>规则生成</td><td>< 1 秒</td></tr>
+    <tr><td>RDMP 试运行</td><td>~5 秒/条</td></tr>
+    <tr><td>项目初始化</td><td>~15 秒（含 RDMP 同步）</td></tr>
+    <tr><td>前端首屏加载</td><td>< 3 秒</td></tr>
+  </table>
+
+  <h3>9.2 安全</h3>
+  <ul>
+    <li>RDMP 密码使用 AES-ECB 加密传输，不明文存储</li>
+    <li>API Key 存储在本地 JSON 文件，前端展示时脱敏（前4+****+后4）</li>
+    <li>Token 存储在本地，通过 HTTP Header 传递</li>
+    <li>Flask 设置 MAX_CONTENT_LENGTH 限制上传文件大小</li>
+  </ul>
+
+  <h3>9.3 兼容性</h3>
+  <ul>
+    <li><strong>操作系统：</strong>Windows / macOS / Linux</li>
+    <li><strong>Python：</strong>3.10+（已验证 3.14，openpyxl 替代 pandas 避免兼容问题）</li>
+    <li><strong>浏览器：</strong>Chrome / Edge / Firefox 现代版本</li>
+    <li><strong>LLM 接口：</strong>OpenAI 兼容格式 / Anthropic Messages 格式</li>
+  </ul>
+</section>
+
+<!-- 10. 部署与运维 -->
+<section id="s10">
+  <h2>10. 部署与运维</h2>
+
+  <h3>10.1 本地开发部署</h3>
+  <pre><code># 后端
+cd backend
+python -m pip install -r requirements.txt
+cp .env.example .env  # 编辑配置
+python app.py         # 默认 http://127.0.0.1:5000
+
+# 前端
+cd frontend
+npm install
+npm run dev           # 默认 http://localhost:5173</code></pre>
+
+  <h3>10.2 环境变量配置</h3>
+  <table>
+    <tr><th>变量</th><th>说明</th><th>默认值</th></tr>
+    <tr><td><code>MONGODB_URI</code></td><td>MongoDB 连接地址（可选）</td><td>mongodb://localhost:27017/...</td></tr>
+    <tr><td><code>SECRET_KEY</code></td><td>Flask 密钥</td><td>dev-key</td></tr>
+    <tr><td><code>RDMP_API_BASE</code></td><td>RDMP API 地址</td><td>—</td></tr>
+    <tr><td><code>RDMP_TOKEN</code></td><td>RDMP Token（备选）</td><td>—</td></tr>
+    <tr><td><code>API_PORT</code></td><td>后端端口</td><td>5000</td></tr>
+  </table>
+
+  <h3>10.3 使用流程</h3>
+  <ol>
+    <li><strong>系统设置 → RDMP 账号：</strong>填写 RDMP 地址、账号、密码 → 手动验证码登录 → 获取 Token</li>
+    <li><strong>系统设置 → 大模型配置：</strong>添加 LLM API（如火山引擎豆包），确保启用</li>
+    <li><strong>项目管理 → 创建项目：</strong>填写项目名 → 选择 RDMP 项目 → 等待初始化完成</li>
+    <li><strong>构建面板 → 上传 DVP：</strong>上传 DVP Excel 文件</li>
+    <li><strong>构建面板 → 预览解析：</strong>等待 AI 分类完成，检查分类结果</li>
+    <li><strong>构建面板 → 本地构建：</strong>生成规则草案，检查表达式</li>
+    <li><strong>构建面板 → RDMP 试运行：</strong>校验语法</li>
+    <li><strong>构建面板 → 推送到 RDMP：</strong>正式创建规则</li>
+  </ol>
+
+  <h3>10.4 已知限制</h3>
+  <div class="callout callout-danger">
+    <ul>
+      <li>MongoDB 未安装时，构建历史和对话记录功能不可用（其他功能正常）</li>
+      <li>Cursor SDK 在 Windows 上需要 monkey-patch 修复 socket 兼容性问题</li>
+      <li>Python 3.14 不兼容 pandas，已用 openpyxl 替代</li>
+      <li>验证码识别依赖视觉模型，非视觉模型无法使用自动验证码功能</li>
+      <li>RDMP 规则推送需要有效的 Token，Token 过期需重新登录</li>
+    </ul>
+  </div>
+</section>
+
+<div class="footer">
+  <p>EDC DVP 逻辑核查自动构建系统 · 产品需求文档 V1.0 · 2026-06-25</p>
+</div>
+
+</div>
+</body>
+</html>

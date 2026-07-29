@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s http://ym-sop-uat3.medinc.cn/api/system/login/getCaptcha --header 'User-Agent: Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36')",
+      "Bash(curl -v http://ym-sop-uat3.medinc.cn/api/system/login/getCaptcha -H 'Accept: application/json, text/plain, */*' -H 'Accept-Language: zh-CN,zh;q=0.9' -H 'User-Agent: Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/148.0.0.0 Safari/537.36' -H 'Referer: http://ym-sop-uat3.medinc.cn/' -H 'Origin: http://ym-sop-uat3.medinc.cn' -H 'lang: zh' -H 'systemFlag: 1')",
+      "Bash(NO_PROXY=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" no_proxy=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" cd /Users/admin/Downloads/自动逻辑核查编写/backend)",
+      "Bash(/Users/admin/notebooklm-env/bin/python app.py)",
+      "Bash(git rm *)",
+      "Bash(git reset *)"
+    ]
+  }
+}

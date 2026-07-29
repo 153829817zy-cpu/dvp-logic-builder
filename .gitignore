@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+backend/venv/
+venv/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 本地配置
+local.env
+backend/.env
+
+# 本地数据（不提交账号密码和 Token）
+backend/data/*.json
+backend/data/*.jsonl
+backend/data/feedback_attachments/
+
+# 上传目录
+backend/uploads/
+backend/tmp/
+backend/tmp*/
+
+# 系统文件
+.DS_Store
+*.log

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDC 逻辑核查函数与应用场景</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #303133; line-height: 1.8; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+  h1 { font-size: 28px; margin-bottom: 8px; color: #1a1a2e; }
+  .subtitle { color: #909399; font-size: 14px; margin-bottom: 32px; }
+  h2 { font-size: 22px; margin: 32px 0 16px; padding-left: 12px; border-left: 4px solid #409eff; }
+  h3 { font-size: 17px; margin: 20px 0 10px; color: #303133; }
+
+  .func-card { background: #fff; border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #ebeef5; }
+  .func-card.current { border-left: 4px solid #67c23a; }
+  .func-card.planned { border-left: 4px solid #e6a23c; }
+  .func-card.advanced { border-left: 4px solid #f56c6c; }
+
+  .func-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .func-name { font-size: 18px; font-weight: 700; font-family: "Consolas", "Monaco", monospace; color: #303133; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .badge-current { background: #f0f9eb; color: #67c23a; border: 1px solid #c2e7b0; }
+  .badge-planned { background: #fdf6ec; color: #e6a23c; border: 1px solid #f5dab1; }
+  .badge-advanced { background: #fef0f0; color: #f56c6c; border: 1px solid #fbc4c4; }
+
+  .func-syntax { font-family: "Consolas", "Monaco", monospace; font-size: 14px; background: #f5f7fa; padding: 8px 12px; border-radius: 4px; margin: 8px 0; color: #e6557a; }
+  .func-desc { color: #606266; font-size: 14px; margin-bottom: 8px; }
+  .func-scenario { color: #909399; font-size: 13px; }
+  .func-scenario strong { color: #606266; }
+  .func-example { margin-top: 8px; padding: 10px 14px; background: #fafafa; border-radius: 4px; font-size: 13px; color: #606266; border-left: 3px solid #dcdfe6; }
+
+  .status-table { width: 100%; border-collapse: collapse; margin: 16px 0; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .status-table th { background: #f5f7fa; padding: 12px 16px; text-align: left; font-size: 14px; font-weight: 600; color: #606266; border-bottom: 2px solid #ebeef5; }
+  .status-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #ebeef5; }
+  .status-table tr:last-child td { border-bottom: none; }
+  .status-table .yes { color: #67c23a; font-weight: 600; }
+  .status-table .no { color: #f56c6c; }
+  .status-table .partial { color: #e6a23c; font-weight: 600; }
+
+  .type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 16px 0; }
+  .type-item { background: #fff; border-radius: 6px; padding: 14px 18px; border: 1px solid #ebeef5; }
+  .type-item .type-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .type-item .type-func { font-family: "Consolas", monospace; font-size: 13px; color: #e6557a; }
+  .type-item .type-desc { font-size: 13px; color: #909399; margin-top: 4px; }
+
+  .note { background: #ecf5ff; border: 1px solid #d9ecff; border-radius: 6px; padding: 14px 18px; margin: 16px 0; font-size: 14px; color: #409eff; }
+  .note strong { color: #1a6dcc; }
+
+  .flow-diagram { background: #fff; border-radius: 8px; padding: 24px; margin: 16px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .flow-step { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .flow-step:last-child { margin-bottom: 0; }
+  .flow-num { width: 32px; height: 32px; border-radius: 50%; background: #409eff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .flow-content { flex: 1; }
+  .flow-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .flow-desc { font-size: 13px; color: #909399; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>EDC 逻辑核查函数与应用场景</h1>
+<p class="subtitle">自动逻辑核查编写系统 · 支持的 RDMP EDC 逻辑核查函数清单及规划</p>
+
+<div class="note">
+  <strong>当前状态：</strong>系统已实现 <code>isNA</code>（必填）和 <code>=</code>（等值条件）两种函数，覆盖 REQUIRED 和 CONDITIONAL_REQUIRED 两种核查类型。下表列出了 RDMP EDC 引擎支持的全部函数及本系统的对接规划。
+</div>
+
+<h2>一、当前已实现的核查类型</h2>
+
+<div class="type-grid">
+  <div class="type-item">
+    <div class="type-name">REQUIRED（必填核查）</div>
+    <div class="type-func">isNA(目标字段)</div>
+    <div class="type-desc">字段为空时触发质疑</div>
+  </div>
+  <div class="type-item">
+    <div class="type-name">CONDITIONAL_REQUIRED（条件必填）</div>
+    <div class="type-func">isNA(目标字段) 当 条件字段 = '值'</div>
+    <div class="type-desc">条件满足时字段为空触发质疑</div>
+  </div>
+  <div class="type-item">
+    <div class="type-name">COMPARISON（比较核查）</div>
+    <div class="type-func">需人工完善</div>
+    <div class="type-desc">字段间大小/日期比较，待对接</div>
+  </div>
+  <div class="type-item">
+    <div class="type-name">CUSTOM（自定义核查）</div>
+    <div class="type-func">需人工完善</div>
+    <div class="type-desc">复杂逻辑，待对接</div>
+  </div>
+</div>
+
+<h2>二、RDMP EDC 支持的逻辑核查函数清单</h2>
+
+<h3>2.1 空值检查类</h3>
+
+<div class="func-card current">
+  <div class="func-header">
+    <span class="func-name">isNA</span>
+    <span class="badge badge-current">已实现</span>
+  </div>
+  <div class="func-syntax">isNA(字段)</div>
+  <div class="func-desc">判断字段是否为空（NULL / 空字符串）。为空时返回 true，触发质疑。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>必填核查、条件必填核查的结果表达式</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「AE名称」缺失，请核对。<br>
+    <strong>生成的表达式：</strong>isNA(AE名称) → 字段为空时触发质疑<br>
+    <strong>条件必填示例：</strong>当「SAE转归」=「死亡」时，「死亡日期」缺失，请核对。<br>
+    &nbsp;&nbsp;结果表达式：isNA(死亡日期)　条件表达式：SAE转归 = '死亡'
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isNotNull</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isNotNull(字段)</div>
+  <div class="func-desc">判断字段是否不为空。不为空时返回 true，触发质疑。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>不应填写的字段却有值时触发质疑</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>受试者未怀孕但「妊娠结果」有值，请核对。<br>
+    <strong>生成的表达式：</strong>isNotNull(妊娠结果) 当 性别 = '男'
+  </div>
+</div>
+
+<h3>2.2 比较运算类</h3>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isLess</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isLess(字段A, 字段B) 或 isLess(字段, 值)</div>
+  <div class="func-desc">判断字段A是否小于字段B（或指定值）。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>日期先后校验、数值大小校验</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「结束日期」早于「开始日期」，请核对。<br>
+    <strong>生成的表达式：</strong>isLess(结束日期, 开始日期) → 结束日期 < 开始日期时触发
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isGreater</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isGreater(字段A, 字段B) 或 isGreater(字段, 值)</div>
+  <div class="func-desc">判断字段A是否大于字段B（或指定值）。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>年龄超限、数值超出范围</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「年龄」大于 100 岁，请核对。<br>
+    <strong>生成的表达式：</strong>isGreater(年龄, 100)
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isLessEqual</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isLessEqual(字段A, 字段B)</div>
+  <div class="func-desc">判断字段A是否小于等于字段B。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>剂量不超过最大值、结束日期不早于开始日期</div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isGreaterEqual</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isGreaterEqual(字段A, 字段B)</div>
+  <div class="func-desc">判断字段A是否大于等于字段B。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>舒张压不低于阈值、化验值不低于正常下限</div>
+</div>
+
+<h3>2.3 等值与范围类</h3>
+
+<div class="func-card current">
+  <div class="func-header">
+    <span class="func-name">=（等于）</span>
+    <span class="badge badge-current">已实现</span>
+  </div>
+  <div class="func-syntax">字段 = '值'</div>
+  <div class="func-desc">判断字段是否等于指定值。作为条件表达式使用。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>条件必填核查中的条件判断</div>
+  <div class="func-example">
+    <strong>已应用：</strong>SAE转归 = '死亡' → 条件满足时触发目标字段必填核查
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">!=（不等于）</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">字段 != '值'</div>
+  <div class="func-desc">判断字段是否不等于指定值。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>排除特定值后触发核查</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>当「是否服药」不等于「否」时，「药物名称」缺失，请核对。<br>
+    <strong>生成的条件表达式：</strong>是否服药 != '否'
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isInRange</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isInRange(字段, 最小值, 最大值)</div>
+  <div class="func-desc">判断字段值是否在指定范围内（闭区间）。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>血压范围、体温范围、年龄范围</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「舒张压」应在 40-200 mmHg 范围内，请核对。<br>
+    <strong>生成的表达式：</strong>!isInRange(舒张压, 40, 200) → 不在范围内时触发
+  </div>
+</div>
+
+<h3>2.4 日期逻辑类</h3>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isBefore</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isBefore(日期A, 日期B)</div>
+  <div class="func-desc">判断日期A是否早于日期B。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>出生日期早于知情同意日期、结束日期早于开始日期</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「出生日期」不晚于「知情同意日期」，请核对。<br>
+    <strong>生成的表达式：</strong>isBefore(知情同意日期, 出生日期) → 知情日期早于出生日期时触发
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isAfter</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isAfter(日期A, 日期B)</div>
+  <div class="func-desc">判断日期A是否晚于日期B。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>结束日期晚于研究结束日期、死亡日期晚于当前日期</div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">dateDiff</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">dateDiff(日期A, 日期B, 单位)</div>
+  <div class="func-desc">计算两个日期的差值（天/月/年）。可结合比较运算符使用。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>年龄计算、随访窗口期校验、间隔时间校验</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「随访日期」与「上次随访日期」间隔应 ≥ 28 天，请核对。<br>
+    <strong>生成的表达式：</strong>isLess(dateDiff(上次随访日期, 随访日期, 'day'), 28)
+  </div>
+</div>
+
+<h3>2.5 逻辑组合类</h3>
+
+<div class="func-card advanced">
+  <div class="func-header">
+    <span class="func-name">AND</span>
+    <span class="badge badge-advanced">高级</span>
+  </div>
+  <div class="func-syntax">条件A AND 条件B</div>
+  <div class="func-desc">多个条件同时满足时触发。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>多条件组合核查</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>当「是否吸烟」=「是」且「吸烟开始年龄」缺失，请核对。<br>
+    <strong>生成的表达式：</strong>isNA(吸烟开始年龄) 当 (是否吸烟 = '是' AND isNotNull(是否吸烟))
+  </div>
+</div>
+
+<div class="func-card advanced">
+  <div class="func-header">
+    <span class="func-name">OR</span>
+    <span class="badge badge-advanced">高级</span>
+  </div>
+  <div class="func-syntax">条件A OR 条件B</div>
+  <div class="func-desc">任一条件满足时触发。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>多途径满足条件</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「联系电话」或「紧急联系人电话」至少填写一项，请核对。<br>
+    <strong>生成的表达式：</strong>isNA(联系电话) AND isNA(紧急联系人电话) → 两项都为空时触发
+  </div>
+</div>
+
+<div class="func-card advanced">
+  <div class="func-header">
+    <span class="func-name">NOT</span>
+    <span class="badge badge-advanced">高级</span>
+  </div>
+  <div class="func-syntax">NOT(条件)</div>
+  <div class="func-desc">条件取反。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>排除特定情况</div>
+</div>
+
+<h3>2.6 文本与编码类</h3>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isInList</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isInList(字段, [值1, 值2, ...])</div>
+  <div class="func-desc">判断字段值是否在指定枚举列表中。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>字段值限定枚举范围</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「性别」应为「男」或「女」，请核对。<br>
+    <strong>生成的表达式：</strong>NOT(isInList(性别, ['男', '女']))
+  </div>
+</div>
+
+<div class="func-card planned">
+  <div class="func-header">
+    <span class="func-name">isMatch</span>
+    <span class="badge badge-planned">规划中</span>
+  </div>
+  <div class="func-syntax">isMatch(字段, 正则表达式)</div>
+  <div class="func-desc">正则表达式匹配校验。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>手机号、身份证号、邮箱格式校验</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>「手机号」格式不正确，请核对。<br>
+    <strong>生成的表达式：</strong>NOT(isMatch(手机号, '^1[3-9]\d{9}$'))
+  </div>
+</div>
+
+<h3>2.7 跨表单/跨访视类</h3>
+
+<div class="func-card advanced">
+  <div class="func-header">
+    <span class="func-name">crossFormCheck</span>
+    <span class="badge badge-advanced">高级</span>
+  </div>
+  <div class="func-syntax">跨表单字段一致性比较</div>
+  <div class="func-desc">比较不同表单中相同逻辑字段的一致性。</div>
+  <div class="func-scenario"><strong>适用场景：</strong>入组表与随访表的出生日期一致、各访视体温趋势合理性</div>
+  <div class="func-example">
+    <strong>DVP 质疑描述：</strong>入组表「出生日期」与 AE 表「出生日期」不一致，请核对。<br>
+    <strong>说明：</strong>需要解析两个不同表单的字段选择器，推送时需分别 resolve 两个 target
+  </div>
+</div>
+
+<h2>三、函数支持状态总览</h2>
+
+<table class="status-table">
+  <thead>
+    <tr>
+      <th>函数 / 运算符</th>
+      <th>用途</th>
+      <th>核查类型</th>
+      <th>实现状态</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>isNA</code></td>
+      <td>字段为空</td>
+      <td>REQUIRED / CONDITIONAL_REQUIRED</td>
+      <td class="yes">已实现</td>
+    </tr>
+    <tr>
+      <td><code>=</code></td>
+      <td>等于（条件判断）</td>
+      <td>CONDITIONAL_REQUIRED</td>
+      <td class="yes">已实现</td>
+    </tr>
+    <tr>
+      <td><code>isNotNull</code></td>
+      <td>字段不为空</td>
+      <td>COMPARISON / CUSTOM</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>!=</code></td>
+      <td>不等于</td>
+      <td>CONDITIONAL_REQUIRED</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isLess</code></td>
+      <td>小于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isGreater</code></td>
+      <td>大于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isLessEqual</code></td>
+      <td>小于等于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isGreaterEqual</code></td>
+      <td>大于等于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isInRange</code></td>
+      <td>范围内</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isBefore</code></td>
+      <td>日期早于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isAfter</code></td>
+      <td>日期晚于</td>
+      <td>COMPARISON</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>dateDiff</code></td>
+      <td>日期差值</td>
+      <td>COMPARISON / CUSTOM</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isInList</code></td>
+      <td>枚举匹配</td>
+      <td>CUSTOM</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>isMatch</code></td>
+      <td>正则匹配</td>
+      <td>CUSTOM</td>
+      <td class="partial">规划中</td>
+    </tr>
+    <tr>
+      <td><code>AND / OR / NOT</code></td>
+      <td>逻辑组合</td>
+      <td>全部</td>
+      <td class="no">高级</td>
+    </tr>
+    <tr>
+      <td><code>crossFormCheck</code></td>
+      <td>跨表单校验</td>
+      <td>CUSTOM</td>
+      <td class="no">高级</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>四、实现路线图</h2>
+
+<div class="flow-diagram">
+  <div class="flow-step">
+    <div class="flow-num">1</div>
+    <div class="flow-content">
+      <div class="flow-title">P0 — 已完成：必填 + 条件必填</div>
+      <div class="flow-desc">isNA + = 覆盖 REQUIRED / CONDITIONAL_REQUIRED，满足 DVP 中约 60-70% 的核查需求</div>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">2</div>
+    <div class="flow-content">
+      <div class="flow-title">P1 — 规划中：比较运算 + 日期逻辑</div>
+      <div class="flow-desc">isLess / isGreater / isBefore / isAfter / dateDiff，覆盖 COMPARISON 类型，满足约 20-25% 的核查需求。需要 LLM 从质疑描述中提取比较方向、比较对象、阈值</div>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">3</div>
+    <div class="flow-content">
+      <div class="flow-title">P2 — 规划中：范围 + 枚举 + 不等于</div>
+      <div class="flow-desc">isInRange / isInList / != / isNotNull，覆盖数值范围、枚举校验场景，额外满足约 10% 的核查需求</div>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">4</div>
+    <div class="flow-content">
+      <div class="flow-title">P3 — 高级：逻辑组合 + 跨表单 + 正则</div>
+      <div class="flow-desc">AND / OR / NOT 组合条件、crossFormCheck 跨表单一致性、isMatch 正则校验。需要更复杂的 LLM 解析和多字段选择器构建</div>
+    </div>
+  </div>
+</div>
+
+<h2>五、LLM 分类提示词扩展方向</h2>
+
+<div class="note">
+  <strong>当前 LLM 分类输出：</strong><code>check_type</code>（REQUIRED / CONDITIONAL_REQUIRED / COMPARISON / CUSTOM）+ <code>target_field</code> + <code>condition_field</code> + <code>condition_value</code>
+</div>
+<p style="margin-top:12px;color:#606266;font-size:14px;">
+  扩展 P1/P2 时需要 LLM 额外输出：
+</p>
+<table class="status-table">
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>用途</th>
+      <th>示例</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compare_operator</code></td>
+      <td>比较运算符</td>
+      <td>less / greater / less_equal / greater_equal / before / after</td>
+    </tr>
+    <tr>
+      <td><code>compare_target</code></td>
+      <td>比较对象（字段或常量）</td>
+      <td>开始日期 / 100 / 40</td>
+    </tr>
+    <tr>
+      <td><code>range_min</code></td>
+      <td>范围最小值</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <td><code>range_max</code></td>
+      <td>范围最大值</td>
+      <td>200</td>
+    </tr>
+    <tr>
+      <td><code>enum_list</code></td>
+      <td>枚举值列表</td>
+      <td>["男", "女"]</td>
+    </tr>
+    <tr>
+      <td><code>regex_pattern</code></td>
+      <td>正则表达式</td>
+      <td>^1[3-9]\d{9}$</td>
+    </tr>
+    <tr>
+      <td><code>logic_combination</code></td>
+      <td>逻辑组合方式</td>
+      <td>AND / OR / NOT</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="margin-top:32px;padding:16px 0;border-top:1px solid #ebeef5;color:#909399;font-size:13px;text-align:center;">
+  自动逻辑核查编写系统 · 逻辑核查函数清单 · 生成日期 2026-06-26
+</div>
+
+</div>
+</body>
+</html>

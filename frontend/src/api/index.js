@@ -1,0 +1,430 @@
+import { request } from './request'
+
+export function fetchKnowledge() {
+  return request.get('/knowledge')
+}
+
+export function fetchFsRoots() {
+  return request.get('/fs/roots')
+}
+
+export function fetchFsList(path, search = '') {
+  return request.get('/fs/list', { params: { path, search } })
+}
+
+export function validateEmptyPath(path) {
+  return request.post('/fs/validate-empty', { path })
+}
+
+export function fetchProjects() {
+  return request.get('/projects')
+}
+
+export function fetchProject(id) {
+  return request.get(`/projects/${id}`)
+}
+
+export function fetchProjectInitStatus(id) {
+  return request.get(`/projects/${id}/init-status`)
+}
+
+export function createProject(data) {
+  return request.post('/projects', data)
+}
+
+export function deleteProject(id) {
+  return request.delete(`/projects/${id}`)
+}
+
+export function fetchRdmpProjects(baseUrl) {
+  return request.get('/rdmp/projects', {
+    params: { rdmp_base_url: baseUrl },
+  })
+}
+
+export async function fetchRdmpProjectStatsStream(baseUrl, onEvent) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 300000)
+  let resp
+  try {
+    resp = await fetch('/api/rdmp/project-stats', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+    })
+  } catch (e) {
+    clearTimeout(timeoutId)
+    throw new Error(e.name === 'AbortError' ? '请求超时，请重试' : (e.message || '网络请求失败'))
+  }
+  clearTimeout(timeoutId)
+  if (!resp.ok) {
+    let msg = `请求失败 (${resp.status})`
+    try {
+      const j = await resp.json()
+      if (j.message) msg = j.message
+    } catch (_) { /* ignore */ }
+    throw new Error(msg)
+  }
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const parts = buffer.split('\n\n')
+      buffer = parts.pop() || ''
+      for (const part of parts) {
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
+    // 处理循环结束后 buffer 中残留的最后一个事件
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      const parts = buffer.split('\n\n')
+      for (const part of parts) {
+        if (!part.trim()) continue
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
+  } finally {
+    try { reader.releaseLock() } catch (_) { /* ignore */ }
+  }
+}
+
+export function fetchRdmpVersions(projectId, baseUrl) {
+  return request.get(`/rdmp/projects/${projectId}/versions`, {
+    params: { rdmp_base_url: baseUrl },
+  })
+}
+
+export function fetchRdmpSnapshots(versionId, baseUrl) {
+  return request.get(`/rdmp/versions/${versionId}/snapshots`, {
+    params: { rdmp_base_url: baseUrl },
+  })
+}
+
+export function fetchProjectRdmpData(id) {
+  return request.get(`/projects/${id}/rdmp-data`)
+}
+
+export function reinitProject(id) {
+  return request.post(`/projects/${id}/reinit`)
+}
+
+export function fetchProjectDvpFiles(id) {
+  return request.get(`/projects/${id}/dvp-files`)
+}
+
+export function deleteProjectDvpFile(id, filename) {
+  return request.delete(`/projects/${id}/dvp-files/${encodeURIComponent(filename)}`)
+}
+
+export function downloadProjectDvpFile(id, filename) {
+  const url = `/api/projects/${id}/dvp-files/${encodeURIComponent(filename)}/download`
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.rel = 'noopener'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function appendDvpSource(form, { file, projectId, dvpFilename }) {
+  if (projectId) form.append('project_id', projectId)
+  if (file) form.append('file', file)
+  if (dvpFilename) form.append('dvp_filename', dvpFilename)
+  return form
+}
+
+export function parseDvpFile({ file, projectId, dvpFilename }) {
+  return request.post('/dvp/parse', appendDvpSource(new FormData(), { file, projectId, dvpFilename }), { timeout: 600000 })
+}
+
+export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEvent) {
+  const formData = new FormData()
+  appendDvpSource(formData, { file, projectId, dvpFilename })
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 600000)
+  let resp
+  try {
+    resp = await fetch('/api/dvp/parse-stream', {
+      method: 'POST',
+      body: formData,
+      signal: controller.signal,
+    })
+  } catch (e) {
+    clearTimeout(timeoutId)
+    throw new Error(e.name === 'AbortError' ? '请求超时，请重试' : (e.message || '网络请求失败'))
+  }
+  clearTimeout(timeoutId)
+  if (!resp.ok) {
+    let msg = `请求失败 (${resp.status})`
+    try {
+      const j = await resp.json()
+      if (j.message) msg = j.message
+    } catch (_) { /* ignore */ }
+    throw new Error(msg)
+  }
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const parts = buffer.split('\n\n')
+      buffer = parts.pop() || ''
+      for (const part of parts) {
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
+  } finally {
+    try { reader.releaseLock() } catch (_) { /* ignore */ }
+  }
+}
+
+export function buildDvpRules({ file, projectId, dvpFilename }) {
+  return request.post('/dvp/build', appendDvpSource(new FormData(), { file, projectId, dvpFilename }), { timeout: 600000 })
+}
+
+export async function buildDvpRulesStream({ file, projectId, dvpFilename }, onEvent) {
+  const formData = appendDvpSource(new FormData(), { file, projectId, dvpFilename })
+  const resp = await fetch('/api/dvp/build-stream', { method: 'POST', body: formData })
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const parts = buffer.split('\n\n')
+      buffer = parts.pop() || ''
+      for (const part of parts) {
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try { onEvent?.(JSON.parse(line.slice(6))) } catch (_) { /* ignore */ }
+      }
+    }
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      for (const part of buffer.split('\n\n')) {
+        if (!part.trim()) continue
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try { onEvent?.(JSON.parse(line.slice(6))) } catch (_) { /* ignore */ }
+      }
+    }
+  } finally {
+    try { reader.releaseLock() } catch (_) { /* ignore */ }
+  }
+}
+
+export function fetchBuildHistory() {
+  return request.get('/dvp/history')
+}
+
+export function fetchBuildDetail(id) {
+  return request.get(`/dvp/history/${id}`)
+}
+
+export function deleteBuildHistory(id) {
+  return request.delete(`/dvp/history/${id}`)
+}
+
+export function fetchRdmpConfig() {
+  return request.get('/rdmp/config')
+}
+
+export function pushDvpToRdmp({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null }) {
+  const form = new FormData()
+  if (file) form.append('file', file)
+  if (dvpFilename) form.append('dvp_filename', dvpFilename)
+  if (localProjectId) {
+    form.append('local_project_id', localProjectId)
+    form.append('project_id', localProjectId)
+  } else {
+    form.append('rdmp_base_url', rdmpConfig.baseUrl)
+    form.append('rdmp_token', rdmpConfig.token)
+    form.append('project_id', rdmpConfig.projectId)
+    form.append('version_id', rdmpConfig.versionId)
+    form.append('snapshot_id', rdmpConfig.snapshotId)
+  }
+  form.append('dry_run', dryRun ? 'true' : 'false')
+  return request.post('/dvp/push', form)
+}
+
+export async function pushDvpToRdmpStream({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null }, onEvent) {
+  const form = new FormData()
+  if (file) form.append('file', file)
+  if (dvpFilename) form.append('dvp_filename', dvpFilename)
+  if (localProjectId) {
+    form.append('local_project_id', localProjectId)
+    form.append('project_id', localProjectId)
+  } else {
+    form.append('rdmp_base_url', rdmpConfig.baseUrl)
+    form.append('rdmp_token', rdmpConfig.token)
+    form.append('project_id', rdmpConfig.projectId)
+    form.append('version_id', rdmpConfig.versionId)
+    form.append('snapshot_id', rdmpConfig.snapshotId)
+  }
+  form.append('dry_run', dryRun ? 'true' : 'false')
+  const resp = await fetch('/api/dvp/push-stream', { method: 'POST', body: form })
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const parts = buffer.split('\n\n')
+      buffer = parts.pop() || ''
+      for (const part of parts) {
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try { onEvent?.(JSON.parse(line.slice(6))) } catch (_) { /* ignore */ }
+      }
+    }
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      for (const part of buffer.split('\n\n')) {
+        if (!part.trim()) continue
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try { onEvent?.(JSON.parse(line.slice(6))) } catch (_) { /* ignore */ }
+      }
+    }
+  } finally {
+    try { reader.releaseLock() } catch (_) { /* ignore */ }
+  }
+}
+
+export function fetchAdminConfig() {
+  return request.get('/admin/agent-config')
+}
+
+export function saveAdminConfig(data) {
+  return request.put('/admin/agent-config', data)
+}
+
+export function fetchAdminModels() {
+  return request.get('/admin/models')
+}
+
+export function adminChat(data) {
+  return request.post('/admin/chat', data)
+}
+
+export function fetchTokenStats() {
+  return request.get('/admin/token-stats')
+}
+
+export function fetchAccountSettings() {
+  return request.get('/settings/account')
+}
+
+export function saveAccountSettings(data) {
+  return request.put('/settings/account', data)
+}
+
+export function fetchAccountToken(data) {
+  return request.post('/settings/account/fetch-token', data)
+}
+
+export function fetchCaptcha(data) {
+  return request.post('/settings/account/fetch-captcha', data)
+}
+
+export function manualLogin(data) {
+  return request.post('/settings/account/manual-login', data)
+}
+
+export async function fetchAccountTokenStream(data, onEvent) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 120000)
+  let resp
+  try {
+    resp = await fetch('/api/settings/account/fetch-token-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {}),
+      signal: controller.signal,
+    })
+  } catch (e) {
+    clearTimeout(timeoutId)
+    throw new Error(e.name === 'AbortError' ? '请求超时，请重试' : (e.message || '网络请求失败'))
+  }
+  clearTimeout(timeoutId)
+  if (!resp.ok) {
+    let msg = `请求失败 (${resp.status})`
+    try {
+      const j = await resp.json()
+      if (j.message) msg = j.message
+    } catch (_) { /* ignore */ }
+    throw new Error(msg)
+  }
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const parts = buffer.split('\n\n')
+      buffer = parts.pop() || ''
+      for (const part of parts) {
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
+  } finally {
+    try { reader.releaseLock() } catch (_) { /* ignore */ }
+  }
+}
+
+export function fetchLlmConfigs() {
+  return request.get('/settings/llm-configs')
+}
+
+export function createLlmConfig(data) {
+  return request.post('/settings/llm-configs', data)
+}
+
+export function updateLlmConfig(id, data) {
+  return request.put(`/settings/llm-configs/${id}`, data)
+}
+
+export function deleteLlmConfig(id) {
+  return request.delete(`/settings/llm-configs/${id}`)
+}
+
+export function testLlmConnect(data) {
+  return request.post('/settings/llm-configs/test-connect', data)
+}
