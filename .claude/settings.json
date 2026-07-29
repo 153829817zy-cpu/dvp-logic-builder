@@ -7,7 +7,21 @@
       "Bash(NO_PROXY=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" no_proxy=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" cd /Users/admin/Downloads/自动逻辑核查编写/backend)",
       "Bash(/Users/admin/notebooklm-env/bin/python app.py)",
       "Bash(git rm *)",
-      "Bash(git reset *)"
+      "Bash(git reset *)",
+      "Bash(railway init *)",
+      "Bash(railway add *)",
+      "Bash(railway up *)",
+      "Bash(railway service *)",
+      "Bash(chmod +x /Users/admin/Downloads/自动逻辑核查编写/start.sh /Users/admin/Downloads/自动逻辑核查编写/start-local.sh)",
+      "Bash(railway domain *)",
+      "Bash(curl -s https://dvp-app-production.up.railway.app/api/health)",
+      "Bash(railway deployment *)",
+      "Bash(curl -s --max-time 10 https://dvp-app-production.up.railway.app/api/health)",
+      "Bash(railway variables *)",
+      "Bash(curl -s --max-time 10 -o /dev/null -w \"HTTP %{http_code} \\(%{size_download} bytes\\)\" https://dvp-app-production.up.railway.app/)",
+      "Bash(curl -s --max-time 10 https://dvp-app-production.up.railway.app/api/projects)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3)"
     ]
   }
 }

@@ -1,0 +1,22 @@
+# 本地配置
+local.env
+backend/.env
+*.log
+pip_log.txt
+
+# 大文件不上传
+dvp_classification_output.json
+物料/*.xlsx
+物料/*.json
+物料/*.txt
+物料/*.pdf
+物料/*.html
+自动创建逻辑需求文件/*.xlsx
+自动创建逻辑需求文件/*.pdf
+自动创建逻辑需求文件/*.md
+
+# 临时文件
+__pycache__/
+*.pyc
+*/.DS_Store
+.DS_Store
