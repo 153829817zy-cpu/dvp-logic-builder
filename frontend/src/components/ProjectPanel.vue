@@ -549,9 +549,32 @@ async function loadRdmpProjects() {
   rdmpProjectsLoading.value = true
   try {
     const res = await fetchRdmpProjects(form.rdmp_base_url)
-    if (res.code === 0) rdmpProjects.value = res.data || []
+    if (res.code === 0) {
+      rdmpProjects.value = res.data || []
+      return
+    }
   } catch (e) {
-    ElMessage.error(e.message || '加载 RDMP 项目失败')
+    const msg = e.message || '加载 RDMP 项目失败'
+    // Token 过期时自动重新登录并重试一次
+    if (msg.includes('未登录') || msg.includes('token') || msg.includes('Token')) {
+      ElMessage.warning('RDMP Token 已失效，正在自动重新登录…')
+      const account = await refreshAccountContext()
+      const ok = await tryAutoFetchToken(account)
+      if (ok) {
+        try {
+          const retry = await fetchRdmpProjects(form.rdmp_base_url)
+          if (retry.code === 0) {
+            rdmpProjects.value = retry.data || []
+            ElMessage.success(`已刷新 Token，加载到 ${(retry.data || []).length} 个项目`)
+            return
+          }
+        } catch (e2) {
+          ElMessage.error(e2.message || '重新登录后仍无法加载项目')
+          return
+        }
+      }
+    }
+    ElMessage.error(msg)
   } finally {
     rdmpProjectsLoading.value = false
   }
