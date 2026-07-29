@@ -22,6 +22,9 @@ RUN cd frontend && npm run build
 COPY backend/ backend/
 COPY nixpacks.toml .
 
+# 设置 PYTHONPATH 以便 app.py 能 import config 等模块
+ENV PYTHONPATH=/app/backend
+
 # 启动
 EXPOSE 59288
-CMD gunicorn backend.app:app -b 0.0.0.0:${PORT:-59288} --timeout 120 --workers 2 --access-logfile - --error-logfile -
+CMD gunicorn backend.app:app -b 0.0.0.0:${PORT:-59288} --timeout 120 --workers 2 --access-logfile - --error-logfile - --chdir /app
