@@ -34,3 +34,7 @@ pip_log.txt
 
 # Runtime configuration & data
 backend/data/
+
+# Local hardcoded secrets for settings UI (never commit)
+frontend/src/localHardcodedDefaults.js
+local.env

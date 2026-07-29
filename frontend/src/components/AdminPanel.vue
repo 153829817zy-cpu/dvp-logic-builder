@@ -114,6 +114,7 @@ import {
   saveAdminConfig,
 } from '../api'
 import { formatBeijingTime } from '../utils/time.js'
+import { HARDCODED_CURSOR_API_KEY } from '../localHardcodedDefaults.js'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -129,7 +130,7 @@ const lastUsage = ref({})
 const chatBoxRef = ref(null)
 
 const form = reactive({
-  cursor_api_key: '',
+  cursor_api_key: HARDCODED_CURSOR_API_KEY || '',
   default_model: 'composer-2.5',
   enabled_models: ['composer-2.5'],
 })
@@ -164,6 +165,9 @@ async function loadConfig() {
       form.default_model = res.data.default_model
       form.enabled_models = res.data.enabled_models || []
       chatModel.value = res.data.default_model
+      form.cursor_api_key = HARDCODED_CURSOR_API_KEY || ''
+    } else {
+      form.cursor_api_key = HARDCODED_CURSOR_API_KEY || ''
     }
   } finally {
     loading.value = false
@@ -191,7 +195,7 @@ async function saveConfig() {
     const res = await saveAdminConfig(payload)
     if (res.code === 0) {
       config.value = res.data
-      form.cursor_api_key = ''
+      form.cursor_api_key = HARDCODED_CURSOR_API_KEY || ''
       ElMessage.success('配置已保存')
       loadModels()
     }

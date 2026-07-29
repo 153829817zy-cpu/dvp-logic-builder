@@ -120,6 +120,7 @@ import {
   fetchLlmConfigs,
 } from '../api'
 import { formatBeijingTime } from '../utils/time.js'
+import { HARDCODED_ACCOUNT } from '../localHardcodedDefaults.js'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -140,11 +141,11 @@ const captchaData = reactive({
 })
 
 const form = reactive({
-  rdmp_base_url: '',
-  username: '',
-  password: '',
-  token: '',
-  captcha_llm_config_id: '',
+  rdmp_base_url: HARDCODED_ACCOUNT.rdmp_base_url || '',
+  username: HARDCODED_ACCOUNT.username || '',
+  password: HARDCODED_ACCOUNT.password || '',
+  token: HARDCODED_ACCOUNT.token || '',
+  captcha_llm_config_id: HARDCODED_ACCOUNT.captcha_llm_config_id || '',
 })
 
 async function loadLlmOptions() {
@@ -170,9 +171,20 @@ async function loadData() {
     const accRes = await fetchAccountSettings()
     if (accRes.code === 0) {
       account.value = accRes.data
-      form.rdmp_base_url = accRes.data.rdmp_base_url || ''
-      form.username = accRes.data.username || ''
-      form.captcha_llm_config_id = accRes.data.captcha_llm_config_id || ''
+      form.rdmp_base_url = accRes.data.rdmp_base_url || HARDCODED_ACCOUNT.rdmp_base_url || ''
+      form.username = accRes.data.username || HARDCODED_ACCOUNT.username || ''
+      form.captcha_llm_config_id =
+        accRes.data.captcha_llm_config_id || HARDCODED_ACCOUNT.captcha_llm_config_id || ''
+      form.password = HARDCODED_ACCOUNT.password || ''
+      form.token = HARDCODED_ACCOUNT.token || ''
+    } else {
+      Object.assign(form, {
+        rdmp_base_url: HARDCODED_ACCOUNT.rdmp_base_url || '',
+        username: HARDCODED_ACCOUNT.username || '',
+        password: HARDCODED_ACCOUNT.password || '',
+        token: HARDCODED_ACCOUNT.token || '',
+        captcha_llm_config_id: HARDCODED_ACCOUNT.captcha_llm_config_id || '',
+      })
     }
     await loadLlmOptions()
   } finally {
@@ -199,8 +211,8 @@ async function saveSettings() {
     const res = await saveAccountSettings(payload)
     if (res.code === 0) {
       account.value = res.data
-      form.password = ''
-      form.token = ''
+      form.password = HARDCODED_ACCOUNT.password || ''
+      form.token = HARDCODED_ACCOUNT.token || ''
       ElMessage.success('配置已保存')
     }
   } catch (e) {

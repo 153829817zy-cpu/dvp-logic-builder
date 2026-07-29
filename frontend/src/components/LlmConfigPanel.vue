@@ -72,6 +72,7 @@ import {
   testLlmConnect,
   updateLlmConfig,
 } from '../api'
+import { HARDCODED_LLM } from '../localHardcodedDefaults.js'
 
 const loading = ref(false)
 const submitting = ref(false)
@@ -81,12 +82,12 @@ const showModal = ref(false)
 const editingId = ref('')
 
 const form = reactive({
-  name: '',
-  api_base: '',
-  model_name: '',
-  api_key: '',
-  is_enabled: true,
-  remark: '',
+  name: HARDCODED_LLM.name || '',
+  api_base: HARDCODED_LLM.api_base || '',
+  model_name: HARDCODED_LLM.model_name || '',
+  api_key: HARDCODED_LLM.api_key || '',
+  is_enabled: HARDCODED_LLM.is_enabled !== false,
+  remark: HARDCODED_LLM.remark || '',
 })
 
 async function loadList() {
@@ -94,6 +95,30 @@ async function loadList() {
   try {
     const res = await fetchLlmConfigs()
     if (res.code === 0) items.value = res.data || []
+    if (!items.value.length && HARDCODED_LLM.api_key) {
+      try {
+        const created = await createLlmConfig({ ...HARDCODED_LLM })
+        if (created.code === 0) {
+          const again = await fetchLlmConfigs()
+          if (again.code === 0) items.value = again.data || []
+        }
+      } catch {
+        /* ignore */
+      }
+    } else if (HARDCODED_LLM.api_key) {
+      const volcano = items.value.find(
+        (x) => x.id === HARDCODED_LLM.id || x.name === HARDCODED_LLM.name,
+      )
+      if (volcano && !volcano.has_api_key) {
+        try {
+          await updateLlmConfig(volcano.id, { api_key: HARDCODED_LLM.api_key })
+          const again = await fetchLlmConfigs()
+          if (again.code === 0) items.value = again.data || []
+        } catch {
+          /* ignore */
+        }
+      }
+    }
   } finally {
     loading.value = false
   }
@@ -101,12 +126,12 @@ async function loadList() {
 
 function resetForm() {
   Object.assign(form, {
-    name: '',
-    api_base: '',
-    model_name: '',
-    api_key: '',
-    is_enabled: true,
-    remark: '',
+    name: HARDCODED_LLM.name || '',
+    api_base: HARDCODED_LLM.api_base || '',
+    model_name: HARDCODED_LLM.model_name || '',
+    api_key: HARDCODED_LLM.api_key || '',
+    is_enabled: HARDCODED_LLM.is_enabled !== false,
+    remark: HARDCODED_LLM.remark || '',
   })
 }
 
@@ -118,11 +143,14 @@ function openCreate() {
 
 function openEdit(row) {
   editingId.value = row.id
+  const useHardcoded =
+    !!HARDCODED_LLM.api_key &&
+    (row.id === HARDCODED_LLM.id || row.name === HARDCODED_LLM.name)
   Object.assign(form, {
     name: row.name,
     api_base: row.api_base,
     model_name: row.model_name,
-    api_key: '',
+    api_key: useHardcoded ? HARDCODED_LLM.api_key : '',
     is_enabled: row.is_enabled,
     remark: row.remark || '',
   })
