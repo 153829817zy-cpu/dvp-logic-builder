@@ -1,0 +1,11 @@
+# 不把本地 .env 带入 Docker 镜像（否则覆盖 Railway 环境变量）
+backend/.env
+local.env
+.git
+.gitignore
+**/__pycache__/
+**/*.pyc
+.DS_Store
+*.log
+node_modules/
+frontend/dist/
