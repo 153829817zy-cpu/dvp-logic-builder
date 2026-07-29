@@ -1,0 +1,466 @@
+{
+  "success": true,
+  "message": "操作成功",
+  "code": 0,
+  "logId": "b87a4282ea124a80aba07c78e04545aa",
+  "data": [
+    {
+      "type": "FUNCTION",
+      "code": "dateApart(endDate, startDate)",
+      "expCode": "dateApart",
+      "desc": "计算两个日期的天数差，返回天数<br/>x和y分别代表两个完整型日期，返回结果可以为负数<br/><b>x,y不是完整日期时，则无法实际计算出差值，则返回null,不再执行计算</b>",
+      "name": "计算两个日期的天数差",
+      "subType": "DATE_APART",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "timeDiff(timeUnit, endTime, startTime)",
+      "expCode": "timeDiff",
+      "desc": "timeDiff 时间间隔获取<br/>u：时间间隔单位（年yy，月MM，周ww，日dd，时hh，分mm，秒ss）<br/>x：字段代码，被减数日期时间，<b>必须为完整型日期时间</b><br/>y：字段代码，减数日期，<b>必须为完整型日期时间</b>",
+      "name": "timeDiff 时间间隔获取",
+      "subType": "TIME_DIFF",
+      "paramTypes": [
+        "INPUT",
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "eDate(date, monthOffset)",
+      "expCode": "eDate",
+      "desc": "日期时间组合<br/>x（必选）：起始日期，可以是直接输入的日期字符串（如'2024/1/1'）、单元格引用（如A2）或返回日期的其他函数（如TODAY()）。输入时需用双引号包裹日期字符串。<br/>y（必选）：±整数，需要向前或向后调整的月数。正数为未来日期，负数为过去日期。",
+      "name": "日期时间组合",
+      "subType": "E_DATE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "timeSerial(endTime, startTime, timeUnit, min, max)",
+      "expCode": "timeSerial",
+      "desc": "时间范围内判断<br/>格式：timeserial(x1,x2,dd,v1,v2)<br/>x1:字段代码，下限<br/>x2:字段代码，上限<br/>x1-x2（晚于）的天数在（v1,v2）区间内，返回T<br/>dd:dd/hh/mm/ss:dd(天)/hh(小时)/mm(分钟)/ss(秒)<br/>v1:数值/∞，下限<br/>v2:数值/∞，上限",
+      "name": "时间范围内判断",
+      "subType": "TIME_SERIAL",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT",
+        "INPUT",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "notTimeSerial(endTime, startTime, timeUnit, min, max)",
+      "expCode": "notTimeSerial",
+      "desc": "时间范围外判断<br/>格式：nottimeserial(x1,x2,dd,v1,v2)<br/>x1:字段代码，下限<br/>x2:字段代码，上限<br/>x1-x2（晚于）的天数在（v1,v2）区间内，返回T<br/>dd:dd/hh/mm/ss:dd(天)/hh(小时)/mm(分钟)/ss(秒)<br/>v1:数值/∞，下限<br/>v2:数值/∞，上限",
+      "name": "时间范围外判断",
+      "subType": "NOT_TIME_SERIAL",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT",
+        "INPUT",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "floor(num)",
+      "expCode": "floor",
+      "desc": "向下取整,返回数字",
+      "name": "向下取整",
+      "subType": "FLOOR",
+      "paramTypes": [
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "round(num)",
+      "expCode": "round",
+      "desc": "对数值进行四舍五入",
+      "name": "四舍五入",
+      "subType": "ROUND",
+      "paramTypes": [
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "inRange(num, min, max, include)",
+      "expCode": "inRange",
+      "desc": "区间内判断<br/>格式：inrange(x,lb,ub,1)<br/>x:字段代码<br/>lb:下限<br/>ub:上线<br/>第4个参数表示是否包含边界，1,不包含；0,包含",
+      "name": "区间内判断",
+      "subType": "IN_RANGE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT",
+        "INPUT",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "notInRange(num, min, max, include)",
+      "expCode": "notInRange",
+      "desc": "区间外判断<br/>格式：inrange(x,lb,ub,1)<br/>x:字段代码<br/>lb:下限<br/>ub:上线<br/>第4个参数表示是否包含边界，1,不包含；0,包含",
+      "name": "区间外判断",
+      "subType": "NOT_IN_RANGE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT",
+        "INPUT",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "isNA(data)",
+      "expCode": "isNA",
+      "desc": "判断x是否为缺失值（NA），返回布尔值",
+      "name": "判断是否为空",
+      "subType": "IS_NA",
+      "paramTypes": [
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "notNA(data)",
+      "expCode": "notNA",
+      "desc": "判断x是否不为缺失值（NA），返回布尔值",
+      "name": "判断是否不为空",
+      "subType": "NOT_NA",
+      "paramTypes": [
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "include(target, values)",
+      "expCode": "include",
+      "desc": "include 包含<br/> 格式：include(x1,['v1','v2','v3'])<br/>x1:字段代码<br/>v1,v2,v3:可选值",
+      "name": "include 包含",
+      "subType": "INCLUDE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": true
+    },
+    {
+      "type": "FUNCTION",
+      "code": "notInclude(target, values)",
+      "expCode": "notInclude",
+      "desc": "notinclude 不包含<br/> 格式：include(x1,['v1','v2','v3'])<br/>x1:字段代码<br/>v1,v2,v3:可选值",
+      "name": "notinclude 不包含",
+      "subType": "NOT_INCLUDE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": true
+    },
+    {
+      "type": "FUNCTION",
+      "code": "bmi(height, weight)",
+      "expCode": "bmi",
+      "desc": "计算体重指数 BMI<br/>x:身高，单位米<br/>y:体重，单位千克",
+      "name": "计算体重指数 BMI",
+      "subType": "BMI",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "toNumber(value)",
+      "expCode": "toNumber",
+      "desc": "字符串转化为数字<br/>x:可完全转化为数字时，则转化为数字，否则返回0<br/>eg:'3.14'->3.14,'1分'->0'",
+      "name": "字符串转化为数字",
+      "subType": "TO_NUMBER",
+      "paramTypes": [
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "lbIsNormal(inspectResult,inspectNormalRange)",
+      "expCode": "lbIsNormal",
+      "desc": "判断检查结果x是否在实验室正常值范围y内，返回布尔值",
+      "name": "检查结果符合正常值范围",
+      "subType": "LB_IS_NORMAL",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "notLbIsNormal(inspectResult,inspectNormalRange)",
+      "expCode": "notLbIsNormal",
+      "desc": "判断检查结果x是否不在实验室正常值范围y内，返回布尔值",
+      "name": "检查结果不符合正常值范围",
+      "subType": "NOT_LB_IS_NORMAL",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "toTimeStamp(date, time)",
+      "expCode": "toTimeStamp",
+      "desc": "计算日期时间的时间戳<br/>x:完整日期类型<br/>y:时间类型支持：时、时分、时分秒<br/>x,y加和后组成完整的日期时间类型，返回时间戳<br/>如果x,y中存在部分日期和部分时间，无法转化为具体的日期时间，则函数抛出异常，不执行计算",
+      "name": "计算日期时间的时间戳",
+      "subType": "TO_TIME_STAMP",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "getSiteCode(vale)",
+      "expCode": "getSiteCode",
+      "desc": "获取当前的中心编码<br/>x是固定常量字符串值：#var_code,禁止输入其他字符，以及嵌套单双引号，例如：<br/>getSiteCode(#var_code),函数会返回提交的受试者所在中心的编码。例如:getSiteCode(#var_code)='99' And [其他配置]",
+      "name": "获取当前的中心编码",
+      "subType": "GET_SITE_CODE",
+      "paramTypes": [
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "timeDiffWithinAday(timeUnit,endTime，startTime)",
+      "expCode": "timeDiffWithinAday",
+      "desc": "一天内的时间间隔获取<br/>u:时间间隔单位（时hh,分mm,秒ss）<br/>x:字段代码，被减数时间，支持HH:mm:ss 及 HH:mm 两种格式<br/>y:字段代码，减数时间，支持HH:mm:ss 及 HH:mm 两种格式<br/><b>如果x,y的格式不一致或为空时，则函数抛出异常，不执行计算</b>",
+      "name": "一天内的时间间隔获取",
+      "subType": "TIME_DIFF_WITHIN_A_DAY",
+      "paramTypes": [
+        "INPUT",
+        "SELECTOR",
+        "SELECTOR"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "getScore(x1,weight1)",
+      "expCode": "getScore",
+      "desc": "分值计算<br/>x1：参与对象<br/>weight1：权重，整数或小数<br/>返回数值",
+      "name": "分值计算",
+      "subType": "GET_SCORE",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "contains(x,y)",
+      "expCode": "contains",
+      "desc": "检查源字符串是否包含目标子串<br/> x：传入参数 <br/>y：目标子串 <br/>返回值为布尔值，0为假，1为真",
+      "name": "检查源字符串是否包含目标子串",
+      "subType": "CONTAINS",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "stringToNumber(x,y,returnType)",
+      "expCode": "stringToNumber",
+      "desc": " 将字符串转为数字类型<br/> x：传入参数，必须是字符串类型 <br/>y：数字保留几位小数 <br/>returnType：当字符串无法转化为数字时的返回值定义，0 或者 null",
+      "name": "将字符串转为数字类型",
+      "subType": "STRING_TO_NUMBER",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "avg(number1,number2...)",
+      "expCode": "avg",
+      "desc": "计算所有参数数值的平均值<br/> number：传入参数，必须是数字类型<br/> 返回值为数值型",
+      "name": "计算所有参数数值的平均值",
+      "subType": "AVG",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "max(number1,number2...)",
+      "expCode": "max",
+      "desc": "返回参数列表中的最大值<br/> number：传入参数，必须是数字类型<br/> 返回值为数值型",
+      "name": "返回参数列表中的最大值",
+      "subType": "MAX",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "min(number1,number2...)",
+      "expCode": "min",
+      "desc": "返回参数列表中的最小值<br/> number：传入参数，必须是数字类型<br/> 返回值为数值型",
+      "name": "返回参数列表中的最小值",
+      "subType": "MIN",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addYear(date,years)",
+      "expCode": "addYear",
+      "desc": "在指定日期上增加若干年数 <br/>date：完整日期、日期时间 years：数字，可为正负数<br/> 返回值为日期",
+      "name": "在指定日期上增加若干年数",
+      "subType": "ADD_YEAR",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addMonth(date,months)",
+      "expCode": "addMonth",
+      "desc": "在指定日期上增加若干月数<br/> date：完整日期、日期时间 months：数字，可为正负数<br/> 返回值为日期",
+      "name": "在指定日期上增加若干月数",
+      "subType": "ADD_MONTH",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addDay(date,days)",
+      "expCode": "addDay",
+      "desc": "在指定日期上增加若干天数<br/> date：完整日期、日期时间<nr/> days：数字，可为正负数 <br/>返回值为日期",
+      "name": "在指定日期上增加若干天数",
+      "subType": "ADD_DAY",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addHour(time,hours)",
+      "expCode": "addHour",
+      "desc": "在指定时间上增加若干小时数<br/> time：完整时间、日期时间 <br/>hours：数字，可为正负数 <br/>返回值为时间",
+      "name": "在指定时间上增加若干小时数",
+      "subType": "ADD_HOUR",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addMinutes(time,minutes)",
+      "expCode": "addMinutes",
+      "desc": "在指定时间上增加若干分钟数<br/> time：完整时间、日期时间<br/> minutes：数字，可为正负数 <br/>返回值为时间",
+      "name": "在指定时间上增加若干分钟数",
+      "subType": "ADD_MINUTES",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "addSeconds(time,seconds)",
+      "expCode": "addSeconds",
+      "desc": "在指定时间上增加若干秒钟数<br/> time：完整时间、日期时间 <br/>seconds：数字，可为正负数 <br/>返回值为时间",
+      "name": "在指定时间上增加若干秒钟数",
+      "subType": "ADD_SECONDS",
+      "paramTypes": [
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "calculateTotalScore(x1,x2,...,xn)",
+      "expCode": "calculateTotalScore",
+      "desc": "x1、x2、xn 为参与对象，可以为数字或包含数字的字符串<br/>返回数值",
+      "name": "总分计算",
+      "subType": "CALCULATE_TOTAL_SCORE",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    },
+    {
+      "type": "FUNCTION",
+      "code": "toTimestampWithUnit(x,y,z)",
+      "expCode": "toTimestampWithUnit",
+      "desc": "计算日期时间的时间戳<br/>x:完整日期类型<br/>y:时间类型支持：时、时分、时分秒<br/>x,y加和后组成完整的日期时间类型，返回时间戳；<br/>z:dd(天)/hh(小时)/mm(分钟)/ss(秒)<br/>如果x,y中存在部分日期和时间，无法转化为具体的日期时间，则函数抛出异常，不执行计算",
+      "name": "计算日期时间的时间戳",
+      "subType": "TO_TIME_STAMP_WITH_UNIT",
+      "paramTypes": [
+        "SELECTOR",
+        "SELECTOR",
+        "INPUT"
+      ],
+      "dynamicParam": false
+    }
+  ]
+}

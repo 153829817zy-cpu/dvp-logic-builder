@@ -1,0 +1,27 @@
+[
+  {
+    "id": "6174a954b38c",
+    "name": "测试华镁",
+    "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c",
+    "rdmp_project_id": 1570,
+    "rdmp_project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
+    "rdmp_version_id": 2003028845971689472,
+    "rdmp_snapshot_id": 2005520895878119424,
+    "init_status": "ready",
+    "created_at": "2026-06-26T10:56:16.740774",
+    "updated_at": "2026-07-20T02:22:44.301970",
+    "error": "用户未登录"
+  },
+  {
+    "id": "905792131f8f",
+    "name": "44",
+    "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f",
+    "rdmp_project_id": 1465,
+    "rdmp_project_name": "测试项目-模板",
+    "rdmp_version_id": 1976894008915447808,
+    "rdmp_snapshot_id": 2064183458581655552,
+    "init_status": "ready",
+    "created_at": "2026-06-26T09:32:57.981100",
+    "updated_at": "2026-07-20T02:50:32.104290"
+  }
+]

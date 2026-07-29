@@ -1,0 +1,205 @@
+{
+  "id": 1465,
+  "projectCode": "YM20251011",
+  "projectName": "测试项目-模板",
+  "remark": "",
+  "projectShortName": "",
+  "bizModel": null,
+  "projectStatus": "进行中",
+  "productName": "",
+  "productType": null,
+  "productNumber": "",
+  "submissionCriteria": null,
+  "registerType": null,
+  "controlProduct": "",
+  "testNumber": "YM-01",
+  "researchTopic": "模板库",
+  "indication": "",
+  "therapyArea": "",
+  "researchCenterCount": null,
+  "sampleSize": null,
+  "testRecordNumber": "",
+  "researchCrowd": "",
+  "midTermAnalysis": null,
+  "analysisPlanStartDate": "",
+  "analysisPlanEndDate": "",
+  "serviceScope": [
+    1,
+    2,
+    3
+  ],
+  "projectType": [],
+  "sopRoutines": [
+    {
+      "id": 1297,
+      "traceKey": "1853267134600261632",
+      "sopName": "数据库构建与测试-客服-质量中心"
+    },
+    {
+      "id": 1414,
+      "traceKey": "1853275449027801088",
+      "sopName": "数据库更新-客服-质量中心"
+    },
+    {
+      "id": 1263,
+      "traceKey": "1853272037666140160",
+      "sopName": "数据库上线-客服-质量中心"
+    },
+    {
+      "id": 1193,
+      "traceKey": "1813051170583863296",
+      "sopName": "数据库锁定与解锁-质量中心"
+    }
+  ],
+  "sopMonitorings": [
+    {
+      "id": 1144,
+      "traceKey": "1911645533454303232",
+      "sopName": "暂未配置-V1.0"
+    }
+  ],
+  "sopIssue": {
+    "id": 1145,
+    "traceKey": "1911646752851722240",
+    "sopName": "issueSOP暂未配置"
+  },
+  "enabled": 1,
+  "pdConsistent": true,
+  "contractCode": "",
+  "sponsor": "医墨（北京）医学信息技术有限公司",
+  "cro": null,
+  "teamLeaderUnit": null,
+  "memberOverviewList": [
+    {
+      "fieldCode": "MAIN_RESEARCHER",
+      "fieldLabel": "主要研究者",
+      "fieldType": "FIXED",
+      "readOnly": true,
+      "displayValue": "张秀鹏",
+      "roleId": null,
+      "sortOrder": 1
+    },
+    {
+      "fieldCode": "22",
+      "fieldLabel": "统计师",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 22,
+      "sortOrder": 2
+    },
+    {
+      "fieldCode": "24",
+      "fieldLabel": "责任生物统计师",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 24,
+      "sortOrder": 3
+    },
+    {
+      "fieldCode": "16",
+      "fieldLabel": "责任临床数据管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 16,
+      "sortOrder": 4
+    },
+    {
+      "fieldCode": "20",
+      "fieldLabel": "临床数据管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 20,
+      "sortOrder": 5
+    },
+    {
+      "fieldCode": "170",
+      "fieldLabel": "项目经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 170,
+      "sortOrder": 6
+    },
+    {
+      "fieldCode": "34",
+      "fieldLabel": "数据库测试员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "adminn,陈朗迪,彭俊霞,赵杰,张秀鹏",
+      "roleId": 34,
+      "sortOrder": 7
+    },
+    {
+      "fieldCode": "32",
+      "fieldLabel": "责任医学经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 32,
+      "sortOrder": 8
+    },
+    {
+      "fieldCode": "220",
+      "fieldLabel": "责任药物警戒经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 220,
+      "sortOrder": 9
+    },
+    {
+      "fieldCode": "180",
+      "fieldLabel": "商务经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 180,
+      "sortOrder": 10
+    },
+    {
+      "fieldCode": "36",
+      "fieldLabel": "责任数据库管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰,张秀鹏",
+      "roleId": 36,
+      "sortOrder": 11
+    },
+    {
+      "fieldCode": "38",
+      "fieldLabel": "数据库构建员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "王一二,赵杰,张秀鹏",
+      "roleId": 38,
+      "sortOrder": 12
+    },
+    {
+      "fieldCode": "320",
+      "fieldLabel": "临床协调员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "陈朗迪",
+      "roleId": 320,
+      "sortOrder": 13
+    },
+    {
+      "fieldCode": "319",
+      "fieldLabel": "临床监查员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "陈朗迪",
+      "roleId": 319,
+      "sortOrder": 14
+    }
+  ],
+  "mainResearcherIds": null,
+  "projectManager": null,
+  "dataManager": null,
+  "clinicalDeveloper": null,
+  "statistician": null
+}

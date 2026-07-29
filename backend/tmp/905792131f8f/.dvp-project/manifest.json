@@ -1,0 +1,32 @@
+{
+  "id": "905792131f8f",
+  "name": "44",
+  "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f",
+  "rdmp": {
+    "base_url": "http://ym-sop-uat3.medinc.cn",
+    "token": "25a35e4ad7e81aa42627d2308aeff6f0",
+    "project_id": 1465,
+    "project_name": "测试项目-模板",
+    "version_id": 1976894008915447808,
+    "snapshot_id": 2064183458581655552
+  },
+  "init_status": "ready",
+  "created_at": "2026-06-26T09:32:57.981100",
+  "updated_at": "2026-07-20T02:50:32.119871",
+  "paths": {
+    "learning": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f\\learning",
+    "rdmp": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f\\rdmp",
+    "dvp": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f\\dvp",
+    "workspace": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f"
+  },
+  "rdmp_context": {
+    "project_id": 1465,
+    "version_id": 1976894008915447808,
+    "snapshot_id": 2064183458581655552,
+    "form_count": 11,
+    "rule_count": 0,
+    "visit_count": 2
+  },
+  "rdmp_version_id": 1976894008915447808,
+  "rdmp_snapshot_id": 2064183458581655552
+}

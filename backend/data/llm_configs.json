@@ -1,0 +1,14 @@
+[
+  {
+    "id": "f21f877ad41a",
+    "name": "火山",
+    "api_format": "openai_chat",
+    "api_base": "https://ark.cn-beijing.volces.com/api/coding/v3",
+    "model_name": "doubao-seed-2.0-pro",
+    "api_key": "YOUR_API_KEY_HERE",
+    "is_enabled": true,
+    "remark": "",
+    "created_at": "2026-06-12T09:50:04.239548",
+    "updated_at": "2026-06-25T11:38:40.758708"
+  }
+]

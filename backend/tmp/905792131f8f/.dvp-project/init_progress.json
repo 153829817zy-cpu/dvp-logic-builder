@@ -1,0 +1,29 @@
+{
+  "status": "done",
+  "percent": 100,
+  "message": "项目重新初始化完成",
+  "reinit": true,
+  "steps": [
+    {
+      "step": "learning",
+      "message": "学习资料已就绪",
+      "status": "done"
+    },
+    {
+      "step": "rdmp",
+      "message": "已同步 11 个表单、0 条规则",
+      "status": "done"
+    },
+    {
+      "step": "workspace",
+      "message": "Cursor SDK 工作路径已设置",
+      "status": "done"
+    },
+    {
+      "step": "dvp",
+      "message": "DVP 文件已保留",
+      "status": "done"
+    }
+  ],
+  "updated_at": "2026-07-20T02:50:32.103137"
+}

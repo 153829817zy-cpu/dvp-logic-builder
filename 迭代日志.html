@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVP 逻辑核查构建工具 — 迭代日志</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #0d1117; color: #c9d1d9; line-height: 1.7; padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a1f35 0%, #0d1117 100%);
+    border-bottom: 1px solid #30363d; padding: 48px 0 40px; text-align: center;
+  }
+  .header h1 { font-size: 28px; color: #58a6ff; margin-bottom: 8px; }
+  .header .subtitle { color: #8b949e; font-size: 15px; }
+  .header .meta { margin-top: 16px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .header .meta span { color: #8b949e; font-size: 13px; }
+  .header .meta span b { color: #58a6ff; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .toc {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 20px 24px; margin-bottom: 40px;
+  }
+  .toc h3 { color: #58a6ff; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .toc ul { list-style: none; columns: 2; column-gap: 32px; }
+  .toc li { margin-bottom: 6px; }
+  .toc a { color: #8b949e; text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .toc a:hover { color: #58a6ff; }
+  .toc a .num { display: inline-block; width: 28px; color: #484f58; }
+
+  .iter-block {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    margin-bottom: 32px; overflow: hidden;
+  }
+  .iter-block .iter-header {
+    padding: 20px 24px; border-bottom: 1px solid #30363d;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .iter-block .iter-tag {
+    display: inline-block; padding: 3px 12px; border-radius: 4px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .tag-feature { background: #1a4731; color: #56d364; }
+  .tag-bugfix { background: #4a1c1c; color: #f85149; }
+  .tag-security { background: #4a2c1c; color: #db6d28; }
+  .tag-perf { background: #1c2a4a; color: #58a6ff; }
+  .tag-refactor { background: #3a1c4a; color: #bc8cff; }
+
+  .iter-block .iter-title { font-size: 17px; color: #e6edf3; flex: 1; min-width: 200px; }
+  .iter-block .iter-date { color: #8b949e; font-size: 13px; white-space: nowrap; }
+
+  .iter-body { padding: 20px 24px; }
+  .iter-body h4 { color: #58a6ff; font-size: 14px; margin: 16px 0 8px; }
+  .iter-body h4:first-child { margin-top: 0; }
+  .iter-body p { color: #b1bac4; font-size: 14px; margin-bottom: 8px; }
+  .iter-body ul { margin: 8px 0 8px 20px; }
+  .iter-body li { color: #b1bac4; font-size: 14px; margin-bottom: 4px; }
+
+  .file-list {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+    padding: 12px 16px; margin: 12px 0; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px;
+  }
+  .file-list .file { color: #7ee787; }
+  .file-list .file::before { content: '📄 '; }
+  .file-list .desc { color: #8b949e; }
+
+  .code-block {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+    padding: 14px 16px; margin: 12px 0; overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; line-height: 1.6;
+  }
+  .code-block .kw { color: #ff7b72; }
+  .code-block .str { color: #a5d6ff; }
+  .code-block .cmt { color: #8b949e; }
+  .code-block .fn { color: #d2a8ff; }
+  .code-block .var { color: #79c0ff; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px; margin-bottom: 40px;
+  }
+  .stat-card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 20px; text-align: center;
+  }
+  .stat-card .num { font-size: 32px; font-weight: 700; }
+  .stat-card .label { color: #8b949e; font-size: 13px; margin-top: 4px; }
+  .stat-card.green .num { color: #56d364; }
+  .stat-card.red .num { color: #f85149; }
+  .stat-card.blue .num { color: #58a6ff; }
+  .stat-card.purple .num { color: #bc8cff; }
+  .stat-card.orange .num { color: #db6d28; }
+
+  .timeline {
+    position: relative; padding-left: 32px; margin-bottom: 40px;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 8px; bottom: 8px;
+    width: 2px; background: #30363d;
+  }
+  .timeline-item { position: relative; margin-bottom: 24px; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -28px; top: 6px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #1f6feb; border: 2px solid #0d1117;
+  }
+  .timeline-item .tl-date { color: #8b949e; font-size: 12px; }
+  .timeline-item .tl-title { color: #e6edf3; font-size: 14px; font-weight: 600; margin: 2px 0; }
+  .timeline-item .tl-desc { color: #8b949e; font-size: 13px; }
+
+  .section-title {
+    font-size: 20px; color: #e6edf3; margin: 40px 0 20px;
+    padding-bottom: 10px; border-bottom: 1px solid #30363d;
+  }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+  .badge-p0 { background: #4a1c1c; color: #f85149; }
+  .badge-p1 { background: #4a2c1c; color: #db6d28; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DVP 逻辑核查构建工具 — 迭代日志</h1>
+  <div class="subtitle">临床试验 EDC 系统 DVP 自动构建工具 · 全程迭代记录</div>
+  <div class="meta">
+    <span>迭代周期：<b>2026-06-25 ~ 2026-06-26</b></span>
+    <span>修改文件：<b>20+</b></span>
+    <span>修复问题：<b>28 项</b></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 统计 -->
+  <div class="stats-grid">
+    <div class="stat-card green"><div class="num">6</div><div class="label">新功能</div></div>
+    <div class="stat-card red"><div class="num">14</div><div class="label">Bug 修复</div></div>
+    <div class="stat-card orange"><div class="num">5</div><div class="label">安全加固</div></div>
+    <div class="stat-card blue"><div class="num">3</div><div class="label">性能优化</div></div>
+    <div class="stat-card purple"><div class="num">4</div><div class="label">代码重构</div></div>
+  </div>
+
+  <!-- 时间线 -->
+  <h2 class="section-title">迭代时间线</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-25 · 迭代 #1</div>
+      <div class="tl-title">手动验证码登录功能</div>
+      <div class="tl-desc">新增手动输入验证码方式登录 RDMP，无需 LLM 识别验证码</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-25 · 迭代 #2</div>
+      <div class="tl-title">Cursor SDK Windows 兼容性修复</div>
+      <div class="tl-desc">修复 WinError 10038 socket 错误，添加 _PollSelector 补丁</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-25 · 迭代 #3</div>
+      <div class="tl-title">DVP 分类改用 LLM API</div>
+      <div class="tl-desc">火山引擎替代 Cursor SDK，分类耗时从 96s 降至 9s</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-25 · 迭代 #4</div>
+      <div class="tl-title">pandas 替换为 openpyxl</div>
+      <div class="tl-desc">解决 Python 3.14 上 pandas import 卡死导致后端无法启动</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-25 · 迭代 #5</div>
+      <div class="tl-title">项目初始化 Token 优先级修复</div>
+      <div class="tl-desc">优先使用最新 Token，修复手动登录后仍报"用户未登录"</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-26 · 迭代 #6</div>
+      <div class="tl-title">P0 安全 & 核心 Bug 修复</div>
+      <div class="tl-desc">关闭 debug 模式、限制 CORS、修复多轮对话崩溃等 8 项</div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026-06-26 · 迭代 #7</div>
+      <div class="tl-title">P1 稳定性优化</div>
+      <div class="tl-desc">文件存储并发锁、项目恢复机制、前端错误处理等 10 项</div>
+    </div>
+  </div>
+
+  <!-- 详细迭代 -->
+
+  <h2 class="section-title">迭代 #1 — 手动验证码登录</h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-feature">新功能</span>
+      <span class="iter-title">手动验证码登录 RDMP</span>
+      <span class="iter-date">2026-06-25</span>
+    </div>
+    <div class="iter-body">
+      <h4>背景</h4>
+      <p>原系统仅支持 LLM 自动识别验证码登录 RDMP，依赖视觉模型且识别率不稳定。用户希望能手动输入验证码。</p>
+      <h4>改动内容</h4>
+      <ul>
+        <li>后端新增 <code>fetch_captcha_for_manual</code> 和 <code>manual_login_with_captcha</code>，用 session 缓存保持 cookie</li>
+        <li>新增 <code>POST /api/settings/account/fetch-captcha</code> 和 <code>POST /api/settings/account/manual-login</code> 接口</li>
+        <li>前端新增验证码图片展示 + 输入框 + 提交按钮 UI</li>
+        <li>验证码错误时自动刷新，会话 5 分钟自动过期</li>
+      </ul>
+      <div class="file-list">
+        <div><span class="file">rdmp_login.py</span> <span class="desc">— 新增手动验证码会话管理</span></div>
+        <div><span class="file">app.py</span> <span class="desc">— 新增 2 个 API 接口</span></div>
+        <div><span class="file">api/index.js</span> <span class="desc">— 新增 fetchCaptcha / manualLogin</span></div>
+        <div><span class="file">AccountSettingsPanel.vue</span> <span class="desc">— 手动验证码 UI 区域</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #2 — Cursor SDK Windows 兼容性</h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-bugfix">Bug修复</span>
+      <span class="iter-title">修复 WinError 10038 socket 错误</span>
+      <span class="iter-date">2026-06-25</span>
+    </div>
+    <div class="iter-body">
+      <h4>根因</h4>
+      <p>Cursor SDK 的 <code>_bridge.py</code> 使用 <code>selectors.DefaultSelector()</code> 注册子进程 stderr 文件描述符，但 Windows 的 <code>select()</code> 只支持 socket，不支持文件描述符。</p>
+      <h4>修复方案</h4>
+      <ul>
+        <li>在 <code>cursor_agent_service.py</code> 顶部添加 Windows 兼容性补丁 <code>_PollSelector</code></li>
+        <li>用 <code>Agent.create()</code> 上下文管理器替代 <code>Agent.prompt()</code></li>
+        <li>添加 <code>OSError</code> 重试逻辑（最多 2 次）</li>
+      </ul>
+      <div class="code-block">
+<span class="cmt"># Windows 兼容性补丁</span>
+<span class="kw">if</span> sys.platform == <span class="str">'win32'</span>:
+    <span class="kw">class</span> <span class="fn">_PollSelector</span>(_selectors.BaseSelector):
+        <span class="kw">def</span> <span class="fn">select</span>(self, timeout=<span class="kw">None</span>):
+            <span class="kw">if</span> timeout <span class="kw">and</span> timeout > 0:
+                _time_mod.sleep(timeout)
+            <span class="kw">return</span> []
+    _selectors.DefaultSelector = _PollSelector
+      </div>
+      <div class="file-list">
+        <div><span class="file">cursor_agent_service.py</span> <span class="desc">— _PollSelector 补丁 + Agent.create + 重试逻辑</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #3 — LLM 分类替代 Cursor SDK</h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-perf">性能优化</span>
+      <span class="iter-tag tag-feature">新功能</span>
+      <span class="iter-title">DVP 分类改用火山引擎 LLM API</span>
+      <span class="iter-date">2026-06-25</span>
+    </div>
+    <div class="iter-body">
+      <h4>背景</h4>
+      <p>Cursor SDK 分类耗时 96 秒，用户反馈"预览解析无反应"。改为复用已有的大模型配置（火山引擎 OpenAI 兼容接口）。</p>
+      <h4>改动内容</h4>
+      <ul>
+        <li>新增 <code>classify_rows_with_llm()</code> 函数，复用「系统设置 → 大模型配置」</li>
+        <li><code>parse_dvp_excel()</code> 优先使用 LLM 分类，Cursor SDK 降级为备选</li>
+        <li>修复火山引擎 API 配置：Base URL <code>/api/coding/v3</code>，模型 <code>doubao-seed-2.0-pro</code></li>
+      </ul>
+      <h4>效果对比</h4>
+      <div class="code-block">
+<span class="cmt"># Cursor SDK（原方案）</span>
+分类耗时: ~96s    依赖: cursor-sdk + Windows 补丁
+
+<span class="cmt"># LLM 火山引擎（新方案）</span>
+分类耗时: ~9s     依赖: 仅 HTTP 调用    <span class="kw">提速 10x+</span>
+      </div>
+      <div class="file-list">
+        <div><span class="file">dvp_parser.py</span> <span class="desc">— 新增 classify_rows_with_llm + _build_classify_prompt</span></div>
+        <div><span class="file">llm_configs.json</span> <span class="desc">— 修正 Base URL 和模型名</span></div>
+        <div><span class="file">BuilderPanel.vue</span> <span class="desc">— 添加"AI 分类中"进度提示</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #4 — pandas 替换为 openpyxl</h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-bugfix">Bug修复</span>
+      <span class="iter-title">解决 Python 3.14 上 pandas import 卡死</span>
+      <span class="iter-date">2026-06-25</span>
+    </div>
+    <div class="iter-body">
+      <h4>根因</h4>
+      <p>Python 3.14 环境下 <code>import pandas</code> 无限卡死（pandas 3.0.1 和 2.x 均不兼容 3.14），导致后端 Flask 无法启动。</p>
+      <h4>修复方案</h4>
+      <ul>
+        <li>用 <code>openpyxl.load_workbook</code> 替代 <code>pandas.read_excel</code></li>
+        <li><code>pd.isna()</code> 替换为 <code>math.isnan()</code></li>
+        <li><code>df.iterrows()</code> 替换为 <code>ws.iter_rows(values_only=True)</code></li>
+        <li>彻底移除 pandas 依赖</li>
+      </ul>
+      <div class="file-list">
+        <div><span class="file">dvp_parser.py</span> <span class="desc">— import pandas → from openpyxl import load_workbook</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #5 — 项目初始化 Token 优先级</h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-bugfix">Bug修复</span>
+      <span class="iter-title">手动登录后初始化仍报"用户未登录"</span>
+      <span class="iter-date">2026-06-25</span>
+    </div>
+    <div class="iter-body">
+      <h4>根因</h4>
+      <p>项目初始化时优先从 manifest 读取旧 token（项目创建时写入），而手动登录后的新 token 保存在 <code>account_config.json</code>。manifest 中的旧 token 已过期。</p>
+      <h4>修复方案</h4>
+      <ul>
+        <li><code>project_init.py</code> 改为优先使用 <code>account_config</code> 中的最新 token</li>
+        <li>manifest 中的旧 token 仅作为备选</li>
+        <li>初始化成功后将最新 token 写回 manifest</li>
+      </ul>
+      <div class="file-list">
+        <div><span class="file">project_init.py</span> <span class="desc">— get_effective_rdmp_token() 优先于 manifest token</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #6 — P0 安全 & 核心 Bug <span class="badge badge-p0">P0</span></h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-security">安全</span>
+      <span class="iter-tag tag-bugfix">Bug修复</span>
+      <span class="iter-title">8 项 P0 级问题修复</span>
+      <span class="iter-date">2026-06-26</span>
+    </div>
+    <div class="iter-body">
+      <h4>1. 关闭生产环境 Debug 模式 <span class="badge badge-p0">安全</span></h4>
+      <p><code>debug=True</code> 绑定 <code>0.0.0.0</code>，攻击者可通过 Werkzeug 调试器执行任意代码。</p>
+      <div class="code-block">
+<span class="cmt"># 修改前</span>
+app.run(host=<span class="str">'0.0.0.0'</span>, port=port, debug=<span class="kw">True</span>)
+
+<span class="cmt"># 修改后</span>
+debug = os.getenv(<span class="str">'FLASK_DEBUG'</span>, <span class="str">'false'</span>).lower() <span class="kw">in</span> (<span class="str">'1'</span>, <span class="str">'true'</span>)
+app.run(host=<span class="str">'0.0.0.0'</span>, port=port, debug=debug)
+      </div>
+
+      <h4>2. 限制 CORS 来源</h4>
+      <p>原 <code>CORS(app)</code> 允许任意来源跨域。改为支持 <code>CORS_ORIGINS</code> 环境变量配置。</p>
+
+      <h4>3. 设置 Flask secret_key</h4>
+      <p><code>SECRET_KEY</code> 定义但从未赋值给 <code>app.secret_key</code>，Flask session 功能不可用。</p>
+
+      <h4>4. 修复多轮对话 NameError</h4>
+      <p>有 session 时 <code>prompt</code> 变量未定义，<code>agent.send(prompt)</code> 抛 <code>NameError</code>。</p>
+      <div class="code-block">
+<span class="cmt"># 修改前 — prompt 仅在无 session 时定义</span>
+<span class="kw">if</span> system <span class="kw">and not</span> session:
+    prompt = ...
+<span class="kw">if</span> session <span class="kw">and</span> session.agent_id:
+    run = agent.send(prompt)  <span class="cmt"># NameError!</span>
+
+<span class="cmt"># 修改后 — 始终定义 prompt</span>
+prompt = f<span class="str">'[系统指令]\n{system}\n\n[用户]\n{message}'</span> <span class="kw">if</span> system <span class="kw">else</span> message
+      </div>
+
+      <h4>5. 修复 Firefox 下载兼容性</h4>
+      <p><code>&lt;a&gt;</code> 元素未挂载到 DOM，Firefox 无法触发下载。</p>
+
+      <h4>6. fetchToken 加地址校验</h4>
+      <p>空 RDMP 地址直接发请求导致后端报错。</p>
+
+      <h4>7. 流式请求加超时</h4>
+      <p><code>fetchAccountTokenStream</code> 无超时机制，<code>while(true)</code> 可能永久卡死。添加 <code>AbortController</code> 120 秒超时。</p>
+
+      <h4>8. 移除硬编码开发者路径 + 修复路径校验</h4>
+      <p><code>/Users/mark/公司/...</code> 在 Windows 无效；<code>startswith</code> 路径校验可被符号链接绕过。</p>
+
+      <div class="file-list">
+        <div><span class="file">app.py</span> <span class="desc">— debug / CORS / secret_key / 参数校验 / request.json 安全</span></div>
+        <div><span class="file">cursor_agent_service.py</span> <span class="desc">— 多轮对话 prompt 定义</span></div>
+        <div><span class="file">fs_browser.py</span> <span class="desc">— 环境变量替代硬编码 + resolve() 路径校验</span></div>
+        <div><span class="file">BuilderPanel.vue</span> <span class="desc">— exportRules Firefox 兼容</span></div>
+        <div><span class="file">AccountSettingsPanel.vue</span> <span class="desc">— fetchToken 地址校验</span></div>
+        <div><span class="file">api/index.js</span> <span class="desc">— AbortController 超时 + releaseLock</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">迭代 #7 — P1 稳定性优化 <span class="badge badge-p1">P1</span></h2>
+  <div class="iter-block">
+    <div class="iter-header">
+      <span class="iter-tag tag-bugfix">Bug修复</span>
+      <span class="iter-tag tag-refactor">重构</span>
+      <span class="iter-title">10 项 P1 级稳定性优化</span>
+      <span class="iter-date">2026-06-26</span>
+    </div>
+    <div class="iter-body">
+      <h4>1. 文件存储并发锁</h4>
+      <p>4 个 JSON 存储文件（account_config / llm_configs / agent_config / projects_index）的读写无锁保护，多线程并发写入会丢数据。为每个文件添加 <code>threading.Lock</code>。</p>
+
+      <h4>2. 项目初始化恢复机制</h4>
+      <p>daemon 线程在进程重启后，项目永久卡在 <code>initializing</code>。新增 <code>reset_stuck_initializing()</code>，启动时自动重置。</p>
+
+      <h4>3. ParsedCheck 重建容错</h4>
+      <p>LLM 返回 <code>reasoning</code> 等额外字段时 <code>ParsedCheck(**dict)</code> 抛 TypeError。改用 dataclass 字段白名单过滤。</p>
+      <div class="code-block">
+_VALID_FIELDS = set(ParsedCheck.__dataclass_fields__.keys()) - {<span class="str">'dvp_row'</span>}
+parsed = ParsedCheck(**{k: v <span class="kw">for</span> k, v <span class="kw">in</span> check.items() <span class="kw">if</span> k <span class="kw">in</span> _VALID_FIELDS})
+      </div>
+
+      <h4>4. rdmp_project_id 参数校验</h4>
+      <p><code>int(rdmp_project_id)</code> 非数字时抛 500。加 try/except 返回 400。</p>
+
+      <h4>5. request.json 安全调用</h4>
+      <p><code>request.json</code> 非法 JSON 时抛 BadRequest。改为 <code>request.get_json(silent=True)</code>。</p>
+
+      <h4>6. 历史记录异常错误码</h4>
+      <p>异常时返回 <code>code: 0</code>（成功），前端不显示错误。改为 <code>code: 500</code>。</p>
+
+      <h4>7. 项目详情弹窗逻辑</h4>
+      <p>initializing 状态点击详情无反应。<code>showDetail.value = true</code> 移到条件分支前。</p>
+
+      <h4>8. localStorage 失效项目清理</h4>
+      <p>已删除项目每次刷新仍重复请求。404 或非 ready 时清除 localStorage。</p>
+
+      <h4>9. loadDvpFiles / loadHistoryList 加 catch</h4>
+      <p>请求失败时用户无反馈。添加 <code>ElMessage.error</code> 提示。</p>
+
+      <h4>10. handlePush 成功消息 fallback</h4>
+      <p><code>ElMessage.success(res.message)</code> 无 fallback，后端未返回 message 时显示空。</p>
+
+      <div class="file-list">
+        <div><span class="file">account_config_store.py</span> <span class="desc">— threading.Lock 保护读写</span></div>
+        <div><span class="file">llm_config_store.py</span> <span class="desc">— threading.Lock 保护读写</span></div>
+        <div><span class="file">agent_config_store.py</span> <span class="desc">— threading.Lock 保护读写</span></div>
+        <div><span class="file">project_store.py</span> <span class="desc">— threading.Lock 保护读写</span></div>
+        <div><span class="file">project_init.py</span> <span class="desc">— reset_stuck_initializing() 恢复机制</span></div>
+        <div><span class="file">rule_generator.py</span> <span class="desc">— ParsedCheck 字段白名单过滤</span></div>
+        <div><span class="file">rdmp_rule_pusher.py</span> <span class="desc">— ParsedCheck 字段白名单过滤</span></div>
+        <div><span class="file">app.py</span> <span class="desc">— 参数校验 + request.json + 错误码</span></div>
+        <div><span class="file">ProjectPanel.vue</span> <span class="desc">— 详情弹窗 + localStorage 清理</span></div>
+        <div><span class="file">BuilderPanel.vue</span> <span class="desc">— catch 块 + 消息 fallback</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 待优化项 -->
+  <h2 class="section-title">待优化项（P2 / P3）</h2>
+  <div class="iter-block">
+    <div class="iter-body">
+      <h4>P2 — 中期优化（26 项）</h4>
+      <ul>
+        <li>Windows selector 补丁不读 stderr，子进程管道满后可能挂死</li>
+        <li>context_key 生成非线程安全（<code>_ctx_counter</code> 自增非原子）</li>
+        <li>Excel 解析无容错（非法文件直接抛异常）</li>
+        <li>JSON 正则提取无保护（<code>json.loads</code> 可能抛 JSONDecodeError）</li>
+        <li>object_resolver API 失败静默返回空</li>
+        <li>OID 前缀判断逻辑矛盾</li>
+        <li>RDMP HTTP 请求无重试机制</li>
+        <li>对话失败消息残留无标记</li>
+        <li>文件下载无错误处理</li>
+        <li>datetime.utcnow() 已弃用（Python 3.12+）</li>
+        <li>Token 估算对中文不准确（<code>len//4</code> 适用于英文）</li>
+        <li>内存会话缓存无上限</li>
+        <li>版本列表硬编码分页（超 100 条丢数据）</li>
+      </ul>
+      <h4>P3 — 低优先级（13 项）</h4>
+      <ul>
+        <li><code>isApiSuccess</code> 与 <code>res.code === 0</code> 混用且均冗余</li>
+        <li><code>pushDvpToRdmp</code> 的 rdmpConfig 分支为死代码</li>
+        <li><code>rdmp_snapshot_id</code> 类型不一致（<code>''</code> 和 <code>null</code> 混用）</li>
+        <li>AdminPanel onMounted 串行请求可并行</li>
+        <li><code>fetchAccountTokenStream</code> 绕过 axios 拦截器</li>
+        <li>冗余 import <code>time as _time</code>（顶部已 import）</li>
+        <li><code>print</code> 代替 <code>logging</code></li>
+        <li>GET 请求通过 URL 传 token</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

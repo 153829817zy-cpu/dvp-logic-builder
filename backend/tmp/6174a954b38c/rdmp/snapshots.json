@@ -1,0 +1,32 @@
+[
+  {
+    "snapshotId": "2005520895878119424",
+    "snapshotName": "V1.0_sn3",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": [
+      {
+        "envId": "1993209356199395328",
+        "envType": 10,
+        "envName": "UAT1"
+      }
+    ],
+    "dataBaseVersion": "V1.0_sn3"
+  },
+  {
+    "snapshotId": "2003657705271627776",
+    "snapshotName": "V1.0_sn2",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "V1.0_sn2"
+  },
+  {
+    "snapshotId": "2003634826355183616",
+    "snapshotName": "V1.0_sn1",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "V1.0_sn1"
+  }
+]

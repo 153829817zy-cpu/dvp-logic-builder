@@ -1,0 +1,280 @@
+[
+  {
+    "snapshotId": "2064183458581655552",
+    "snapshotName": "v1.0_sn33",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn33"
+  },
+  {
+    "snapshotId": "2063807418902032384",
+    "snapshotName": "v1.0_sn32",
+    "snapshotStatus": 50,
+    "snapshotType": 30,
+    "deployEnvName": [
+      {
+        "envId": "1976882631052152832",
+        "envType": 10,
+        "envName": "UAT1"
+      }
+    ],
+    "dataBaseVersion": "v1.0_sn32"
+  },
+  {
+    "snapshotId": "2063807140844843008",
+    "snapshotName": "v1.0_sn31",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn31"
+  },
+  {
+    "snapshotId": "2063807131881615360",
+    "snapshotName": "v1.0_sn31",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn31"
+  },
+  {
+    "snapshotId": "2059570133264814080",
+    "snapshotName": "v1.0_sn30",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn30"
+  },
+  {
+    "snapshotId": "2059568647688474624",
+    "snapshotName": "v1.0_sn29",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn29"
+  },
+  {
+    "snapshotId": "2059568513319751680",
+    "snapshotName": "v1.0_sn28",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn28"
+  },
+  {
+    "snapshotId": "2059565779454570496",
+    "snapshotName": "v1.0_sn27",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn27"
+  },
+  {
+    "snapshotId": "2059559847186182144",
+    "snapshotName": "v1.0_sn26",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn26"
+  },
+  {
+    "snapshotId": "2059504723370758144",
+    "snapshotName": "v1.0_sn25",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn25"
+  },
+  {
+    "snapshotId": "2059480797960777728",
+    "snapshotName": "v1.0_sn24",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn24"
+  },
+  {
+    "snapshotId": "2059480439768272896",
+    "snapshotName": "v1.0_sn23",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn23"
+  },
+  {
+    "snapshotId": "2059474268223229952",
+    "snapshotName": "v1.0_sn22",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn22"
+  },
+  {
+    "snapshotId": "2057748974139408384",
+    "snapshotName": "v1.0_sn21",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn21"
+  },
+  {
+    "snapshotId": "2054882258380169216",
+    "snapshotName": "v1.0_sn20",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn20"
+  },
+  {
+    "snapshotId": "2054881359003951104",
+    "snapshotName": "v1.0_sn19",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn19"
+  },
+  {
+    "snapshotId": "2039943403486101504",
+    "snapshotName": "v1.0_sn18",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn18"
+  },
+  {
+    "snapshotId": "2039942941035831296",
+    "snapshotName": "v1.0_sn17",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn17"
+  },
+  {
+    "snapshotId": "2039942567708114944",
+    "snapshotName": "v1.0_sn16",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn16"
+  },
+  {
+    "snapshotId": "2037078063585546240",
+    "snapshotName": "v1.0_sn15",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn15"
+  },
+  {
+    "snapshotId": "2037077886605836288",
+    "snapshotName": "v1.0_sn14",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn14"
+  },
+  {
+    "snapshotId": "2028789997027504128",
+    "snapshotName": "v1.0_sn13",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn13"
+  },
+  {
+    "snapshotId": "2028789666374754304",
+    "snapshotName": "v1.0_sn12",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn12"
+  },
+  {
+    "snapshotId": "2028789170092122112",
+    "snapshotName": "v1.0_sn11",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn11"
+  },
+  {
+    "snapshotId": "2022182661513146368",
+    "snapshotName": "v1.0_sn10",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn10"
+  },
+  {
+    "snapshotId": "2021873535026262016",
+    "snapshotName": "v1.0_sn9",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn9"
+  },
+  {
+    "snapshotId": "2020815783973720064",
+    "snapshotName": "v1.0_sn8",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn8"
+  },
+  {
+    "snapshotId": "2015718427128258560",
+    "snapshotName": "v1.0_sn7",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn7"
+  },
+  {
+    "snapshotId": "2015708954632413184",
+    "snapshotName": "v1.0_sn6",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn6"
+  },
+  {
+    "snapshotId": "1998231707123195904",
+    "snapshotName": "v1.0_sn5",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn5"
+  },
+  {
+    "snapshotId": "1996410104290844672",
+    "snapshotName": "v1.0_sn4",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn4"
+  },
+  {
+    "snapshotId": "1993594635418599424",
+    "snapshotName": "v1.0_sn3",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn3"
+  },
+  {
+    "snapshotId": "1993594458472534016",
+    "snapshotName": "v1.0_sn2",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn2"
+  },
+  {
+    "snapshotId": "1993582935881547776",
+    "snapshotName": "v1.0_sn1",
+    "snapshotStatus": 30,
+    "snapshotType": 30,
+    "deployEnvName": null,
+    "dataBaseVersion": "v1.0_sn1"
+  }
+]

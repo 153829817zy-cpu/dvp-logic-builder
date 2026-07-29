@@ -1,0 +1,402 @@
+{
+  "id": 1570,
+  "projectCode": "BB-202511024",
+  "projectName": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
+  "remark": "",
+  "projectShortName": "",
+  "bizModel": null,
+  "projectStatus": "进行中",
+  "productName": "",
+  "productType": 109,
+  "productNumber": "",
+  "submissionCriteria": 2,
+  "registerType": null,
+  "controlProduct": "",
+  "testNumber": "HM-CTP-2025-01",
+  "researchTopic": "评价依维莫司冠状动脉钴铬支架系统首次用于人体（First-in-Man）治疗冠状动脉狭窄或闭塞病变安全性和有效性的可行性临床试验",
+  "indication": "",
+  "therapyArea": "",
+  "researchCenterCount": null,
+  "sampleSize": null,
+  "testRecordNumber": "",
+  "researchCrowd": "",
+  "midTermAnalysis": null,
+  "analysisPlanStartDate": "",
+  "analysisPlanEndDate": "",
+  "serviceScope": [
+    1,
+    2,
+    3
+  ],
+  "projectType": [
+    1861
+  ],
+  "sopRoutines": [
+    {
+      "id": 1147,
+      "traceKey": "1813026742365970432",
+      "sopName": "项目启动-质量中心"
+    },
+    {
+      "id": 1234,
+      "traceKey": "1846535218429734912",
+      "sopName": "项目收尾-质量中心"
+    },
+    {
+      "id": 1261,
+      "traceKey": "1812790363740561408",
+      "sopName": "项目进度管理-项目管理部"
+    },
+    {
+      "id": 1201,
+      "traceKey": "1812739085966630912",
+      "sopName": "递交资料整理（递交申办方）-质量中心"
+    },
+    {
+      "id": 1152,
+      "traceKey": "1813035541139152896",
+      "sopName": "CRF设计-质量中心"
+    },
+    {
+      "id": 1297,
+      "traceKey": "1853267134600261632",
+      "sopName": "数据库构建与测试-客服-质量中心"
+    },
+    {
+      "id": 1263,
+      "traceKey": "1853272037666140160",
+      "sopName": "数据库上线-客服-质量中心"
+    },
+    {
+      "id": 764,
+      "traceKey": "1853262968284852224",
+      "sopName": "EDC系统使用培训-客服-质量中心"
+    },
+    {
+      "id": 765,
+      "traceKey": "1853266234515206144",
+      "sopName": "账号维护-客服-质量中心"
+    },
+    {
+      "id": 1176,
+      "traceKey": "1811657454832967680",
+      "sopName": "eCRF填写指南-质量中心"
+    },
+    {
+      "id": 1180,
+      "traceKey": "1811666928624852992",
+      "sopName": "数据疑问管理（EDC）-质量中心"
+    },
+    {
+      "id": 1330,
+      "traceKey": "1813040075055947776",
+      "sopName": "临床数据管理计划-质量中心"
+    },
+    {
+      "id": 1172,
+      "traceKey": "1813040551021371392",
+      "sopName": "外部数据管理-质量中心"
+    },
+    {
+      "id": 1331,
+      "traceKey": "1811589988933033984",
+      "sopName": "医学编码-质量中心"
+    },
+    {
+      "id": 1167,
+      "traceKey": "1811639546081828864",
+      "sopName": "数据核查计划-质量中心"
+    },
+    {
+      "id": 1174,
+      "traceKey": "1811644005180628992",
+      "sopName": "SAE一致性核查-质量中心"
+    },
+    {
+      "id": 1184,
+      "traceKey": "1813048698607886336",
+      "sopName": "临床数据递交（数据管理递交统计）-质量中心"
+    },
+    {
+      "id": 1129,
+      "traceKey": "1846896612819927040",
+      "sopName": "数据审核（数据部主导数据审核）-质量中心"
+    },
+    {
+      "id": 1193,
+      "traceKey": "1813051170583863296",
+      "sopName": "数据库锁定与解锁-质量中心"
+    },
+    {
+      "id": 1194,
+      "traceKey": "1812736617199296512",
+      "sopName": "数据管理报告-质量中心"
+    },
+    {
+      "id": 1175,
+      "traceKey": "1813052660128014336",
+      "sopName": "数据管理质量控制-质量中心"
+    },
+    {
+      "id": 867,
+      "traceKey": "1812728871771037696",
+      "sopName": "数据标准化整理（非CDISC标准）-质量中心"
+    },
+    {
+      "id": 1168,
+      "traceKey": "1811640002573099008",
+      "sopName": "统计分析计划-质量中心"
+    },
+    {
+      "id": 1191,
+      "traceKey": "1812732724620943360",
+      "sopName": "TFL生成-质量中心"
+    },
+    {
+      "id": 1195,
+      "traceKey": "1814116738518863872",
+      "sopName": "统计分析报告-质量中心"
+    }
+  ],
+  "sopMonitorings": [
+    {
+      "id": 1144,
+      "traceKey": "1911645533454303232",
+      "sopName": "暂未配置-V1.0"
+    }
+  ],
+  "sopIssue": {
+    "id": 1145,
+    "traceKey": "1911646752851722240",
+    "sopName": "issueSOP暂未配置"
+  },
+  "enabled": 1,
+  "pdConsistent": true,
+  "contractCode": "BB-202511024",
+  "sponsor": "华镁生物（北京）医疗器械有限公司",
+  "cro": null,
+  "teamLeaderUnit": null,
+  "memberOverviewList": [
+    {
+      "fieldCode": "MAIN_RESEARCHER",
+      "fieldLabel": "主要研究者",
+      "fieldType": "FIXED",
+      "readOnly": true,
+      "displayValue": "张秀鹏",
+      "roleId": null,
+      "sortOrder": 1
+    },
+    {
+      "fieldCode": "16",
+      "fieldLabel": "责任临床数据管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "颜成英",
+      "roleId": 16,
+      "sortOrder": 2
+    },
+    {
+      "fieldCode": "36",
+      "fieldLabel": "责任数据库管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰,张秀鹏",
+      "roleId": 36,
+      "sortOrder": 3
+    },
+    {
+      "fieldCode": "34",
+      "fieldLabel": "数据库测试员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "赵杰",
+      "roleId": 34,
+      "sortOrder": 4
+    },
+    {
+      "fieldCode": "22",
+      "fieldLabel": "统计师",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 22,
+      "sortOrder": 5
+    },
+    {
+      "fieldCode": "24",
+      "fieldLabel": "责任生物统计师",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 24,
+      "sortOrder": 6
+    },
+    {
+      "fieldCode": "26",
+      "fieldLabel": "责任SAS程序员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 26,
+      "sortOrder": 7
+    },
+    {
+      "fieldCode": "28",
+      "fieldLabel": "SAS程序员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 28,
+      "sortOrder": 8
+    },
+    {
+      "fieldCode": "20",
+      "fieldLabel": "临床数据管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "彭俊霞",
+      "roleId": 20,
+      "sortOrder": 9
+    },
+    {
+      "fieldCode": "30",
+      "fieldLabel": "医学经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 30,
+      "sortOrder": 10
+    },
+    {
+      "fieldCode": "32",
+      "fieldLabel": "责任医学经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 32,
+      "sortOrder": 11
+    },
+    {
+      "fieldCode": "170",
+      "fieldLabel": "项目经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "刘影,颜成英",
+      "roleId": 170,
+      "sortOrder": 12
+    },
+    {
+      "fieldCode": "180",
+      "fieldLabel": "商务经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "王重阳",
+      "roleId": 180,
+      "sortOrder": 13
+    },
+    {
+      "fieldCode": "223",
+      "fieldLabel": "药物警戒数据管理员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 223,
+      "sortOrder": 14
+    },
+    {
+      "fieldCode": "220",
+      "fieldLabel": "责任药物警戒经理",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 220,
+      "sortOrder": 15
+    },
+    {
+      "fieldCode": "183",
+      "fieldLabel": "质控员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 183,
+      "sortOrder": 16
+    },
+    {
+      "fieldCode": "210",
+      "fieldLabel": "独立生物统计师",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 210,
+      "sortOrder": 17
+    },
+    {
+      "fieldCode": "38",
+      "fieldLabel": "数据库构建员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "李超,刘敏敏,吕南南,李婷,陆琪,屠娜娜,王雨薇,王雨薇,赵杰,张秀鹏,张璐",
+      "roleId": 38,
+      "sortOrder": 18
+    },
+    {
+      "fieldCode": "318",
+      "fieldLabel": "主要研究者",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 318,
+      "sortOrder": 19
+    },
+    {
+      "fieldCode": "352",
+      "fieldLabel": "研究者",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 352,
+      "sortOrder": 20
+    },
+    {
+      "fieldCode": "320",
+      "fieldLabel": "临床协调员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 320,
+      "sortOrder": 21
+    },
+    {
+      "fieldCode": "319",
+      "fieldLabel": "临床监查员",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 319,
+      "sortOrder": 22
+    },
+    {
+      "fieldCode": "338",
+      "fieldLabel": "申办方",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 338,
+      "sortOrder": 23
+    },
+    {
+      "fieldCode": "358",
+      "fieldLabel": "项目经理PM",
+      "fieldType": "ROLE",
+      "readOnly": true,
+      "displayValue": "请在「项目成员」内进行配置",
+      "roleId": 358,
+      "sortOrder": 24
+    }
+  ],
+  "mainResearcherIds": null,
+  "projectManager": null,
+  "dataManager": null,
+  "clinicalDeveloper": null,
+  "statistician": null
+}

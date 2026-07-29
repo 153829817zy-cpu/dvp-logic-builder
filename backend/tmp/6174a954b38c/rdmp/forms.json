@@ -1,0 +1,6526 @@
+[
+  {
+    "id": "2005520896075251712",
+    "oid": "ds",
+    "formName": "签署知情同意书",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003028978222288896",
+    "struct": {
+      "id": "2003028978222288896",
+      "flag": "F",
+      "oid": "ds",
+      "standardName": "签署知情同意书",
+      "children": [
+        {
+          "id": "2003028978222288899",
+          "flag": "IG",
+          "oid": "ds",
+          "standardName": "知情同意书签署",
+          "children": [
+            {
+              "id": "2003028978222288901",
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "签署知情同意书日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "签署知情同意书",
+      "source": null
+    },
+    "snapshotSerialNo": 1
+  },
+  {
+    "id": "2005520896075251713",
+    "oid": "dm",
+    "formName": "人口学资料",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003029696836587520",
+    "struct": {
+      "id": "2003029696836587520",
+      "flag": "F",
+      "oid": "dm",
+      "standardName": "人口学资料",
+      "children": [
+        {
+          "id": "2003029696836587523",
+          "flag": "IG",
+          "oid": "dm",
+          "standardName": "人口学资料",
+          "children": [
+            {
+              "id": "2003029696836587526",
+              "flag": "I",
+              "oid": "BRTHDAT",
+              "standardName": "出生年月",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003029696836587528",
+              "flag": "I",
+              "oid": "WEIGHT",
+              "standardName": "体重",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003029696836587527",
+              "flag": "I",
+              "oid": "HEIGHT",
+              "standardName": "身高",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003029696836587524",
+              "flag": "I",
+              "oid": "SEX",
+              "standardName": "性别",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "人口学资料",
+      "source": null
+    },
+    "snapshotSerialNo": 2
+  },
+  {
+    "id": "2005520896075251714",
+    "oid": "vs",
+    "formName": "生命体征",
+    "fieldGroupCount": 2,
+    "fieldCount": 6,
+    "applyEvent": "V2,V5,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003031064644157441",
+    "struct": {
+      "id": "2003031064644157441",
+      "flag": "F",
+      "oid": "vs",
+      "standardName": "生命体征",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "test",
+          "standardName": "生命体征",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "VSORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "VSTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "VSORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": "2003031064644157444",
+          "flag": "IG",
+          "oid": "vs",
+          "standardName": "生命体征",
+          "children": [
+            {
+              "id": "2003031064644157447",
+              "flag": "I",
+              "oid": "VSPERF",
+              "standardName": "是否检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003032161685340165",
+              "flag": "I",
+              "oid": "VSDAT",
+              "standardName": "检查日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003032161685340162",
+              "flag": "I",
+              "oid": "VSREASN",
+              "standardName": "未查原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "生命体征",
+      "source": null
+    },
+    "snapshotSerialNo": 3
+  },
+  {
+    "id": "2005520896075251715",
+    "oid": "mh",
+    "formName": "既往或伴随病史",
+    "fieldGroupCount": 1,
+    "fieldCount": 35,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003034054423740417",
+    "struct": {
+      "id": "2003034054423740417",
+      "flag": "F",
+      "oid": "mh",
+      "standardName": "既往或伴随病史",
+      "children": [
+        {
+          "id": "2003034054423740420",
+          "flag": "IG",
+          "oid": "mh",
+          "standardName": "既往或伴随病史",
+          "children": [
+            {
+              "id": "2003260613261840461",
+              "flag": "I",
+              "oid": "MHYN9",
+              "standardName": "有无正在接受血液透析",
+              "children": [],
+              "enabled": true,
+              "orderSort": 27,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840455",
+              "flag": "I",
+              "oid": "MHYN7",
+              "standardName": "6个月内有缺血性脑卒中史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 25,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840464",
+              "flag": "I",
+              "oid": "MHYN10",
+              "standardName": "既往进行器官移植或准备接受器官移植",
+              "children": [],
+              "enabled": true,
+              "orderSort": 28,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840458",
+              "flag": "I",
+              "oid": "MHYN8",
+              "standardName": "3个月内发生过短暂性脑缺血",
+              "children": [],
+              "enabled": true,
+              "orderSort": 26,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840467",
+              "flag": "I",
+              "oid": "MHYN11",
+              "standardName": "计划在术后6个月内进行外科手术，需要停用抗凝或抗血小板药物",
+              "children": [],
+              "enabled": true,
+              "orderSort": 29,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840443",
+              "flag": "I",
+              "oid": "MHYN3",
+              "standardName": "脑出血史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 21,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840389",
+              "flag": "I",
+              "oid": "DIMO",
+              "standardName": "治疗方式（可多选）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613266034697",
+              "flag": "I",
+              "oid": "MHYN16",
+              "standardName": "正在参加其他药物或医疗器械临床试验",
+              "children": [],
+              "enabled": true,
+              "orderSort": 34,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840440",
+              "flag": "I",
+              "oid": "MHYN2",
+              "standardName": "活动性消化道溃疡",
+              "children": [],
+              "enabled": true,
+              "orderSort": 20,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840449",
+              "flag": "I",
+              "oid": "MHYN5",
+              "standardName": "抗血小板制剂和抗凝剂治疗禁忌",
+              "children": [],
+              "enabled": true,
+              "orderSort": 23,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840452",
+              "flag": "I",
+              "oid": "MHYN6",
+              "standardName": "无法进行抗栓治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 24,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840386",
+              "flag": "I",
+              "oid": "DITYPE",
+              "standardName": "糖尿病分型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840431",
+              "flag": "I",
+              "oid": "UAYN",
+              "standardName": "不稳定性心律失常",
+              "children": [],
+              "enabled": true,
+              "orderSort": 17,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840404",
+              "flag": "I",
+              "oid": "AMIYN2",
+              "standardName": "有无处理",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840434",
+              "flag": "I",
+              "oid": "UADESC",
+              "standardName": "诊断描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 18,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003260613261840422",
+              "flag": "I",
+              "oid": "APTYOTN",
+              "standardName": "其他心绞痛分型描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003260613261840419",
+              "flag": "I",
+              "oid": "APTYPE",
+              "standardName": "心绞痛分型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840437",
+              "flag": "I",
+              "oid": "MHYN1",
+              "standardName": "出血倾向",
+              "children": [],
+              "enabled": true,
+              "orderSort": 19,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840398",
+              "flag": "I",
+              "oid": "AMIYN",
+              "standardName": "急性心肌梗死",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003034626845573121",
+              "flag": "I",
+              "oid": "DIYN",
+              "standardName": "糖尿病病史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840428",
+              "flag": "I",
+              "oid": "APTYPE2",
+              "standardName": "不稳定型心绞痛",
+              "children": [],
+              "enabled": true,
+              "orderSort": 16,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840413",
+              "flag": "I",
+              "oid": "MIDESC",
+              "standardName": "证据来源",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003260613261840392",
+              "flag": "I",
+              "oid": "DIMOOTH",
+              "standardName": "其他治疗方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003260613261840395",
+              "flag": "I",
+              "oid": "HYYN",
+              "standardName": "高血压病史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613266034694",
+              "flag": "I",
+              "oid": "MHYN15",
+              "standardName": "计划或正在接受免疫抑制治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 33,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613266034691",
+              "flag": "I",
+              "oid": "MHYN14",
+              "standardName": "自身免疫系统疾病",
+              "children": [],
+              "enabled": true,
+              "orderSort": 32,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840425",
+              "flag": "I",
+              "oid": "APGR",
+              "standardName": "稳定型心绞痛分级",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840416",
+              "flag": "I",
+              "oid": "APYN",
+              "standardName": "心绞痛",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613266034700",
+              "flag": "I",
+              "oid": "MHYN17",
+              "standardName": "有无其他心脑血管相关病史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 35,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840410",
+              "flag": "I",
+              "oid": "MIYN",
+              "standardName": "有证据的无症状心肌缺血",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840401",
+              "flag": "I",
+              "oid": "AMIDAT",
+              "standardName": "确诊日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003260613261840470",
+              "flag": "I",
+              "oid": "MHYN12",
+              "standardName": "因肿瘤需要接受化疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 30,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613266034688",
+              "flag": "I",
+              "oid": "MHYN13",
+              "standardName": "免疫抑制性疾病",
+              "children": [],
+              "enabled": true,
+              "orderSort": 31,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003260613261840407",
+              "flag": "I",
+              "oid": "AMIMO",
+              "standardName": "处理方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003260613261840446",
+              "flag": "I",
+              "oid": "MHYN4",
+              "standardName": "蛛网膜下腔出血史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 22,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "既往或伴随病史",
+      "source": null
+    },
+    "snapshotSerialNo": 4
+  },
+  {
+    "id": "2005520896075251716",
+    "oid": "mh6",
+    "formName": "其他心脑血管病史",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003264733892890625",
+    "struct": {
+      "id": "2003264733892890625",
+      "flag": "F",
+      "oid": "mh6",
+      "standardName": "其他心脑血管病史",
+      "children": [
+        {
+          "id": "2003264733897084930",
+          "flag": "IG",
+          "oid": "mh6",
+          "standardName": "其他心脑血管病史",
+          "children": [
+            {
+              "id": "2003264733897084936",
+              "flag": "I",
+              "oid": "MH6STDAT",
+              "standardName": "开始日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003264733897084939",
+              "flag": "I",
+              "oid": "MH6ONGO",
+              "standardName": "是否持续",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003264733897084933",
+              "flag": "I",
+              "oid": "MH6TERM",
+              "standardName": "病史名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003264733897084942",
+              "flag": "I",
+              "oid": "MH6ENDAT",
+              "standardName": "结束日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "其他心脑血管病史",
+      "source": null
+    },
+    "snapshotSerialNo": 5
+  },
+  {
+    "id": "2005520896075251717",
+    "oid": "mh5hq",
+    "formName": "手术史问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003265303365025793",
+    "struct": {
+      "id": "2003265303365025793",
+      "flag": "F",
+      "oid": "mh5hq",
+      "standardName": "手术史问题页",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "mh5hq",
+          "standardName": "手术史问题页",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "MH5YN",
+              "standardName": "手术史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "手术史问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 6
+  },
+  {
+    "id": "2005520896075251718",
+    "oid": "mh5",
+    "formName": "手术史",
+    "fieldGroupCount": 1,
+    "fieldCount": 5,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003265908351434753",
+    "struct": {
+      "id": "2003265908351434753",
+      "flag": "F",
+      "oid": "mh5",
+      "standardName": "手术史",
+      "children": [
+        {
+          "id": "2003265908351434756",
+          "flag": "IG",
+          "oid": "mh5",
+          "standardName": "手术史",
+          "children": [
+            {
+              "id": "2003265908351434768",
+              "flag": "I",
+              "oid": "MH5DESC",
+              "standardName": "详细描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003265908351434765",
+              "flag": "I",
+              "oid": "MH5YN2",
+              "standardName": "是否有植入物存在",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003265908351434771",
+              "flag": "I",
+              "oid": "MH5DAT",
+              "standardName": "手术日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003265908351434762",
+              "flag": "I",
+              "oid": "MH5PO",
+              "standardName": "手术部位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003265908351434759",
+              "flag": "I",
+              "oid": "MH5TERM",
+              "standardName": "手术史名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "手术史",
+      "source": null
+    },
+    "snapshotSerialNo": 7
+  },
+  {
+    "id": "2005520896075251719",
+    "oid": "mh2",
+    "formName": "过敏史",
+    "fieldGroupCount": 1,
+    "fieldCount": 3,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003266212060987393",
+    "struct": {
+      "id": "2003266212060987393",
+      "flag": "F",
+      "oid": "mh2",
+      "standardName": "过敏史",
+      "children": [
+        {
+          "id": "2005517150197919752",
+          "flag": "IG",
+          "oid": "mh2",
+          "standardName": "过敏史",
+          "children": [
+            {
+              "id": "2005517150491521080",
+              "flag": "I",
+              "oid": "MH2SCAT",
+              "standardName": "过敏原",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150491521081",
+              "flag": "I",
+              "oid": "MH2DESC",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2005517150491521082",
+              "flag": "I",
+              "oid": "MH2YN",
+              "standardName": "是否有过敏史",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "过敏史",
+      "source": null
+    },
+    "snapshotSerialNo": 8
+  },
+  {
+    "id": "2005520896075251720",
+    "oid": "lbbr",
+    "formName": "血常规",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "V5,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003270167050584065",
+    "struct": {
+      "id": "2003270167050584065",
+      "flag": "F",
+      "oid": "lbbr",
+      "standardName": "血常规",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "br",
+          "standardName": "检测项",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "checkItem"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LBCLSIG",
+              "standardName": "临床评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "clinicalJudgment"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BRDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "checkResult"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "unitGroup"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ZCZFW",
+              "standardName": "正常值范围",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "normalRange"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbbr",
+          "standardName": "血常规",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBDAT",
+              "standardName": "检查时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BRPERF",
+              "standardName": "是否进行血常规检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LAB",
+              "standardName": "实验室",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "laboratory"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "血常规",
+      "source": null
+    },
+    "snapshotSerialNo": 9
+  },
+  {
+    "id": "2005520896075251721",
+    "oid": "lbur",
+    "formName": "尿常规",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "V5,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003272655531147265",
+    "struct": {
+      "id": "2003272655531147265",
+      "flag": "F",
+      "oid": "lbur",
+      "standardName": "尿常规",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbur",
+          "standardName": "尿常规",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LAB",
+              "standardName": "实验室",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "laboratory"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "URPERF",
+              "standardName": "是否检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBDAT",
+              "standardName": "检查时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "ur",
+          "standardName": "检测项",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "URDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "checkResult"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ZCZFW",
+              "standardName": "正常值范围",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "normalRange"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "unitGroup"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LBCLSIG",
+              "standardName": "临床评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "clinicalJudgment"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "checkItem"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "尿常规",
+      "source": null
+    },
+    "snapshotSerialNo": 10
+  },
+  {
+    "id": "2005520896075251722",
+    "oid": "lbbb",
+    "formName": "血生化",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "V5,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003275292620095489",
+    "struct": {
+      "id": "2003275292620095489",
+      "flag": "F",
+      "oid": "lbbb",
+      "standardName": "血生化",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "bb",
+          "standardName": "检测项",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ZCZFW",
+              "standardName": "正常值范围",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "normalRange"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "checkResult"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "checkItem"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "unitGroup"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BBDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LBCLSIG",
+              "standardName": "临床评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "clinicalJudgment"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbbb",
+          "standardName": "血生化",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BBPERF",
+              "standardName": "是否进行血生化检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LAB",
+              "standardName": "实验室",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "laboratory"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBDAT",
+              "standardName": "检查时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "血生化",
+      "source": null
+    },
+    "snapshotSerialNo": 11
+  },
+  {
+    "id": "2005520896075251723",
+    "oid": "lbcg",
+    "formName": "凝血功能",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "V5,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003277415714967553",
+    "struct": {
+      "id": "2003277415714967553",
+      "flag": "F",
+      "oid": "lbcg",
+      "standardName": "凝血功能",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "cg",
+          "standardName": "检测项",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "checkItem"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "unitGroup"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "checkResult"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ZCZFW",
+              "standardName": "正常值范围",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "normalRange"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CGDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LBCLSIG",
+              "standardName": "临床评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "clinicalJudgment"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbcg",
+          "standardName": "凝血功能",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LAB",
+              "standardName": "实验室",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "laboratory"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBDAT",
+              "standardName": "检查时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CGPERF",
+              "standardName": "是否进行凝血功能检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "凝血功能",
+      "source": null
+    },
+    "snapshotSerialNo": 12
+  },
+  {
+    "id": "2005520896075251724",
+    "oid": "lbcb",
+    "formName": "心肌损伤标志物",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "V5,V1,V4",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003279209887223809",
+    "struct": {
+      "id": "2003279209887223809",
+      "flag": "F",
+      "oid": "lbcb",
+      "standardName": "心肌损伤标志物",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "cb",
+          "standardName": "检测项",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ZCZFW",
+              "standardName": "正常值范围",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "normalRange"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LBCLSIG",
+              "standardName": "临床评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "clinicalJudgment"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CBDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "checkItem"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRESU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "unitGroup"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "checkResult"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbcb",
+          "standardName": "心肌损伤标志物",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CBPERF",
+              "standardName": "是否进行心肌损伤标志物检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LAB",
+              "standardName": "实验室",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "laboratory"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SYSLBDAT",
+              "standardName": "检查时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "心肌损伤标志物",
+      "source": null
+    },
+    "snapshotSerialNo": 13
+  },
+  {
+    "id": "2005520896075251725",
+    "oid": "lbhcg",
+    "formName": "妊娠检查（如适用）",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003282355392925697",
+    "struct": {
+      "id": "2003282355392925697",
+      "flag": "F",
+      "oid": "lbhcg",
+      "standardName": "妊娠检查（如适用）",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lbhcg",
+          "standardName": "妊娠检查（如适用）",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "HCGSCAT",
+              "standardName": "检查类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BHCGUNIT",
+              "standardName": "血妊娠检查单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "BHORRES",
+              "standardName": "血妊娠检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "HCREASND",
+              "standardName": "未检查原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "UHORRES",
+              "standardName": "尿妊娠检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "HCGPERF",
+              "standardName": "是否进行妊娠检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "HCGDAT",
+              "standardName": "检查日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "妊娠检查（如适用）",
+      "source": null
+    },
+    "snapshotSerialNo": 14
+  },
+  {
+    "id": "2005520896075251726",
+    "oid": "eg",
+    "formName": "心电图检查",
+    "fieldGroupCount": 1,
+    "fieldCount": 5,
+    "applyEvent": "V5,V4,V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003282671088697344",
+    "struct": {
+      "id": "2003282671088697344",
+      "flag": "F",
+      "oid": "eg",
+      "standardName": "心电图检查",
+      "children": [
+        {
+          "id": "2003282671092891648",
+          "flag": "IG",
+          "oid": "eg",
+          "standardName": "心电图",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "EGREASN",
+              "standardName": "未查原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003282671092891649",
+              "flag": "I",
+              "oid": "EGPERF",
+              "standardName": "此项检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003282671092891652",
+              "flag": "I",
+              "oid": "EGDESC",
+              "standardName": "如异常有临床意义，请说明",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "EGORRES",
+              "standardName": "检查结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003282671092891650",
+              "flag": "I",
+              "oid": "EGDAT",
+              "standardName": "检查日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "心电图检查",
+      "source": null
+    },
+    "snapshotSerialNo": 15
+  },
+  {
+    "id": "2005520896075251727",
+    "oid": "nyha",
+    "formName": "心功能分级",
+    "fieldGroupCount": 1,
+    "fieldCount": 3,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003286912806211585",
+    "struct": {
+      "id": "2003286912806211585",
+      "flag": "F",
+      "oid": "nyha",
+      "standardName": "心功能分级",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "nyha",
+          "standardName": "心功能分级",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NYHADAT",
+              "standardName": "评估日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NYHARES",
+              "standardName": "心功能分级",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NYHAYN",
+              "standardName": "是否进行心功能评估",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "心功能分级",
+      "source": null
+    },
+    "snapshotSerialNo": 16
+  },
+  {
+    "id": "2005520896075251728",
+    "oid": "tte",
+    "formName": "经胸超声心动图",
+    "fieldGroupCount": 1,
+    "fieldCount": 3,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003288317435576321",
+    "struct": {
+      "id": "2003288317435576321",
+      "flag": "F",
+      "oid": "tte",
+      "standardName": "经胸超声心动图",
+      "children": [
+        {
+          "id": "2003638125842173974",
+          "flag": "IG",
+          "oid": "tte",
+          "standardName": "经胸超声心动图",
+          "children": [
+            {
+              "id": "2003638126106415212",
+              "flag": "I",
+              "oid": "TTEDAT",
+              "standardName": "检查日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003638126106415213",
+              "flag": "I",
+              "oid": "TTEPERF",
+              "standardName": "是否检查",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415214",
+              "flag": "I",
+              "oid": "TTELVEF",
+              "standardName": "左心室射血分数",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "经胸超声心动图",
+      "source": null
+    },
+    "snapshotSerialNo": 17
+  },
+  {
+    "id": "2005520896075251729",
+    "oid": "ie",
+    "formName": "一般入选或排除标准",
+    "fieldGroupCount": 2,
+    "fieldCount": 4,
+    "applyEvent": "V1",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003292853109784577",
+    "struct": {
+      "id": "2003292853109784577",
+      "flag": "F",
+      "oid": "ie",
+      "standardName": "一般入选/排除标准",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "excl",
+          "standardName": "一般排除标准",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IESCAT2",
+              "standardName": "一般排除标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IEORRES2",
+              "standardName": "否是",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "incl",
+          "standardName": "一般入选标准",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IESCAT",
+              "standardName": "一般入选标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IEORRES",
+              "standardName": "否是",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "一般入选/排除标准",
+      "source": null
+    },
+    "snapshotSerialNo": 18
+  },
+  {
+    "id": "2005520896075251730",
+    "oid": "tlhq",
+    "formName": "靶病变问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 2,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003293608088698881",
+    "struct": {
+      "id": "2003293608088698881",
+      "flag": "F",
+      "oid": "tlhq",
+      "standardName": "靶病变问题页",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "tlhq",
+          "standardName": "靶病变问题页",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLNUM",
+              "standardName": "靶病变个数",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLYN",
+              "standardName": "是否存在靶病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "靶病变问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 19
+  },
+  {
+    "id": "2005520896075251731",
+    "oid": "tl",
+    "formName": "靶病变信息",
+    "fieldGroupCount": 1,
+    "fieldCount": 20,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003298855196557313",
+    "struct": {
+      "id": "2003298855196557313",
+      "flag": "F",
+      "oid": "tl",
+      "standardName": "靶病变信息",
+      "children": [
+        {
+          "id": "2003638125842173978",
+          "flag": "IG",
+          "oid": "tl",
+          "standardName": "靶病变信息",
+          "children": [
+            {
+              "id": "2003638126106415221",
+              "flag": "I",
+              "oid": "TLLEN",
+              "standardName": "靶病变长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003638126106415222",
+              "flag": "I",
+              "oid": "TLYN13",
+              "standardName": "靶血管是否已经植入过支架",
+              "children": [],
+              "enabled": true,
+              "orderSort": 20,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415223",
+              "flag": "I",
+              "oid": "TLYN11",
+              "standardName": "支架内再狭窄病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 18,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415224",
+              "flag": "I",
+              "oid": "TLYN5",
+              "standardName": "主动脉-右冠开口病变（距右冠开口3mm范围内）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415225",
+              "flag": "I",
+              "oid": "TLYN8",
+              "standardName": "三支病变（RCA、LCX、LAD 目测狭窄均≥50%且需要处理）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415226",
+              "flag": "I",
+              "oid": "TLVDI",
+              "standardName": "靶病变参考血管直径（目测）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003638126106415227",
+              "flag": "I",
+              "oid": "TLYN12",
+              "standardName": "球囊不能完全扩张的病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 19,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126106415228",
+              "flag": "I",
+              "oid": "TLND",
+              "standardName": "术前靶病变直径狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003638126106415229",
+              "flag": "I",
+              "oid": "TLYN9",
+              "standardName": "分支血管直径≥2.0mm的分叉病变（目测狭窄≥50%或需要球囊预扩张）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 16,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609408",
+              "flag": "I",
+              "oid": "TLYN4",
+              "standardName": "靶病变存在未处理的血栓",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609409",
+              "flag": "I",
+              "oid": "TLYN6",
+              "standardName": "钙化病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609410",
+              "flag": "I",
+              "oid": "TLTIMI",
+              "standardName": "术前TIMI血流分级",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609411",
+              "flag": "I",
+              "oid": "TLYN3",
+              "standardName": "无保护左主干病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609412",
+              "flag": "I",
+              "oid": "TLYN10",
+              "standardName": "桥血管病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 17,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609413",
+              "flag": "I",
+              "oid": "TLNUM2",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609414",
+              "flag": "I",
+              "oid": "TLTYPE",
+              "standardName": "靶血管",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609415",
+              "flag": "I",
+              "oid": "TLCG",
+              "standardName": "钙化分级",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609416",
+              "flag": "I",
+              "oid": "TLPO",
+              "standardName": "靶病变位置",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609417",
+              "flag": "I",
+              "oid": "TLYN2",
+              "standardName": "慢性完全闭塞性病变（术前TIMI血流0级）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003638126110609418",
+              "flag": "I",
+              "oid": "TLYN7",
+              "standardName": "严重迂曲病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "靶病变信息",
+      "source": null
+    },
+    "snapshotSerialNo": 20
+  },
+  {
+    "id": "2005520896075251732",
+    "oid": "lvef",
+    "formName": "左心室射血分数",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003299220713373697",
+    "struct": {
+      "id": "2003299220713373697",
+      "flag": "F",
+      "oid": "lvef",
+      "standardName": "左心室射血分数",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "lvef",
+          "standardName": "左心室射血分数",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "LVEFRES",
+              "standardName": "左心室射血分数",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "左心室射血分数",
+      "source": null
+    },
+    "snapshotSerialNo": 21
+  },
+  {
+    "id": "2005520896075251733",
+    "oid": "ie2",
+    "formName": "血管造影入选或排除标准评估",
+    "fieldGroupCount": 2,
+    "fieldCount": 4,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003301584313831425",
+    "struct": {
+      "id": "2003301584313831425",
+      "flag": "F",
+      "oid": "ie2",
+      "standardName": "血管造影入选/排除标准评估",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "excl2",
+          "standardName": "血管造影排除标准",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IEORRES4",
+              "standardName": "否是",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IESCAT4",
+              "standardName": "血管造影排除标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "incl2",
+          "standardName": "血管造影入选标准",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IEORRES3",
+              "standardName": "否是",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "IESCAT3",
+              "standardName": "血管造影入选标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "血管造影入选/排除标准评估",
+      "source": null
+    },
+    "snapshotSerialNo": 22
+  },
+  {
+    "id": "2005520896079446048",
+    "oid": "ds3",
+    "formName": "登记入组",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003618975496310785",
+    "struct": {
+      "id": "2003618975496310785",
+      "flag": "F",
+      "oid": "ds3",
+      "standardName": "登记入组",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "ds3",
+          "standardName": "登记入组",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DSRANDID",
+              "standardName": "入组号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DS3DAT",
+              "standardName": "入组时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DS3YN",
+              "standardName": "是否入组",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DS3REASN",
+              "standardName": "未入组原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "登记入组",
+      "source": null
+    },
+    "snapshotSerialNo": 23
+  },
+  {
+    "id": "2005520896075251734",
+    "oid": "pr",
+    "formName": "手术情况",
+    "fieldGroupCount": 1,
+    "fieldCount": 8,
+    "applyEvent": "V3,V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003307813740269569",
+    "struct": {
+      "id": "2003307813740269569",
+      "flag": "F",
+      "oid": "pr",
+      "standardName": "手术情况",
+      "children": [
+        {
+          "id": "2003307813740269572",
+          "flag": "IG",
+          "oid": "pr",
+          "standardName": "手术情况",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "PRENDAT",
+              "standardName": "手术结束日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ANESTHES",
+              "standardName": "麻醉方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003307813740269575",
+              "flag": "I",
+              "oid": "PRSTDAT",
+              "standardName": "手术开始日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ROUTEOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "PRROUTE",
+              "standardName": "手术途径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "PRSTTIM",
+              "standardName": "手术穿刺时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "timePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "PRNDTIM",
+              "standardName": "手术结束时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "timePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ANESOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "手术情况",
+      "source": null
+    },
+    "snapshotSerialNo": 24
+  },
+  {
+    "id": "2005520896075251735",
+    "oid": "pr2",
+    "formName": "是否择期手术",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003312138596175873",
+    "struct": {
+      "id": "2003312138596175873",
+      "flag": "F",
+      "oid": "pr2",
+      "standardName": "是否择期手术",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "pr2",
+          "standardName": "是否择期手术",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "PR2YN",
+              "standardName": "是否有择期手术",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "是否择期手术",
+      "source": null
+    },
+    "snapshotSerialNo": 25
+  },
+  {
+    "id": "2005520896075251736",
+    "oid": "pebhq",
+    "formName": "预扩张问题页(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003312675596009473",
+    "struct": {
+      "id": "2003312675596009473",
+      "flag": "F",
+      "oid": "pebhq",
+      "standardName": "预扩张问题页(V2)",
+      "children": [
+        {
+          "id": "2003312675596009476",
+          "flag": "IG",
+          "oid": "pebhq",
+          "standardName": "预扩张问题页",
+          "children": [
+            {
+              "id": "2003312675596009479",
+              "flag": "I",
+              "oid": "PEBYN",
+              "standardName": "是否使用预扩球囊",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "预扩张问题页(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 26
+  },
+  {
+    "id": "2005520896075251737",
+    "oid": "peb",
+    "formName": "预扩张信息(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003315194419269633",
+    "struct": {
+      "id": "2003315194419269633",
+      "flag": "F",
+      "oid": "peb",
+      "standardName": "预扩张信息(V2)",
+      "children": [
+        {
+          "id": "2003315194419269636",
+          "flag": "IG",
+          "oid": "peb",
+          "standardName": "预扩张信息",
+          "children": [
+            {
+              "id": "2003315194419269645",
+              "flag": "I",
+              "oid": "PEBBD",
+              "standardName": "预扩球囊直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003315194419269648",
+              "flag": "I",
+              "oid": "PEBBL",
+              "standardName": "预扩球囊长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003315194419269651",
+              "flag": "I",
+              "oid": "PEBMEP",
+              "standardName": "预扩球囊最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003315194419269654",
+              "flag": "I",
+              "oid": "PEBSEC",
+              "standardName": "预扩球囊扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003315194419269639",
+              "flag": "I",
+              "oid": "PEBNUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003315194419269642",
+              "flag": "I",
+              "oid": "PEBTEST",
+              "standardName": "预扩球囊商品名",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "预扩张信息(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 27
+  },
+  {
+    "id": "2005520896075251738",
+    "oid": "pcihq",
+    "formName": "支架植入问题页(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003315597385924609",
+    "struct": {
+      "id": "2003315597385924609",
+      "flag": "F",
+      "oid": "pcihq",
+      "standardName": "支架植入问题页(V2)",
+      "children": [
+        {
+          "id": "2003315597385924612",
+          "flag": "IG",
+          "oid": "pcihq",
+          "standardName": "支架植入问题页",
+          "children": [
+            {
+              "id": "2003315597385924615",
+              "flag": "I",
+              "oid": "PCIYN",
+              "standardName": "是否植入支架",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入问题页(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 28
+  },
+  {
+    "id": "2005520896075251739",
+    "oid": "pci",
+    "formName": "支架植入(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 9,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003333047457492993",
+    "struct": {
+      "id": "2003333047457492993",
+      "flag": "F",
+      "oid": "pci",
+      "standardName": "支架植入(V2)",
+      "children": [
+        {
+          "id": "2003333047457492996",
+          "flag": "IG",
+          "oid": "pci",
+          "standardName": "支架植入",
+          "children": [
+            {
+              "id": "2003333047457493011",
+              "flag": "I",
+              "oid": "PCIMEP",
+              "standardName": "最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003333047457493002",
+              "flag": "I",
+              "oid": "PCITEST",
+              "standardName": "器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003333047457493017",
+              "flag": "I",
+              "oid": "PCIYN2",
+              "standardName": "植入是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003333047457493005",
+              "flag": "I",
+              "oid": "PCIDI",
+              "standardName": "支架直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003333047457493023",
+              "flag": "I",
+              "oid": "PCITL",
+              "standardName": "总长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "number"
+            },
+            {
+              "id": "2003333047457493008",
+              "flag": "I",
+              "oid": "PCILE",
+              "standardName": "支架长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003333047457493014",
+              "flag": "I",
+              "oid": "PCIET",
+              "standardName": "扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003333047457493020",
+              "flag": "I",
+              "oid": "PCIYN3",
+              "standardName": "是否重叠植入",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003333047457492999",
+              "flag": "I",
+              "oid": "PCINUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 29
+  },
+  {
+    "id": "2005520896075251740",
+    "oid": "asi",
+    "formName": "支架植入后信息(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003334331110621185",
+    "struct": {
+      "id": "2003334331110621185",
+      "flag": "F",
+      "oid": "asi",
+      "standardName": "支架植入后信息(V2)",
+      "children": [
+        {
+          "id": "2003334331114815490",
+          "flag": "IG",
+          "oid": "asi",
+          "standardName": "支架植入后信息",
+          "children": [
+            {
+              "id": "2003334331114815493",
+              "flag": "I",
+              "oid": "ASINUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003334331114815499",
+              "flag": "I",
+              "oid": "ASITIMI",
+              "standardName": "试验器械治疗后TIMI血流",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003334331119009792",
+              "flag": "I",
+              "oid": "ASIYN",
+              "standardName": "器械是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003334331119009795",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "fixedText"
+            },
+            {
+              "id": "2003334331114815496",
+              "flag": "I",
+              "oid": "ASIND",
+              "standardName": "试验器械治疗后直径狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入后信息(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 30
+  },
+  {
+    "id": "2005520896075251741",
+    "oid": "peb2hq",
+    "formName": "后扩张问题页(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003334954964037633",
+    "struct": {
+      "id": "2003334954964037633",
+      "flag": "F",
+      "oid": "peb2hq",
+      "standardName": "后扩张问题页(V2)",
+      "children": [
+        {
+          "id": "2003334954964037636",
+          "flag": "IG",
+          "oid": "peb2hq",
+          "standardName": "后扩张问题页",
+          "children": [
+            {
+              "id": "2003334954964037639",
+              "flag": "I",
+              "oid": "PEB2YN",
+              "standardName": "是否进行后扩张",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "后扩张问题页(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 31
+  },
+  {
+    "id": "2005520896075251742",
+    "oid": "peb2",
+    "formName": "后扩张信息(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003336113359499265",
+    "struct": {
+      "id": "2003336113359499265",
+      "flag": "F",
+      "oid": "peb2",
+      "standardName": "后扩张信息(V2)",
+      "children": [
+        {
+          "id": "2003336113359499268",
+          "flag": "IG",
+          "oid": "peb2",
+          "standardName": "后扩张信息",
+          "children": [
+            {
+              "id": "2003336113363693581",
+              "flag": "I",
+              "oid": "PEB2MEP",
+              "standardName": "后扩球囊最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003336113363693584",
+              "flag": "I",
+              "oid": "PEB2SEC",
+              "standardName": "后扩球囊扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003336113363693575",
+              "flag": "I",
+              "oid": "PEB2BD",
+              "standardName": "后扩球囊直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003336113363693572",
+              "flag": "I",
+              "oid": "PEB2TEST",
+              "standardName": "后扩球囊商品名",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003336113363693569",
+              "flag": "I",
+              "oid": "PEB2NUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003336113363693578",
+              "flag": "I",
+              "oid": "PEB2BL",
+              "standardName": "后扩球囊长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "后扩张信息(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 32
+  },
+  {
+    "id": "2005520896075251743",
+    "oid": "rthq",
+    "formName": "补救治疗问题页(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003339387612528641",
+    "struct": {
+      "id": "2003339387612528641",
+      "flag": "F",
+      "oid": "rthq",
+      "standardName": "补救治疗问题页(V2)",
+      "children": [
+        {
+          "id": "2003339387616722946",
+          "flag": "IG",
+          "oid": "rthq",
+          "standardName": "补救治疗问题页",
+          "children": [
+            {
+              "id": "2003339387616722949",
+              "flag": "I",
+              "oid": "RTYN",
+              "standardName": "采用其他支架进行补救治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "补救治疗问题页(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 33
+  },
+  {
+    "id": "2005520896075251744",
+    "oid": "rt",
+    "formName": "补救支架信息(V2)",
+    "fieldGroupCount": 1,
+    "fieldCount": 5,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003340267742113793",
+    "struct": {
+      "id": "2003340267742113793",
+      "flag": "F",
+      "oid": "rt",
+      "standardName": "补救支架信息(V2)",
+      "children": [
+        {
+          "id": "2003340267742113796",
+          "flag": "IG",
+          "oid": "rt",
+          "standardName": "补救支架信息",
+          "children": [
+            {
+              "id": "2003340267742113805",
+              "flag": "I",
+              "oid": "RTDI",
+              "standardName": "补救治疗使用器械直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003340267742113808",
+              "flag": "I",
+              "oid": "RTLE",
+              "standardName": "补救治疗使用器械长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003340267742113811",
+              "flag": "I",
+              "oid": "RTREASND",
+              "standardName": "补救治疗原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003340267742113799",
+              "flag": "I",
+              "oid": "RTNUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003340267742113802",
+              "flag": "I",
+              "oid": "RTTEST",
+              "standardName": "器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "补救支架信息(V2)",
+      "source": null
+    },
+    "snapshotSerialNo": 34
+  },
+  {
+    "id": "2005520896075251745",
+    "oid": "sj",
+    "formName": "靶病变成功判定",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V2",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003343475725139969",
+    "struct": {
+      "id": "2003343475725139969",
+      "flag": "F",
+      "oid": "sj",
+      "standardName": "靶病变成功判定",
+      "children": [
+        {
+          "id": "2005517150197919785",
+          "flag": "IG",
+          "oid": "sj",
+          "standardName": "靶病变成功判定",
+          "children": [
+            {
+              "id": "2005517150504103975",
+              "flag": "I",
+              "oid": "SJTYPE",
+              "standardName": "夹层分型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150504103976",
+              "flag": "I",
+              "oid": "SJYN3",
+              "standardName": "病变是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150504103977",
+              "flag": "I",
+              "oid": "SJND",
+              "standardName": "介入治疗后目测直径残余狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2005517150504103978",
+              "flag": "I",
+              "oid": "SJNUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150504103979",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "fixedText"
+            },
+            {
+              "id": "2005517150504103980",
+              "flag": "I",
+              "oid": "SJTIMI",
+              "standardName": "介入治疗后TIMI血流",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150504103981",
+              "flag": "I",
+              "oid": "SJYN1",
+              "standardName": "有无残余夹层",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150504103982",
+              "flag": "I",
+              "oid": "SJYN2",
+              "standardName": "有无血栓",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "靶病变成功判定",
+      "source": null
+    },
+    "snapshotSerialNo": 35
+  },
+  {
+    "id": "2005520896079446016",
+    "oid": "cee",
+    "formName": "临床终点事件",
+    "fieldGroupCount": 1,
+    "fieldCount": 15,
+    "applyEvent": "V10,V4,V5,V7,V9,V8,V6,V11,V2,V12",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003348405597843457",
+    "struct": {
+      "id": "2003348405597843457",
+      "flag": "F",
+      "oid": "cee",
+      "standardName": "临床终点事件",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "cee",
+          "standardName": "临床终点事件",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEETYPE3",
+              "standardName": "血栓形成的明确程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEYN",
+              "standardName": "是否死亡",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEMIYN2",
+              "standardName": "心肌梗死是否与靶血管相关",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEESTYN",
+              "standardName": "卒中",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEMIYN",
+              "standardName": "心肌梗死",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEREYN",
+              "standardName": "血运重建",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "REOTH",
+              "standardName": "其他血运重建描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEYN3",
+              "standardName": "出血事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "STTYPE",
+              "standardName": "卒中类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEETYPE",
+              "standardName": "死亡类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEBARC",
+              "standardName": "BARC分级",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEYN4",
+              "standardName": "支架血栓",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "RETYPE",
+              "standardName": "血运重建类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEETYPE2",
+              "standardName": "血栓发生时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CEEYN2",
+              "standardName": "是否为临床驱动",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "临床终点事件",
+      "source": null
+    },
+    "snapshotSerialNo": 36
+  },
+  {
+    "id": "2005520896079446017",
+    "oid": "fa3inq",
+    "formName": "器械缺陷问询",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V2,V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003348962092875777",
+    "struct": {
+      "id": "2003348962092875777",
+      "flag": "F",
+      "oid": "fa3inq",
+      "standardName": "器械缺陷问询",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "fa3inq",
+          "standardName": "器械缺陷问询",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3INQYN",
+              "standardName": "是否发生器械缺陷",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "fixedText"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "器械缺陷问询",
+      "source": null
+    },
+    "snapshotSerialNo": 37
+  },
+  {
+    "id": "2005520896079446018",
+    "oid": "ntl",
+    "formName": "非靶病变信息",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003352382381043713",
+    "struct": {
+      "id": "2003352382381043713",
+      "flag": "F",
+      "oid": "ntl",
+      "standardName": "非靶病变信息",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "ntl",
+          "standardName": "非靶病变信息",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLPO",
+              "standardName": "非靶病变位置",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLND",
+              "standardName": "术前直径狭窄程度（目测法）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLTYPE",
+              "standardName": "治疗方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLYN",
+              "standardName": "治疗部位与靶病变位置是否重合",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLNUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLTYOTH",
+              "standardName": "其他治疗方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NTLTEST",
+              "standardName": "治疗器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "非靶病变信息",
+      "source": null
+    },
+    "snapshotSerialNo": 38
+  },
+  {
+    "id": "2005520896079446019",
+    "oid": "peb3hq",
+    "formName": "预扩张问题页(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003354285579010049",
+    "struct": {
+      "id": "2003354285579010049",
+      "flag": "F",
+      "oid": "peb3hq",
+      "standardName": "预扩张问题页(V3)",
+      "children": [
+        {
+          "id": "2003354285579010052",
+          "flag": "IG",
+          "oid": "peb3hq",
+          "standardName": "预扩张问题页",
+          "children": [
+            {
+              "id": "2003354285579010055",
+              "flag": "I",
+              "oid": "PEB3YN",
+              "standardName": "是否使用预扩球囊",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "预扩张问题页(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 39
+  },
+  {
+    "id": "2005520896079446020",
+    "oid": "peb3",
+    "formName": "预扩张信息(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003355362085908481",
+    "struct": {
+      "id": "2003355362085908481",
+      "flag": "F",
+      "oid": "peb3",
+      "standardName": "预扩张信息(V3)",
+      "children": [
+        {
+          "id": "2003355362085908484",
+          "flag": "IG",
+          "oid": "peb3",
+          "standardName": "预扩张信息",
+          "children": [
+            {
+              "id": "2003355362085908487",
+              "flag": "I",
+              "oid": "PEB3NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003355362085908493",
+              "flag": "I",
+              "oid": "PEB3BD",
+              "standardName": "预扩球囊直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003355362085908490",
+              "flag": "I",
+              "oid": "PEB3TEST",
+              "standardName": "预扩球囊商品名",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003355362085908502",
+              "flag": "I",
+              "oid": "PEB3SEC",
+              "standardName": "预扩球囊扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003355362085908496",
+              "flag": "I",
+              "oid": "PEB3BL",
+              "standardName": "预扩球囊长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003355362085908499",
+              "flag": "I",
+              "oid": "PEB3MEP",
+              "standardName": "预扩球囊最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "预扩张信息(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 40
+  },
+  {
+    "id": "2005520896079446021",
+    "oid": "pci2hq",
+    "formName": "支架植入问题页(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003355833956663297",
+    "struct": {
+      "id": "2003355833956663297",
+      "flag": "F",
+      "oid": "pci2hq",
+      "standardName": "支架植入问题页(V3)",
+      "children": [
+        {
+          "id": "2003355833956663300",
+          "flag": "IG",
+          "oid": "pci2hq",
+          "standardName": "支架植入问题页",
+          "children": [
+            {
+              "id": "2003355833956663303",
+              "flag": "I",
+              "oid": "PCI2YN",
+              "standardName": "是否植入支架",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入问题页(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 41
+  },
+  {
+    "id": "2005520896079446022",
+    "oid": "pci2",
+    "formName": "支架植入(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003357484742443009",
+    "struct": {
+      "id": "2003357484742443009",
+      "flag": "F",
+      "oid": "pci2",
+      "standardName": "支架植入(V3)",
+      "children": [
+        {
+          "id": "2003357484742443012",
+          "flag": "IG",
+          "oid": "pci2",
+          "standardName": "支架植入",
+          "children": [
+            {
+              "id": "2003357484746637318",
+              "flag": "I",
+              "oid": "PCI2DI",
+              "standardName": "支架直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003357484746637321",
+              "flag": "I",
+              "oid": "PCI2LE",
+              "standardName": "支架长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003357484746637324",
+              "flag": "I",
+              "oid": "PCI2MEP",
+              "standardName": "最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003357484746637312",
+              "flag": "I",
+              "oid": "PCI2NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003357484746637315",
+              "flag": "I",
+              "oid": "PCI2TEST",
+              "standardName": "器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003357484746637327",
+              "flag": "I",
+              "oid": "PCI2ET",
+              "standardName": "扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2003357484746637330",
+              "flag": "I",
+              "oid": "PCI2YN2",
+              "standardName": "植入是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 42
+  },
+  {
+    "id": "2005520896079446023",
+    "oid": "asi2",
+    "formName": "支架植入后信息(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003359871230115841",
+    "struct": {
+      "id": "2003359871230115841",
+      "flag": "F",
+      "oid": "asi2",
+      "standardName": "支架植入后信息(V3)",
+      "children": [
+        {
+          "id": "2003359871230115844",
+          "flag": "IG",
+          "oid": "asi2",
+          "standardName": "支架植入后信息",
+          "children": [
+            {
+              "id": "2003359871230115847",
+              "flag": "I",
+              "oid": "ASI2NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003359871234310144",
+              "flag": "I",
+              "oid": "ASI2YN",
+              "standardName": "器械是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003359871234310147",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "fixedText"
+            },
+            {
+              "id": "2003359871230115853",
+              "flag": "I",
+              "oid": "ASI2TIMI",
+              "standardName": "试验器械治疗后TIMI血流",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003359871230115850",
+              "flag": "I",
+              "oid": "ASI2ND",
+              "standardName": "试验器械治疗后直径狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "支架植入后信息(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 43
+  },
+  {
+    "id": "2005520896079446024",
+    "oid": "peb4hq",
+    "formName": "后扩张问题页(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003360600138264577",
+    "struct": {
+      "id": "2003360600138264577",
+      "flag": "F",
+      "oid": "peb4hq",
+      "standardName": "后扩张问题页(V3)",
+      "children": [
+        {
+          "id": "2003360600138264580",
+          "flag": "IG",
+          "oid": "peb4hq",
+          "standardName": "后扩张问题页",
+          "children": [
+            {
+              "id": "2003360600138264583",
+              "flag": "I",
+              "oid": "PEB4YN",
+              "standardName": "是否进行后扩张",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "后扩张问题页(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 44
+  },
+  {
+    "id": "2005520896079446025",
+    "oid": "peb4",
+    "formName": "后扩张信息(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003361629759176705",
+    "struct": {
+      "id": "2003361629759176705",
+      "flag": "F",
+      "oid": "peb4",
+      "standardName": "后扩张信息(V3)",
+      "children": [
+        {
+          "id": "2003361629759176708",
+          "flag": "IG",
+          "oid": "peb4",
+          "standardName": "后扩张信息",
+          "children": [
+            {
+              "id": "2003361629759176720",
+              "flag": "I",
+              "oid": "PEB4BL",
+              "standardName": "后扩球囊长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003361629759176711",
+              "flag": "I",
+              "oid": "PEB4NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003361629759176717",
+              "flag": "I",
+              "oid": "PEB4BD",
+              "standardName": "后扩球囊直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003361629763371009",
+              "flag": "I",
+              "oid": "PEB4MEP",
+              "standardName": "后扩球囊最大扩张压力",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "number"
+            },
+            {
+              "id": "2003361629759176714",
+              "flag": "I",
+              "oid": "PEB4TEST",
+              "standardName": "后扩球囊商品名",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003361629763371012",
+              "flag": "I",
+              "oid": "PEB4SEC",
+              "standardName": "后扩球囊扩张时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "后扩张信息(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 45
+  },
+  {
+    "id": "2005520896079446026",
+    "oid": "rt2hq",
+    "formName": "补救治疗问题页(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003362040768442369",
+    "struct": {
+      "id": "2003362040768442369",
+      "flag": "F",
+      "oid": "rt2hq",
+      "standardName": "补救治疗问题页(V3)",
+      "children": [
+        {
+          "id": "2003362040768442372",
+          "flag": "IG",
+          "oid": "rt2hq",
+          "standardName": "补救治疗问题页",
+          "children": [
+            {
+              "id": "2003362040768442375",
+              "flag": "I",
+              "oid": "RT2YN",
+              "standardName": "采用其他支架进行补救治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "补救治疗问题页(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 46
+  },
+  {
+    "id": "2005520896079446027",
+    "oid": "rt2",
+    "formName": "补救支架信息(V3)",
+    "fieldGroupCount": 1,
+    "fieldCount": 5,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003363077705248769",
+    "struct": {
+      "id": "2003363077705248769",
+      "flag": "F",
+      "oid": "rt2",
+      "standardName": "补救支架信息(V3)",
+      "children": [
+        {
+          "id": "2003363077705248772",
+          "flag": "IG",
+          "oid": "rt2",
+          "standardName": "补救支架信息",
+          "children": [
+            {
+              "id": "2003363077705248784",
+              "flag": "I",
+              "oid": "RT2LE",
+              "standardName": "补救治疗使用器械长度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "number"
+            },
+            {
+              "id": "2003363077705248778",
+              "flag": "I",
+              "oid": "RT2TEST",
+              "standardName": "器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003363077705248781",
+              "flag": "I",
+              "oid": "RT2DI",
+              "standardName": "补救治疗使用器械直径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": "2003363077705248775",
+              "flag": "I",
+              "oid": "RT2NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003363077705248787",
+              "flag": "I",
+              "oid": "RT2REASN",
+              "standardName": "补救治疗原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "补救支架信息(V3)",
+      "source": null
+    },
+    "snapshotSerialNo": 47
+  },
+  {
+    "id": "2005520896079446028",
+    "oid": "sj2",
+    "formName": "非靶病变成功判定",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V3",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003364792813846529",
+    "struct": {
+      "id": "2003364792813846529",
+      "flag": "F",
+      "oid": "sj2",
+      "standardName": "非靶病变成功判定",
+      "children": [
+        {
+          "id": "2005517150197919798",
+          "flag": "IG",
+          "oid": "sj2",
+          "standardName": "非靶病变成功判定",
+          "children": [
+            {
+              "id": "2005517150508298269",
+              "flag": "I",
+              "oid": "SJ2YN2",
+              "standardName": "有无血栓",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298270",
+              "flag": "I",
+              "oid": "SJ2TYPE",
+              "standardName": "夹层分型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298271",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "fixedText"
+            },
+            {
+              "id": "2005517150508298272",
+              "flag": "I",
+              "oid": "SJ2NUM",
+              "standardName": "非靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2005517150508298273",
+              "flag": "I",
+              "oid": "SJ2YN3",
+              "standardName": "病变是否成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298274",
+              "flag": "I",
+              "oid": "SJ2TIMI",
+              "standardName": "介入治疗后TIMI血流",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298275",
+              "flag": "I",
+              "oid": "SJ2YN1",
+              "standardName": "有无残余夹层",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298276",
+              "flag": "I",
+              "oid": "SJ2ND",
+              "standardName": "介入治疗后目测直径残余狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "非靶病变成功判定",
+      "source": null
+    },
+    "snapshotSerialNo": 48
+  },
+  {
+    "id": "2005520896079446029",
+    "oid": "sv",
+    "formName": "访视问询",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V5,V4",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003365895295041537",
+    "struct": {
+      "id": "2003365895295041537",
+      "flag": "F",
+      "oid": "sv",
+      "standardName": "访视问询",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "sv",
+          "standardName": "访视问询",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "VISITDAT",
+              "standardName": "访视日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SVREASND",
+              "standardName": "未进行本次访视原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SVDESC",
+              "standardName": "其他原因描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SVYN",
+              "standardName": "是否进行本次访视",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "访视问询",
+      "source": null
+    },
+    "snapshotSerialNo": 49
+  },
+  {
+    "id": "2005520896079446030",
+    "oid": "dis",
+    "formName": "出院日期",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V5",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003366967171428353",
+    "struct": {
+      "id": "2003366967171428353",
+      "flag": "F",
+      "oid": "dis",
+      "standardName": "出院日期",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "dis",
+          "standardName": "出院日期",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DISDAT",
+              "standardName": "出院日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "出院日期",
+      "source": null
+    },
+    "snapshotSerialNo": 50
+  },
+  {
+    "id": "2005520896079446031",
+    "oid": "cse",
+    "formName": "临床成功评价",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V5",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003367746497249281",
+    "struct": {
+      "id": "2003367746497249281",
+      "flag": "F",
+      "oid": "cse",
+      "standardName": "临床成功评价",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "cse",
+          "standardName": "临床成功评价",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CSEYN",
+              "standardName": "是否临床成功",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "fixedText"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "临床成功评价",
+      "source": null
+    },
+    "snapshotSerialNo": 51
+  },
+  {
+    "id": "2005520896079446032",
+    "oid": "sv3",
+    "formName": "随访问询",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V6,V7,V8,V9,V10,V11,V12",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003369880614678529",
+    "struct": {
+      "id": "2003369880614678529",
+      "flag": "F",
+      "oid": "sv3",
+      "standardName": "随访问询",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "sv3",
+          "standardName": "随访问询",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3YN2",
+              "standardName": "受试者是否退出",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3TYPE",
+              "standardName": "随访方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3DESC",
+              "standardName": "其他原因描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3OTN",
+              "standardName": "其他随访方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "VISI3DAT",
+              "standardName": "随访日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3YN",
+              "standardName": "是否进行随访",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "SV3REASN",
+              "standardName": "未随访到原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "fixedText"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "随访问询",
+      "source": null
+    },
+    "snapshotSerialNo": 52
+  },
+  {
+    "id": "2005520896079446033",
+    "oid": "dsa",
+    "formName": "冠状动脉造影",
+    "fieldGroupCount": 1,
+    "fieldCount": 2,
+    "applyEvent": "V7",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003370344579170305",
+    "struct": {
+      "id": "2003370344579170305",
+      "flag": "F",
+      "oid": "dsa",
+      "standardName": "冠状动脉造影",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "dsa",
+          "standardName": "冠状动脉造影",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DSADAT",
+              "standardName": "检查日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DSAPERF",
+              "standardName": "是否进行冠脉造影",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "冠状动脉造影",
+      "source": null
+    },
+    "snapshotSerialNo": 53
+  },
+  {
+    "id": "2005520896079446034",
+    "oid": "tld",
+    "formName": "靶病变直径狭窄程度",
+    "fieldGroupCount": 1,
+    "fieldCount": 9,
+    "applyEvent": "V7",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003373131896532993",
+    "struct": {
+      "id": "2003373131896532993",
+      "flag": "F",
+      "oid": "tld",
+      "standardName": "靶病变直径狭窄程度",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "tld",
+          "standardName": "靶病变直径狭窄程度",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDND",
+              "standardName": "靶病变直径狭窄程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDNUM",
+              "standardName": "靶病变编号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDDESC",
+              "standardName": "详情描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDYN3",
+              "standardName": "是否处理",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDYN5",
+              "standardName": "新发病变是否干预",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDHM",
+              "standardName": "狭窄的处理方式",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDYN2",
+              "standardName": "目测是否狭窄",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDYN4",
+              "standardName": "是否有新发病变",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "TLDHOTH",
+              "standardName": "其他处理方式描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "靶病变直径狭窄程度",
+      "source": null
+    },
+    "snapshotSerialNo": 54
+  },
+  {
+    "id": "2005520896079446035",
+    "oid": "aehq",
+    "formName": "不良事件问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V13",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003373379246194688",
+    "struct": {
+      "id": "2003373379246194688",
+      "flag": "F",
+      "oid": "aehq",
+      "standardName": "不良事件问题页",
+      "children": [
+        {
+          "id": "2003373379250388992",
+          "flag": "IG",
+          "oid": "aehq",
+          "standardName": "不良事件记录表问题页",
+          "children": [
+            {
+              "id": "2003373379250388993",
+              "flag": "I",
+              "oid": "AEYN",
+              "standardName": "有无不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "不良事件问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 55
+  },
+  {
+    "id": "2005520896079446036",
+    "oid": "ae",
+    "formName": "不良事件",
+    "fieldGroupCount": 1,
+    "fieldCount": 16,
+    "applyEvent": "V13",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003377194557079553",
+    "struct": {
+      "id": "2003377194557079553",
+      "flag": "F",
+      "oid": "ae",
+      "standardName": "不良事件",
+      "children": [
+        {
+          "id": "2005517150197919806",
+          "flag": "IG",
+          "oid": "ae",
+          "standardName": "不良事件",
+          "children": [
+            {
+              "id": "2005517150508298304",
+              "flag": "I",
+              "oid": "AEENDAT",
+              "standardName": "结束或缓解日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "datePicker"
+            },
+            {
+              "id": "2005517150508298305",
+              "flag": "I",
+              "oid": "AEREL2",
+              "standardName": "与手术的关系",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298306",
+              "flag": "I",
+              "oid": "AECHA",
+              "standardName": "不良事件特点",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298307",
+              "flag": "I",
+              "oid": "AEQUELA",
+              "standardName": "有无后遗症",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298308",
+              "flag": "I",
+              "oid": "AENUM",
+              "standardName": "阵发性，发生次数",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "number"
+            },
+            {
+              "id": "2005517150508298309",
+              "flag": "I",
+              "oid": "AEDISYN",
+              "standardName": "是否因此不良事件而退出试验",
+              "children": [],
+              "enabled": true,
+              "orderSort": 16,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298310",
+              "flag": "I",
+              "oid": "AESEV",
+              "standardName": "严重程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150508298311",
+              "flag": "I",
+              "oid": "AETERM",
+              "standardName": "不良事件名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2005517150512492544",
+              "flag": "I",
+              "oid": "AESTDAT",
+              "standardName": "开始日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": "2005517150512492545",
+              "flag": "I",
+              "oid": "AESAE",
+              "standardName": "是否为严重不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150512492546",
+              "flag": "I",
+              "oid": "AEREL",
+              "standardName": "与试验医疗器械的关系",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150512492547",
+              "flag": "I",
+              "oid": "AEDESC",
+              "standardName": "不良事件描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2005517150512492548",
+              "flag": "I",
+              "oid": "AETSYN",
+              "standardName": "是否进行了纠正治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150512492549",
+              "flag": "I",
+              "oid": "AETSACN",
+              "standardName": "纠正治疗措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2005517150512492550",
+              "flag": "I",
+              "oid": "AEOUTOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2005517150512492551",
+              "flag": "I",
+              "oid": "AEOUT",
+              "standardName": "不良事件转归",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "不良事件",
+      "source": null
+    },
+    "snapshotSerialNo": 56
+  },
+  {
+    "id": "2005520896079446037",
+    "oid": "saehq",
+    "formName": "严重不良事件问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V14",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003377308030808064",
+    "struct": {
+      "id": "2003377308030808064",
+      "flag": "F",
+      "oid": "saehq",
+      "standardName": "严重不良事件问题页",
+      "children": [
+        {
+          "id": "2003377308035002369",
+          "flag": "IG",
+          "oid": "saehq",
+          "standardName": "严重不良事件报告表问题页",
+          "children": [
+            {
+              "id": "2003377308035002370",
+              "flag": "I",
+              "oid": "SAEYN",
+              "standardName": "有无严重不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "严重不良事件问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 57
+  },
+  {
+    "id": "2005520896079446038",
+    "oid": "sae",
+    "formName": "严重不良事件",
+    "fieldGroupCount": 1,
+    "fieldCount": 23,
+    "applyEvent": "V14",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003383826267602945",
+    "struct": {
+      "id": "2003383826267602945",
+      "flag": "F",
+      "oid": "sae",
+      "standardName": "严重不良事件",
+      "children": [
+        {
+          "id": "2003383826267602948",
+          "flag": "IG",
+          "oid": "sae",
+          "standardName": "严重不良事件",
+          "children": [
+            {
+              "id": "2003383826267602975",
+              "flag": "I",
+              "oid": "DTHDAT",
+              "standardName": "死亡日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003383826267602960",
+              "flag": "I",
+              "oid": "USEDAT",
+              "standardName": "使用日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003383826267602978",
+              "flag": "I",
+              "oid": "SAEACN",
+              "standardName": "对试验医疗器械采取措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602981",
+              "flag": "I",
+              "oid": "SAEOUT",
+              "standardName": "转归",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826271797255",
+              "flag": "I",
+              "oid": "SECURITY",
+              "standardName": "是否大范围严重不良事件或其他重大安全性问题",
+              "children": [],
+              "enabled": true,
+              "orderSort": 21,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602951",
+              "flag": "I",
+              "oid": "REPOTYPE",
+              "standardName": "报告类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602966",
+              "flag": "I",
+              "oid": "INVDAT",
+              "standardName": "研究者获知日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003383826267602987",
+              "flag": "I",
+              "oid": "SAEREL",
+              "standardName": "与试验医疗器械的关系",
+              "children": [],
+              "enabled": true,
+              "orderSort": 16,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "EVENTOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003383826267602984",
+              "flag": "I",
+              "oid": "SEQUELA",
+              "standardName": "后遗症",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826271797252",
+              "flag": "I",
+              "oid": "RISK",
+              "standardName": "是否其他严重安全性风险信息",
+              "children": [],
+              "enabled": true,
+              "orderSort": 20,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602963",
+              "flag": "I",
+              "oid": "HAPPEDAT",
+              "standardName": "发生日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "ACNOTH1",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003383826271797261",
+              "flag": "I",
+              "oid": "CONTROL",
+              "standardName": "采取何种风险控制措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 23,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602990",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 17,
+              "type": "fixedText"
+            },
+            {
+              "id": "2003383826267602954",
+              "flag": "I",
+              "oid": "SAEDAT",
+              "standardName": "报告日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003383826271797264",
+              "flag": "I",
+              "oid": "CONTROLO",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 24,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003383826267602957",
+              "flag": "I",
+              "oid": "SAETERM",
+              "standardName": "严重不良事件名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003383826267602972",
+              "flag": "I",
+              "oid": "EVENTYPE",
+              "standardName": "严重不良事件分类",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826267602969",
+              "flag": "I",
+              "oid": "SPONSDAT",
+              "standardName": "申办者获知日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003383826267602993",
+              "flag": "I",
+              "oid": "FLAWS",
+              "standardName": "是否器械缺陷",
+              "children": [],
+              "enabled": true,
+              "orderSort": 18,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003383826271797258",
+              "flag": "I",
+              "oid": "SAEDESC",
+              "standardName": "发生以及处理的详细情况",
+              "children": [],
+              "enabled": true,
+              "orderSort": 22,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "OUTOTHER",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003383826271797249",
+              "flag": "I",
+              "oid": "EXPECTED",
+              "standardName": "是否预期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 19,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "严重不良事件",
+      "source": null
+    },
+    "snapshotSerialNo": 58
+  },
+  {
+    "id": "2005520896079446039",
+    "oid": "cmhq",
+    "formName": "合并用药问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V15",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003384486643990528",
+    "struct": {
+      "id": "2003384486643990528",
+      "flag": "F",
+      "oid": "cmhq",
+      "standardName": "合并用药问题页",
+      "children": [
+        {
+          "id": "2003384486643990531",
+          "flag": "IG",
+          "oid": "cmhq",
+          "standardName": "合并用药记录问题页",
+          "children": [
+            {
+              "id": "2003384486648184832",
+              "flag": "I",
+              "oid": "CMYN",
+              "standardName": "有无合并用药记录（仅记录抗凝药、抗血小板药、降压药、降脂药、降糖药、抗生素及不良事件合并用药）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "合并用药问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 59
+  },
+  {
+    "id": "2005520896079446040",
+    "oid": "cm",
+    "formName": "合并用药",
+    "fieldGroupCount": 1,
+    "fieldCount": 14,
+    "applyEvent": "V15",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003384988152725505",
+    "struct": {
+      "id": "2003384988152725505",
+      "flag": "F",
+      "oid": "cm",
+      "standardName": "合并用药",
+      "children": [
+        {
+          "id": "2003384988152725508",
+          "flag": "IG",
+          "oid": "cm",
+          "standardName": "合并用药",
+          "children": [
+            {
+              "id": "2003387398809006086",
+              "flag": "I",
+              "oid": "CMSTDAT",
+              "standardName": "开始时间（年月日）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003387398809006080",
+              "flag": "I",
+              "oid": "CMROUTE",
+              "standardName": "给药途径",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003387398804811793",
+              "flag": "I",
+              "oid": "CMDOOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003387398804811799",
+              "flag": "I",
+              "oid": "CMDOSOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003387398804811781",
+              "flag": "I",
+              "oid": "CMTYOTH",
+              "standardName": "其他分类描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003387398804811787",
+              "flag": "I",
+              "oid": "CMDOSE",
+              "standardName": "单次剂量",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003387398809006092",
+              "flag": "I",
+              "oid": "CMENDAT",
+              "standardName": "结束时间（年月日）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003387398809006089",
+              "flag": "I",
+              "oid": "CMONGO",
+              "standardName": "是否持续",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003387398804811790",
+              "flag": "I",
+              "oid": "CMDOSU",
+              "standardName": "剂量单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003387398804811796",
+              "flag": "I",
+              "oid": "CMDOSFRQ",
+              "standardName": "给药频率",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003387877990432777",
+              "flag": "I",
+              "oid": "",
+              "standardName": null,
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "fixedText"
+            },
+            {
+              "id": "2003387398809006083",
+              "flag": "I",
+              "oid": "CMROOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003384988152725511",
+              "flag": "I",
+              "oid": "CMTRT",
+              "standardName": "药物名称（通用名）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003387398804811778",
+              "flag": "I",
+              "oid": "CMTYPE",
+              "standardName": "药物分类",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003387398804811784",
+              "flag": "I",
+              "oid": "CMINDC",
+              "standardName": "适应症",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "合并用药",
+      "source": null
+    },
+    "snapshotSerialNo": 60
+  },
+  {
+    "id": "2005520896079446041",
+    "oid": "cm2hq",
+    "formName": "合并非药物治疗问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V16",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003388204412141569",
+    "struct": {
+      "id": "2003388204412141569",
+      "flag": "F",
+      "oid": "cm2hq",
+      "standardName": "合并非药物治疗问题页",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "cm2hq",
+          "standardName": "合并非药物治疗问题页",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "CM2YN",
+              "standardName": "是否有合并非药物治疗",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "合并非药物治疗问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 61
+  },
+  {
+    "id": "2005520896079446042",
+    "oid": "cm2",
+    "formName": "合并非药物治疗",
+    "fieldGroupCount": 1,
+    "fieldCount": 7,
+    "applyEvent": "V16",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003388569526304769",
+    "struct": {
+      "id": "2003388569526304769",
+      "flag": "F",
+      "oid": "cm2",
+      "standardName": "合并非药物治疗",
+      "children": [
+        {
+          "id": "2003388569526304772",
+          "flag": "IG",
+          "oid": "cm2",
+          "standardName": "合并非药物治疗",
+          "children": [
+            {
+              "id": "2003390028783386632",
+              "flag": "I",
+              "oid": "CM2STDAT",
+              "standardName": "开始日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003390028783386638",
+              "flag": "I",
+              "oid": "CM2ENDAT",
+              "standardName": "结束日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "datePicker"
+            },
+            {
+              "id": "2003388569526304778",
+              "flag": "I",
+              "oid": "CM2REASN",
+              "standardName": "治疗原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003390028783386629",
+              "flag": "I",
+              "oid": "CM2DOOTH",
+              "standardName": "其他治疗频率描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003390028783386635",
+              "flag": "I",
+              "oid": "CM2ONGO",
+              "standardName": "是否持续",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003388569526304775",
+              "flag": "I",
+              "oid": "CM2TRT",
+              "standardName": "治疗名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003390028783386626",
+              "flag": "I",
+              "oid": "CM2DOSFR",
+              "standardName": "治疗频率",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "合并非药物治疗",
+      "source": null
+    },
+    "snapshotSerialNo": 62
+  },
+  {
+    "id": "2005520896079446043",
+    "oid": "fa3hq",
+    "formName": "器械缺陷问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V17",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003390592963411968",
+    "struct": {
+      "id": "2003390592963411968",
+      "flag": "F",
+      "oid": "fa3hq",
+      "standardName": "器械缺陷问题页",
+      "children": [
+        {
+          "id": "2003390592963411971",
+          "flag": "IG",
+          "oid": "fa3hq",
+          "standardName": "器械缺陷表问题页",
+          "children": [
+            {
+              "id": "2003390592963411972",
+              "flag": "I",
+              "oid": "FA3YN",
+              "standardName": "有无器械缺陷",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "器械缺陷问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 63
+  },
+  {
+    "id": "2005520896079446044",
+    "oid": "fa3",
+    "formName": "器械缺陷",
+    "fieldGroupCount": 1,
+    "fieldCount": 11,
+    "applyEvent": "V17",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003392210208370689",
+    "struct": {
+      "id": "2003392210208370689",
+      "flag": "F",
+      "oid": "fa3",
+      "standardName": "器械缺陷",
+      "children": [
+        {
+          "id": "2003392210208370692",
+          "flag": "IG",
+          "oid": "fa3",
+          "standardName": "器械缺陷",
+          "children": [
+            {
+              "id": "2003392210208370704",
+              "flag": "I",
+              "oid": "FADAT2",
+              "standardName": "生产日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3TYOTH",
+              "standardName": "其他",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3DESC",
+              "standardName": "器械缺陷详述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2003392210208370701",
+              "flag": "I",
+              "oid": "FABATCH",
+              "standardName": "生产批号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3AE",
+              "standardName": "器械缺陷是否导致不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003392210208370707",
+              "flag": "I",
+              "oid": "FADAT",
+              "standardName": "器械缺陷发生日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3ACN",
+              "standardName": "器械缺陷处理措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3TYPE",
+              "standardName": "器械缺陷类别",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003392210208370695",
+              "flag": "I",
+              "oid": "FAPRTEST",
+              "standardName": "器械名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "FA3SAE",
+              "standardName": "器械缺陷是否导致严重不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003392210208370698",
+              "flag": "I",
+              "oid": "FAPRINDC",
+              "standardName": "规格型号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "器械缺陷",
+      "source": null
+    },
+    "snapshotSerialNo": 64
+  },
+  {
+    "id": "2005520896079446045",
+    "oid": "dvhq",
+    "formName": "方案偏离问题页",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": "V18",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003393442116370432",
+    "struct": {
+      "id": "2003393442116370432",
+      "flag": "F",
+      "oid": "dvhq",
+      "standardName": "方案偏离问题页",
+      "children": [
+        {
+          "id": "2003393442116370435",
+          "flag": "IG",
+          "oid": "dvhq",
+          "standardName": "方案偏离表问题页",
+          "children": [
+            {
+              "id": "2003393442116370436",
+              "flag": "I",
+              "oid": "DVYN",
+              "standardName": "有无方案偏离",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "方案偏离问题页",
+      "source": null
+    },
+    "snapshotSerialNo": 65
+  },
+  {
+    "id": "2005520896079446046",
+    "oid": "dv",
+    "formName": "方案偏离",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": "V18",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003393986512891905",
+    "struct": {
+      "id": "2003393986512891905",
+      "flag": "F",
+      "oid": "dv",
+      "standardName": "方案偏离",
+      "children": [
+        {
+          "id": "2003393986512891908",
+          "flag": "IG",
+          "oid": "dv",
+          "standardName": "方案偏离",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DVTYPE",
+              "standardName": "方案偏离类型",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003393986517086209",
+              "flag": "I",
+              "oid": "DVSTDAT",
+              "standardName": "方案偏离发生日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DVSEV",
+              "standardName": "方案偏离严重程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DVACN",
+              "standardName": "方案偏离处理措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DVDESC",
+              "standardName": "方案偏离详述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DVTYOTH",
+              "standardName": "其他情况描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "方案偏离",
+      "source": null
+    },
+    "snapshotSerialNo": 66
+  },
+  {
+    "id": "2005520896079446047",
+    "oid": "ds4",
+    "formName": "试验完成情况",
+    "fieldGroupCount": 1,
+    "fieldCount": 4,
+    "applyEvent": "V19",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2025-12-29T14:06:57+08:00",
+    "hasError": 0,
+    "templateId": "2003395646697078785",
+    "struct": {
+      "id": "2003395646697078785",
+      "flag": "F",
+      "oid": "ds4",
+      "standardName": "试验完成情况",
+      "children": [
+        {
+          "id": "2003395646697078788",
+          "flag": "IG",
+          "oid": "ds4",
+          "standardName": "试验完成情况",
+          "children": [
+            {
+              "id": "2003395646697078791",
+              "flag": "I",
+              "oid": "DS4YN",
+              "standardName": "受试者是否完成研究",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2003395646697078794",
+              "flag": "I",
+              "oid": "DS4DAT",
+              "standardName": "试验结束日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DSDESC",
+              "standardName": "其他，请描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "DSTERM",
+              "standardName": "提前终止试验的原因",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "试验完成情况",
+      "source": null
+    },
+    "snapshotSerialNo": 67
+  }
+]

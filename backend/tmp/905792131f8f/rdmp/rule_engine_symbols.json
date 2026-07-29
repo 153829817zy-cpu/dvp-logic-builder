@@ -1,0 +1,208 @@
+{
+  "success": true,
+  "message": "操作成功",
+  "code": 0,
+  "logId": "a9d460f6b23848848768efece2ba8140",
+  "data": [
+    {
+      "type": "SYMBOL",
+      "code": "+",
+      "expCode": "+",
+      "desc": "加",
+      "name": "PLUS",
+      "subType": "PLUS",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "-",
+      "expCode": "-",
+      "desc": "减",
+      "name": "MINUS",
+      "subType": "MINUS",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "*",
+      "expCode": "*",
+      "desc": "乘",
+      "name": "MULTIPLY",
+      "subType": "MULTIPLY",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "/",
+      "expCode": "/",
+      "desc": "除",
+      "name": "DIVISION",
+      "subType": "DIVISION",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "%",
+      "expCode": "%",
+      "desc": "取模",
+      "name": "MODULO",
+      "subType": "MODULO",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "^",
+      "expCode": "^",
+      "desc": "幂",
+      "name": "POWER",
+      "subType": "POWER",
+      "symbolType": "ARITHMETIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "=",
+      "expCode": "=",
+      "desc": "等于",
+      "name": "EQUAL",
+      "subType": "EQUAL",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "!=",
+      "expCode": "!=",
+      "desc": "不等于",
+      "name": "NOT_EQUAL",
+      "subType": "NOT_EQUAL",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "<",
+      "expCode": "<",
+      "desc": "小于或早于",
+      "name": "LESS_THAN",
+      "subType": "LESS_THAN",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": ">",
+      "expCode": ">",
+      "desc": "大于或晚于",
+      "name": "GREATER_THAN",
+      "subType": "GREATER_THAN",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "<=",
+      "expCode": "<=",
+      "desc": "小于等于或早于等于",
+      "name": "LESS_THAN_OR_EQUAL",
+      "subType": "LESS_THAN_OR_EQUAL",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": ">=",
+      "expCode": ">=",
+      "desc": "大于等于或晚于等于",
+      "name": "GREATER_THAN_OR_EQUAL",
+      "subType": "GREATER_THAN_OR_EQUAL",
+      "symbolType": "COMPARISON",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "And",
+      "expCode": "And",
+      "desc": "且",
+      "name": "AND",
+      "subType": "AND",
+      "symbolType": "LOGIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "Or",
+      "expCode": "Or",
+      "desc": "或",
+      "name": "OR",
+      "subType": "OR",
+      "symbolType": "LOGIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "Not",
+      "expCode": "Not",
+      "desc": "非",
+      "name": "NOT",
+      "subType": "NOT",
+      "symbolType": "LOGIC",
+      "visible": true
+    },
+    {
+      "type": "SYMBOL",
+      "code": "(",
+      "expCode": "(",
+      "desc": "左括号",
+      "name": "LEFT_BRACKET",
+      "subType": "LEFT_BRACKET",
+      "symbolType": "OTHER",
+      "visible": false
+    },
+    {
+      "type": "SYMBOL",
+      "code": ")",
+      "expCode": ")",
+      "desc": "右括号",
+      "name": "RIGHT_BRACKET",
+      "subType": "RIGHT_BRACKET",
+      "symbolType": "OTHER",
+      "visible": false
+    },
+    {
+      "type": "SYMBOL",
+      "code": ",",
+      "expCode": ",",
+      "desc": "逗号",
+      "name": "COMMA",
+      "subType": "COMMA",
+      "symbolType": "OTHER",
+      "visible": false
+    },
+    {
+      "type": "SYMBOL",
+      "code": "IN",
+      "expCode": "IN",
+      "desc": "包含",
+      "name": "IN",
+      "subType": "IN",
+      "symbolType": "VISIT_LOGIC",
+      "visible": false
+    },
+    {
+      "type": "SYMBOL",
+      "code": "NOT IN",
+      "expCode": "NOT IN",
+      "desc": "不包含",
+      "name": "NOT_IN",
+      "subType": "NOT_IN",
+      "symbolType": "VISIT_LOGIC",
+      "visible": false
+    }
+  ]
+}

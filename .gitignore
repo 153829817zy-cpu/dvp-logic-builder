@@ -1,0 +1,36 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+venv/
+.venv/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment
+.env
+.local.env
+
+# Large generated data
+dvp_classification_output.json
+
+# Logs
+*.log
+pip_log.txt
+
+# Runtime configuration & data
+backend/data/

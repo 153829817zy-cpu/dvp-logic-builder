@@ -1,0 +1,20 @@
+{
+  "id": "1976894008915447808",
+  "projectId": 1465,
+  "versionCode": "v1.0",
+  "versionTime": null,
+  "systemId": "C0001",
+  "cliniccalTrialsCode": "v1.0",
+  "cliniccalTrialsTime": "2025-10-01T00:00:00+08:00",
+  "status": 50,
+  "createdTime": "2025-10-11T14:13:55+08:00",
+  "updatedTime": "2026-06-24T09:35:01+08:00",
+  "remark": null,
+  "workspaceSnapshotId": "2059473212851400704",
+  "workspaceSnapshotName": "v1.0",
+  "workspaceSnapshotStatus": 50,
+  "dataBaseVersion": "v1.0",
+  "releaseSnapshotId": "2063807418902032384",
+  "testNumber": "YM-01",
+  "publishTime": "2026-06-24"
+}

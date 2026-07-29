@@ -1,0 +1,32 @@
+{
+  "id": "6174a954b38c",
+  "name": "测试华镁",
+  "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c",
+  "rdmp": {
+    "base_url": "http://ym-sop-uat3.medinc.cn",
+    "token": "627eae2947d3e85d0ccf11cad9caa7f9",
+    "project_id": 1570,
+    "project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
+    "version_id": 2003028845971689472,
+    "snapshot_id": 2005520895878119424
+  },
+  "init_status": "ready",
+  "created_at": "2026-06-26T10:56:16.740774",
+  "updated_at": "2026-07-20T02:22:44.313666",
+  "paths": {
+    "learning": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c\\learning",
+    "rdmp": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c\\rdmp",
+    "dvp": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c\\dvp",
+    "workspace": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c"
+  },
+  "rdmp_context": {
+    "project_id": 1570,
+    "version_id": 2003028845971689472,
+    "snapshot_id": 2005520895878119424,
+    "form_count": 67,
+    "rule_count": 722,
+    "visit_count": 2
+  },
+  "rdmp_version_id": 2003028845971689472,
+  "rdmp_snapshot_id": 2005520895878119424
+}

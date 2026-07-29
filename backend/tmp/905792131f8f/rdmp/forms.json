@@ -1,0 +1,1134 @@
+[
+  {
+    "id": "2064183458678124544",
+    "oid": "list",
+    "formName": "知情同意书",
+    "fieldGroupCount": 2,
+    "fieldCount": 9,
+    "applyEvent": "MRJHNFS,MRJHNFS_1,MRJHNFS_2,MRJHNFS_3,MRJHNFS_4,MRJHNFS_5",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "1976907651644182529",
+    "struct": {
+      "id": "1976907651644182529",
+      "flag": "F",
+      "oid": "list",
+      "standardName": "知情同意书",
+      "children": [
+        {
+          "id": "2059473213946114048",
+          "flag": "IG",
+          "oid": "list",
+          "standardName": "知情同意书",
+          "children": [
+            {
+              "id": "2059473214009028608",
+              "flag": "I",
+              "oid": "VAR2",
+              "standardName": "版本号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028609",
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "知情同意书签署日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": "2059473214009028610",
+              "flag": "I",
+              "oid": "YN",
+              "standardName": "是否再次签署知情同意书",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        },
+        {
+          "id": "2059473213946114054",
+          "flag": "IG",
+          "oid": "zZZ",
+          "standardName": "测试数字格式",
+          "children": [
+            {
+              "id": "2059473630902931463",
+              "flag": "I",
+              "oid": "Num1",
+              "standardName": "数字",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "number"
+            },
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "NUM2",
+              "standardName": "测试多选",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028647",
+              "flag": "I",
+              "oid": "zzz",
+              "standardName": "测试数字",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "number"
+            },
+            {
+              "id": "2059559453056880648",
+              "flag": "I",
+              "oid": "NUM01",
+              "standardName": "测试多选汇总",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028648",
+              "flag": "I",
+              "oid": "abc",
+              "standardName": "测试",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2059473630902931460",
+              "flag": "I",
+              "oid": "ZZJ",
+              "standardName": "zZZJ",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "知情同意书",
+      "source": null
+    },
+    "snapshotSerialNo": 1
+  },
+  {
+    "id": "2064183458678124545",
+    "oid": "list1",
+    "formName": "list",
+    "fieldGroupCount": 1,
+    "fieldCount": 3,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "1976913061885300737",
+    "struct": {
+      "id": "1976913061885300737",
+      "flag": "F",
+      "oid": "list1",
+      "standardName": "知情同意书",
+      "children": [
+        {
+          "id": "1976913061885300740",
+          "flag": "IG",
+          "oid": "list",
+          "standardName": "知情同意书",
+          "children": [
+            {
+              "id": "1976913061885300746",
+              "flag": "I",
+              "oid": "VAR2",
+              "standardName": "版本号",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            },
+            {
+              "id": "1976913061885300749",
+              "flag": "I",
+              "oid": "YN",
+              "standardName": "是否再次签署知情同意书",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "1976913061885300743",
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "知情同意书签署日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "知情同意书",
+      "source": null
+    },
+    "snapshotSerialNo": 2
+  },
+  {
+    "id": "2064183458678124546",
+    "oid": "list2",
+    "formName": "list",
+    "fieldGroupCount": 1,
+    "fieldCount": 1,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "1976917783328354305",
+    "struct": {
+      "id": "1976917783328354305",
+      "flag": "F",
+      "oid": "list2",
+      "standardName": "list",
+      "children": [
+        {
+          "id": null,
+          "flag": "IG",
+          "oid": "list",
+          "standardName": "知情同意书",
+          "children": [
+            {
+              "id": null,
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "list",
+      "source": null
+    },
+    "snapshotSerialNo": 3
+  },
+  {
+    "id": "2064183458678124547",
+    "oid": "ds7",
+    "formName": "试验远期研究总结",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "1912299721494405121",
+    "struct": {
+      "id": "1912299721494405121",
+      "flag": "F",
+      "oid": "ds7",
+      "standardName": "试验远期研究总结",
+      "children": [
+        {
+          "id": 137269,
+          "flag": "IG",
+          "oid": "ds7",
+          "standardName": "试验远期研究总结",
+          "children": [
+            {
+              "id": 389786,
+              "flag": "I",
+              "oid": "DS7YN",
+              "standardName": "是否完成试验",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": 389788,
+              "flag": "I",
+              "oid": "DS7DAT1",
+              "standardName": "受试者终止试验日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": 389789,
+              "flag": "I",
+              "oid": "DS7TERM",
+              "standardName": "终止试验的原因是：（勾选以下选项）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": 389790,
+              "flag": "I",
+              "oid": "DS7NAME",
+              "standardName": "事件名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": 389787,
+              "flag": "I",
+              "oid": "DS7DAT",
+              "standardName": "完成日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": 389791,
+              "flag": "I",
+              "oid": "DS7DESC",
+              "standardName": "其它",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "试验远期研究总结",
+      "source": null
+    },
+    "snapshotSerialNo": 4
+  },
+  {
+    "id": "2064183458678124548",
+    "oid": "ds7_wqaU8k",
+    "formName": "试验远期研究总结",
+    "fieldGroupCount": 1,
+    "fieldCount": 6,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "1988497778450415616",
+    "struct": {
+      "id": "1988497778450415616",
+      "flag": "F",
+      "oid": "ds7_wqaU8k",
+      "standardName": "试验远期研究总结",
+      "children": [
+        {
+          "id": 137269,
+          "flag": "IG",
+          "oid": "ds7",
+          "standardName": "试验远期研究总结",
+          "children": [
+            {
+              "id": 389786,
+              "flag": "I",
+              "oid": "DS7YN",
+              "standardName": "是否完成试验",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": 389788,
+              "flag": "I",
+              "oid": "DS7DAT1",
+              "standardName": "受试者终止试验日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": 389789,
+              "flag": "I",
+              "oid": "DS7TERM",
+              "standardName": "终止试验的原因是：（勾选以下选项）",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": 389790,
+              "flag": "I",
+              "oid": "DS7NAME",
+              "standardName": "事件名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": 389787,
+              "flag": "I",
+              "oid": "DS7DAT",
+              "standardName": "完成日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            },
+            {
+              "id": 389791,
+              "flag": "I",
+              "oid": "DS7DESC",
+              "standardName": "其它",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "试验远期研究总结",
+      "source": null
+    },
+    "snapshotSerialNo": 5
+  },
+  {
+    "id": "2064183458678124549",
+    "oid": "ae",
+    "formName": "不良事件表",
+    "fieldGroupCount": 1,
+    "fieldCount": 20,
+    "applyEvent": "MRJHNFS_1,MRJHNFS_2,MRJHNFS_3,MRJHNFS_4,MRJHNFS_5,MRJHNFS",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2020774747904700416",
+    "struct": {
+      "id": "2020774747904700416",
+      "flag": "F",
+      "oid": "ae",
+      "standardName": "不良事件表",
+      "children": [
+        {
+          "id": "2059473213946114053",
+          "flag": "IG",
+          "oid": "ae",
+          "standardName": "不良事件记录表",
+          "children": [
+            {
+              "id": "2059473214009028627",
+              "flag": "I",
+              "oid": "AESTTIM",
+              "standardName": "开始时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "timePicker"
+            },
+            {
+              "id": "2059473214009028628",
+              "flag": "I",
+              "oid": "SAESTDAT",
+              "standardName": "SAE开始日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 13,
+              "type": "datePicker"
+            },
+            {
+              "id": "2059473214009028629",
+              "flag": "I",
+              "oid": "AEACN",
+              "standardName": "对试验用药物采取的措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 8,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028630",
+              "flag": "I",
+              "oid": "AETREAT",
+              "standardName": "对不良事件采取的措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 10,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028631",
+              "flag": "I",
+              "oid": "AEENTIM",
+              "standardName": "结束时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 19,
+              "type": "timePicker"
+            },
+            {
+              "id": "2059473214009028632",
+              "flag": "I",
+              "oid": "AESMIE1",
+              "standardName": "其他重大医学事件描述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 15,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2059473214009028633",
+              "flag": "I",
+              "oid": "AEDIS",
+              "standardName": "是否因此不良事件而退出试验",
+              "children": [],
+              "enabled": true,
+              "orderSort": 20,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028634",
+              "flag": "I",
+              "oid": "AETERM",
+              "standardName": "事件名称",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2059473214009028635",
+              "flag": "I",
+              "oid": "AEENDAT",
+              "standardName": "结束时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 18,
+              "type": "datePicker"
+            },
+            {
+              "id": "2059473214009028636",
+              "flag": "I",
+              "oid": "AEREL",
+              "standardName": "与试验用药物的相关性",
+              "children": [],
+              "enabled": true,
+              "orderSort": 7,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028637",
+              "flag": "I",
+              "oid": "AEACN1",
+              "standardName": "对试验用药物采取的其他措施",
+              "children": [],
+              "enabled": true,
+              "orderSort": 9,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2059473214009028638",
+              "flag": "I",
+              "oid": "INITIAL",
+              "standardName": "初始不良事件",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2059473214009028639",
+              "flag": "I",
+              "oid": "AESER",
+              "standardName": "是否为SAE",
+              "children": [],
+              "enabled": true,
+              "orderSort": 12,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028640",
+              "flag": "I",
+              "oid": "DTHDAT",
+              "standardName": "死亡日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 17,
+              "type": "datePicker"
+            },
+            {
+              "id": "2059473214009028641",
+              "flag": "I",
+              "oid": "AETOXGR",
+              "standardName": "严重程度",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028642",
+              "flag": "I",
+              "oid": "AEOUT",
+              "standardName": "转归",
+              "children": [],
+              "enabled": true,
+              "orderSort": 16,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028643",
+              "flag": "I",
+              "oid": "SAETYPE",
+              "standardName": "SAE分类",
+              "children": [],
+              "enabled": true,
+              "orderSort": 14,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028644",
+              "flag": "I",
+              "oid": "AECHANGE",
+              "standardName": "AE严重程度是否发生变化",
+              "children": [],
+              "enabled": true,
+              "orderSort": 6,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2059473214009028645",
+              "flag": "I",
+              "oid": "AESTDAT",
+              "standardName": "发生时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "datePicker"
+            },
+            {
+              "id": "2059473214009028646",
+              "flag": "I",
+              "oid": "AETREAT1",
+              "standardName": "其他，请详述",
+              "children": [],
+              "enabled": true,
+              "orderSort": 11,
+              "type": "inputSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "不良事件表",
+      "source": null
+    },
+    "snapshotSerialNo": 6
+  },
+  {
+    "id": "2064183458678124550",
+    "oid": "lbbr",
+    "formName": "血常规",
+    "fieldGroupCount": 2,
+    "fieldCount": 7,
+    "applyEvent": "MRJHNFS_2,MRJHNFS_5,MRJHNFS_4,MRJHNFS_3,MRJHNFS_1,MRJHNFS",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2030931664933261312",
+    "struct": {
+      "id": "2030931664933261312",
+      "flag": "F",
+      "oid": "lbbr",
+      "standardName": "血常规",
+      "children": [
+        {
+          "id": "2030931664937455618",
+          "flag": "IG",
+          "oid": "br",
+          "standardName": "血常规",
+          "children": [
+            {
+              "id": "2030931664937455622",
+              "flag": "I",
+              "oid": "BRSIG",
+              "standardName": "临床评价",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2030931664937455623",
+              "flag": "I",
+              "oid": "BRDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2030931664937455621",
+              "flag": "I",
+              "oid": "BRU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2030931664937455620",
+              "flag": "I",
+              "oid": "BRRES",
+              "standardName": "测量结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            },
+            {
+              "id": "2030931664937455619",
+              "flag": "I",
+              "oid": "BRTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": "2030931664933261315",
+          "flag": "IG",
+          "oid": "lbbr",
+          "standardName": "血常规",
+          "children": [
+            {
+              "id": "2030931664937455616",
+              "flag": "I",
+              "oid": "BRPERF",
+              "standardName": "血常规",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2030931664937455617",
+              "flag": "I",
+              "oid": "BRDAT",
+              "standardName": "标本采集时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "血常规",
+      "source": null
+    },
+    "snapshotSerialNo": 7
+  },
+  {
+    "id": "2064183458678124551",
+    "oid": "ds",
+    "formName": "知情同意书签署",
+    "fieldGroupCount": 1,
+    "fieldCount": 2,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2031251405413584896",
+    "struct": {
+      "id": "2031251405413584896",
+      "flag": "F",
+      "oid": "ds",
+      "standardName": "知情同意书",
+      "children": [
+        {
+          "id": "2031251405413584899",
+          "flag": "IG",
+          "oid": "ds",
+          "standardName": "知情同意书签署",
+          "children": [
+            {
+              "id": "2031251405413584900",
+              "flag": "I",
+              "oid": "DSDAT",
+              "standardName": "入院日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": "2031251405413584901",
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "签署知情同意书日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "知情同意书",
+      "source": null
+    },
+    "snapshotSerialNo": 8
+  },
+  {
+    "id": "2064183458678124552",
+    "oid": "ds_9De8E4",
+    "formName": "知情同意书签署",
+    "fieldGroupCount": 1,
+    "fieldCount": 2,
+    "applyEvent": null,
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2031251611518500864",
+    "struct": {
+      "id": "2031251611518500864",
+      "flag": "F",
+      "oid": "ds_9De8E4",
+      "standardName": "知情同意书签署",
+      "children": [
+        {
+          "id": 137211,
+          "flag": "IG",
+          "oid": "ds",
+          "standardName": "知情同意书签署",
+          "children": [
+            {
+              "id": 389482,
+              "flag": "I",
+              "oid": "DSDAT",
+              "standardName": "入院日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "datePicker"
+            },
+            {
+              "id": 389483,
+              "flag": "I",
+              "oid": "RFICDAT",
+              "standardName": "签署知情同意书日期",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "知情同意书签署",
+      "source": null
+    },
+    "snapshotSerialNo": 9
+  },
+  {
+    "id": "2064183458678124553",
+    "oid": "lbbr_jAsk6i",
+    "formName": "血常规",
+    "fieldGroupCount": 2,
+    "fieldCount": 7,
+    "applyEvent": "MRTYSJ,MRJHNFS,MRJHNFS_1,MRJHNFS_2,MRJHNFS_3,MRJHNFS_4,MRJHNFS_5",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2039942450402926592",
+    "struct": {
+      "id": "2039942450402926592",
+      "flag": "F",
+      "oid": "lbbr_jAsk6i",
+      "standardName": "血常规",
+      "children": [
+        {
+          "id": "2039942450407120899",
+          "flag": "IG",
+          "oid": "br",
+          "standardName": "血常规",
+          "children": [
+            {
+              "id": "2039942450407120903",
+              "flag": "I",
+              "oid": "BRSIG",
+              "standardName": "临床评价",
+              "children": [],
+              "enabled": true,
+              "orderSort": 4,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2039942450407120904",
+              "flag": "I",
+              "oid": "BRDESC",
+              "standardName": "备注",
+              "children": [],
+              "enabled": true,
+              "orderSort": 5,
+              "type": "inputSummary"
+            },
+            {
+              "id": "2039942450407120902",
+              "flag": "I",
+              "oid": "BRU",
+              "standardName": "单位",
+              "children": [],
+              "enabled": true,
+              "orderSort": 3,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2039942450407120901",
+              "flag": "I",
+              "oid": "BRRES",
+              "standardName": "测量结果",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "number"
+            },
+            {
+              "id": "2039942450407120900",
+              "flag": "I",
+              "oid": "BRTEST",
+              "standardName": "检查项目",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": "2039942450407120896",
+          "flag": "IG",
+          "oid": "lbbr",
+          "standardName": "血常规",
+          "children": [
+            {
+              "id": "2039942450407120897",
+              "flag": "I",
+              "oid": "BRPERF",
+              "standardName": "血常规",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2039942450407120898",
+              "flag": "I",
+              "oid": "BRDAT",
+              "standardName": "标本采集时间",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "datePicker"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "血常规",
+      "source": null
+    },
+    "snapshotSerialNo": 10
+  },
+  {
+    "id": "2064183458678124554",
+    "oid": "ie",
+    "formName": "入排标准",
+    "fieldGroupCount": 2,
+    "fieldCount": 4,
+    "applyEvent": "MRJHNFS,MRJHNFS_1,MRJHNFS_2,MRJHNFS_3,MRJHNFS_4,MRJHNFS_5",
+    "standardType": 0,
+    "standardTypeStr": "通用类",
+    "approvalStatus": 60,
+    "approvalStatusStr": "已完成",
+    "updatedTime": "2026-06-09T11:11:02+08:00",
+    "hasError": 0,
+    "templateId": "2063806932366454784",
+    "struct": {
+      "id": "2063806932366454784",
+      "flag": "F",
+      "oid": "ie",
+      "standardName": "入排标准",
+      "children": [
+        {
+          "id": "2063806932370649090",
+          "flag": "IG",
+          "oid": "excl",
+          "standardName": "排除标准（以下各项均为“否”的病例才能入选）",
+          "children": [
+            {
+              "id": "2063806932370649091",
+              "flag": "I",
+              "oid": "IESCAT2",
+              "standardName": "排除标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2063806932370649092",
+              "flag": "I",
+              "oid": "IEORRES2",
+              "standardName": "是否",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 2,
+          "type": "group"
+        },
+        {
+          "id": "2063806932366454787",
+          "flag": "IG",
+          "oid": "incl",
+          "standardName": "入选标准（以下各项均为“是”的病例才能入选）",
+          "children": [
+            {
+              "id": "2063806932370649088",
+              "flag": "I",
+              "oid": "IESCAT",
+              "standardName": "入选标准",
+              "children": [],
+              "enabled": true,
+              "orderSort": 1,
+              "type": "selectSummary"
+            },
+            {
+              "id": "2063806932370649089",
+              "flag": "I",
+              "oid": "IEORRES",
+              "standardName": "是否",
+              "children": [],
+              "enabled": true,
+              "orderSort": 2,
+              "type": "selectSummary"
+            }
+          ],
+          "enabled": true,
+          "orderSort": 1,
+          "type": "group"
+        }
+      ],
+      "enabled": true,
+      "templateName": "入排标准",
+      "source": null
+    },
+    "snapshotSerialNo": 11
+  }
+]

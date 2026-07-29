@@ -1,0 +1,20 @@
+{
+  "id": "2003028845971689472",
+  "projectId": 1570,
+  "versionCode": "V1.0",
+  "versionTime": null,
+  "systemId": "C0001",
+  "cliniccalTrialsCode": "V1.0",
+  "cliniccalTrialsTime": "2025-11-09T00:00:00+08:00",
+  "status": 30,
+  "createdTime": "2025-12-22T17:04:26+08:00",
+  "updatedTime": "2026-07-17T16:26:17+08:00",
+  "remark": null,
+  "workspaceSnapshotId": "2005517149266784256",
+  "workspaceSnapshotName": "V1.0",
+  "workspaceSnapshotStatus": 10,
+  "dataBaseVersion": "V1.0",
+  "releaseSnapshotId": null,
+  "testNumber": "HM-CTP-2025-01",
+  "publishTime": null
+}
