@@ -1,0 +1,2 @@
+# Railway Nixpacks 检测用
+-r backend/requirements.txt
