@@ -21,7 +21,15 @@
       "Bash(curl -s --max-time 10 -o /dev/null -w \"HTTP %{http_code} \\(%{size_download} bytes\\)\" https://dvp-app-production.up.railway.app/)",
       "Bash(curl -s --max-time 10 https://dvp-app-production.up.railway.app/api/projects)",
       "Bash(python3 -c ' *)",
-      "Bash(python3)"
+      "Bash(python3)",
+      "Bash(grep -n \"proxy\\\\|PROXY\" ~/.zshrc 2>/dev/null || echo \"未找到代理配置\")",
+      "Read(//Users/admin/**)",
+      "Bash(brew services *)",
+      "Read(//etc/**)",
+      "Bash(ls \"/Applications/闪电加速器.app/Contents/Resources/libs/darwin/\" 2>/dev/null && echo \"✅ 找到 Clash 二进制文件\" || echo \"❌ 未找到\")",
+      "Read(//Applications/闪电加速器.app/Contents/Resources/libs/darwin/**)",
+      "Bash(awk '{print \"PID:\", $2, \"已运行\"}')",
+      "Bash(networksetup -getwebproxy Wi-Fi)"
     ]
   }
 }
