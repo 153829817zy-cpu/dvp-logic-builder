@@ -26,17 +26,22 @@ DEFAULT_CLASSIFICATION_PROMPT = """你是 EDC 临床试验 DVP（数据核查计
 核查类型（check_type）只能是以下之一：
 - REQUIRED：必填核查，检查字段是否缺失（如 [字段]不能缺失）
 - CONDITIONAL_REQUIRED：条件必填，满足条件时目标字段不能为空（如 [A]为<是>，[B]不能缺失）
-- COMPARISON：比较/范围核查，涉及大于、小于、区间、日期比较等
+- COMPARISON：比较/范围核查，涉及大于、小于、区间、日期比较等（固定数字上下限）
+- LAB_NORMAL_CHECK：实验室正常值范围核查，涉及临床评估与检查结果、正常值范围（lbIsNormal/notLbIsNormal）
 - CUSTOM：自定义逻辑核查，复杂跨表单/跨字段逻辑，无法简单模板化
 
 请严格只输出 JSON 数组，不要 markdown 代码块，不要额外说明。每个元素格式：
 {
   "seq": "<序号，与输入一致>",
-  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|CUSTOM",
+  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|LAB_NORMAL_CHECK|CUSTOM",
   "check_type_label": "中文类型名",
   "target_field": "从质疑描述中抽取的目标字段中文名；抽取不到则为空字符串，不得使用核查变量标签兜底",
   "condition_field": "从质疑描述中抽取的条件字段；无或抽取不到则空字符串",
   "condition_value": "从质疑描述中抽取的条件值；无或抽取不到则空字符串",
+  "condition_operator": "条件运算符 = 或 !=；无则空字符串",
+  "lab_function": "lbIsNormal 或 notLbIsNormal；非实验室核查则空字符串",
+  "lab_result_field": "检查结果字段名；非实验室核查则空字符串",
+  "lab_range_field": "正常值范围字段名；非实验室核查则空字符串",
   "needs_manual": true或false,
   "manual_reason": "需人工时说明原因，否则空字符串；当表达式字段无法从质疑描述抽取时必须说明",
   "confidence": "high|medium|low",
@@ -48,6 +53,7 @@ DEFAULT_CLASSIFICATION_PROMPT = """你是 EDC 临床试验 DVP（数据核查计
 - 不允许用「核查变量标签」或「核查内容」补全表达式字段。
 - REQUIRED 必须能从质疑描述抽取 target_field，否则 needs_manual=true。
 - CONDITIONAL_REQUIRED 必须能从质疑描述抽取 target_field、condition_field、condition_value，否则 needs_manual=true。
+- LAB_NORMAL_CHECK 必须能抽取 lab_function、lab_result_field（或 target_field）、lab_range_field，否则 needs_manual=true。
 - 抽取不到的字段返回空字符串，不要猜测。
 """
 

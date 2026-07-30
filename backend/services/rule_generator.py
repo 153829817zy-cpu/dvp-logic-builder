@@ -1,4 +1,5 @@
 import re
+from typing import Any
 
 from services.dvp_parser import ParsedCheck
 
@@ -80,6 +81,8 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         rule.update(_build_required_rule(parsed, query_desc))
     elif parsed.check_type == 'CONDITIONAL_REQUIRED':
         rule.update(_build_conditional_required_rule(parsed, query_desc))
+    elif parsed.check_type == 'LAB_NORMAL_CHECK':
+        rule.update(_build_lab_normal_rule(parsed, query_desc))
     elif parsed.check_type == 'COMPARISON':
         rule.update(_build_comparison_placeholder(parsed, query_desc))
     else:
@@ -112,6 +115,8 @@ def _build_rule_name(parsed: ParsedCheck, row: dict) -> str:
     target = parsed.target_field or '待解析字段'
     if parsed.check_type == 'CONDITIONAL_REQUIRED':
         return f"{form}-{target}条件必填核查"
+    if parsed.check_type == 'LAB_NORMAL_CHECK':
+        return f"{form}-{target}实验室正常值核查"
     if parsed.check_type == 'REQUIRED':
         return f"{form}-{target}必填核查"
     return f"{form}-{target}逻辑核查"
@@ -159,6 +164,51 @@ def _build_conditional_required_rule(parsed: ParsedCheck, query_desc: str) -> di
         'trigger_query': True,
         'query_desc': query_desc,
         'needs_manual': False,
+    }
+
+
+def _build_lab_normal_rule(parsed: ParsedCheck, query_desc: str) -> dict:
+    result_field = (parsed.lab_result_field or parsed.target_field or '').strip()
+    range_field = (parsed.lab_range_field or '正常值范围').strip()
+    cond_field = (parsed.condition_field or '').strip()
+    cond_val = (parsed.condition_value or '').strip()
+    cond_op = (parsed.condition_operator or '=').strip() or '='
+    lab_function = (parsed.lab_function or '').strip()
+
+    if not result_field or not range_field:
+        form_name = parsed.dvp_row.get('form_name') or '未填写表单名'
+        raise ValueError(f'表单「{form_name}」无法从质疑描述解析实验室检查结果或正常值范围字段')
+    if not cond_field or not cond_val:
+        form_name = parsed.dvp_row.get('form_name') or '未填写表单名'
+        raise ValueError(f'表单「{form_name}」无法从质疑描述解析临床评估条件')
+    if not lab_function:
+        lab_function = 'notLbIsNormal' if cond_op == '=' and cond_val == '正常' else 'lbIsNormal'
+
+    result_exp = f"{lab_function}({result_field}, {range_field})"
+    if cond_op == '!=':
+        condition_exp = f"{cond_field}!='{cond_val}'"
+    else:
+        condition_exp = f"{cond_field}='{cond_val}'"
+
+    logic_expression = (
+        f"对于「{result_field}」，当且仅当{{{condition_exp}}}，"
+        f"期望{{{result_exp}}}，则触发质疑"
+    )
+
+    return {
+        'readable_rule': query_desc,
+        'logic_expression': logic_expression,
+        'result_expression': result_exp,
+        'condition_expression': condition_exp,
+        'condition_iff': True,
+        'trigger_mode': 'iff',
+        'trigger_query': True,
+        'query_desc': query_desc,
+        'needs_manual': False,
+        'lab_function': lab_function,
+        'lab_result_field': result_field,
+        'lab_range_field': range_field,
+        'condition_operator': cond_op,
     }
 
 
@@ -218,4 +268,17 @@ def _build_detail_payload(rule: dict, parsed: ParsedCheck) -> dict:
             'path': '<需在对象选择器中配置>',
             'attribute': 'value',
         }]
+    if parsed.check_type == 'LAB_NORMAL_CHECK':
+        participate = detail.setdefault('participateObjs', [])
+        for label in (parsed.lab_range_field, parsed.condition_field):
+            if not label:
+                continue
+            if any(obj.get('label') == label for obj in participate):
+                continue
+            participate.append({
+                'label': label,
+                'formName': parsed.dvp_row.get('form_name', ''),
+                'path': '<需在对象选择器中配置>',
+                'attribute': 'value',
+            })
     return detail
