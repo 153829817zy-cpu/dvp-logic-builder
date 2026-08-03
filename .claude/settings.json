@@ -29,7 +29,11 @@
       "Bash(ls \"/Applications/闪电加速器.app/Contents/Resources/libs/darwin/\" 2>/dev/null && echo \"✅ 找到 Clash 二进制文件\" || echo \"❌ 未找到\")",
       "Read(//Applications/闪电加速器.app/Contents/Resources/libs/darwin/**)",
       "Bash(awk '{print \"PID:\", $2, \"已运行\"}')",
-      "Bash(networksetup -getwebproxy Wi-Fi)"
+      "Bash(networksetup -getwebproxy Wi-Fi)",
+      "Bash(claude --version)",
+      "Bash(CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=\"\" npm view @anthropic-ai/claude-code@latest version --registry https://registry.npmjs.org/)",
+      "Bash(git pull *)",
+      "Bash(git config *)"
     ]
   }
 }
