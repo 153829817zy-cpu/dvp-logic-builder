@@ -5,33 +5,54 @@
       <p>上传 DVP Excel 文件，自动识别核查类型并生成 EDC 2.0 逻辑核查规则草案</p>
     </header>
 
-    <main class="page-body">
-      <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane label="项目管理" name="projects">
-          <ProjectPanel />
-        </el-tab-pane>
-        <el-tab-pane label="项目概览" name="stats">
-          <RdmpProjectStatsPanel />
-        </el-tab-pane>
-        <el-tab-pane label="学习总结" name="knowledge">
-          <KnowledgePanel :knowledge="knowledge" :loading="knowledgeLoading" />
-        </el-tab-pane>
-        <el-tab-pane label="系统设置" name="settings">
-          <SettingsPanel />
-        </el-tab-pane>
-        <el-tab-pane label="超级管理" name="admin">
-          <AdminPanel />
-        </el-tab-pane>
-        <el-tab-pane label="问题上报" name="feedback">
-          <FeedbackPanel />
-        </el-tab-pane>
-      </el-tabs>
-    </main>
+    <div class="app-layout">
+      <!-- 侧边栏 -->
+      <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
+        <div class="sidebar-hd">
+          <span class="sidebar-brand">DVP 工具</span>
+          <button class="sidebar-toggle-btn" @click="sidebarCollapsed = !sidebarCollapsed">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div
+            v-for="item in menuItems"
+            :key="item.name"
+            class="sidebar-item"
+            :class="{ active: activeTab === item.name }"
+            :data-tip="item.label"
+            @click="activeTab = item.name"
+          >
+            <el-icon class="sidebar-item-icon" :size="18"><component :is="item.icon" /></el-icon>
+            <span class="sidebar-item-label">{{ item.label }}</span>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-item sidebar-collapse-btn" @click="sidebarCollapsed = !sidebarCollapsed" data-tip="收起菜单">
+            <svg class="icon-collapse" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span class="sidebar-item-label">收起菜单</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 内容区 -->
+      <main class="app-content">
+        <ProjectPanel v-show="activeTab === 'projects'" />
+        <RdmpProjectStatsPanel v-show="activeTab === 'stats'" />
+        <KnowledgePanel v-show="activeTab === 'knowledge'" :knowledge="knowledge" :loading="knowledgeLoading" />
+        <SettingsPanel v-show="activeTab === 'settings'" />
+        <AdminPanel v-show="activeTab === 'admin'" />
+        <FeedbackPanel v-show="activeTab === 'feedback'" />
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { Folder, DataAnalysis, Reading, Setting, Monitor, ChatDotRound } from '@element-plus/icons-vue'
 import { fetchKnowledge } from './api'
 import ProjectPanel from './components/ProjectPanel.vue'
 import RdmpProjectStatsPanel from './components/RdmpProjectStatsPanel.vue'
@@ -41,8 +62,18 @@ import AdminPanel from './components/AdminPanel.vue'
 import FeedbackPanel from './components/FeedbackPanel.vue'
 
 const activeTab = ref('projects')
+const sidebarCollapsed = ref(false)
 const knowledge = ref(null)
 const knowledgeLoading = ref(false)
+
+const menuItems = [
+  { name: 'projects', label: '项目管理', icon: Folder },
+  { name: 'stats', label: '项目概览', icon: DataAnalysis },
+  { name: 'knowledge', label: '学习总结', icon: Reading },
+  { name: 'settings', label: '系统设置', icon: Setting },
+  { name: 'admin', label: '超级管理', icon: Monitor },
+  { name: 'feedback', label: '问题上报', icon: ChatDotRound },
+]
 
 onMounted(async () => {
   knowledgeLoading.value = true
@@ -58,3 +89,212 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style>
+/* ── 整体布局 ── */
+.app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.page-header {
+  flex-shrink: 0;
+}
+
+.app-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── 侧边栏（参照 EDC 3.0 定稿 .sidebar）── */
+.sidebar {
+  width: 220px;
+  background: var(--sidebar);
+  color: var(--sidebar-fg);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar.collapsed {
+  width: 52px;
+}
+
+.sidebar-hd {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar-brand {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.12s;
+  flex: 1;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  opacity: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.sidebar-toggle-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--sidebar-accent);
+  color: #fff;
+}
+
+/* ── 导航 ── */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 6px;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 3px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: transparent;
+  border: none;
+  width: 100%;
+  font-family: inherit;
+}
+
+.sidebar-item:hover {
+  background: var(--sidebar-accent);
+  color: #fff;
+}
+
+.sidebar-item.active {
+  background: var(--sidebar-accent);
+  color: #fff;
+}
+
+.sidebar-item-icon {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1;
+  transition: opacity 0.1s 0.05s;
+  white-space: nowrap;
+}
+
+.sidebar.collapsed .sidebar-item-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.08s;
+}
+
+.sidebar.collapsed .sidebar-item {
+  justify-content: center;
+  gap: 0;
+  padding: 10px 0;
+  position: relative;
+}
+
+/* 折叠时 tooltip */
+.sidebar.collapsed .sidebar-item[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(15, 18, 30, 0.92);
+  color: #fff;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 200;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* ── 底部 ── */
+.sidebar-footer {
+  padding: 8px 6px;
+  border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar-collapse-btn {
+  width: 100%;
+}
+
+.icon-collapse {
+  transition: transform 0.2s;
+}
+
+.sidebar.collapsed .icon-collapse {
+  transform: rotate(180deg);
+}
+
+/* ── 内容区 ── */
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--bg);
+}
+</style>

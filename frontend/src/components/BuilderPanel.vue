@@ -20,7 +20,7 @@
         :on-remove="handleFileRemove"
         :file-list="fileList"
       >
-        <el-icon style="font-size: 48px; color: #c0c4cc"><UploadFilled /></el-icon>
+        <el-icon style="font-size: 48px; color: var(--muted-fg)"><UploadFilled /></el-icon>
         <div>将 DVP Excel 文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
           <div class="el-upload__tip">支持 .xlsx / .xls，模板参考 DVP文件.xlsx</div>
@@ -60,7 +60,7 @@
           :format="(p) => `${parseProgress.completed} / ${parseProgress.total}（${p}%`"
         />
       </div>
-      <p v-if="parsing" class="hint" style="color: #e6a23c; margin-top: 8px">
+      <p v-if="parsing" class="hint" style="color: var(--warning); margin-top: 8px">
         AI 正在分批分类 DVP 核查条目（每批 30 条），请勿离开页面…
       </p>
       <div v-if="building && buildProgress.total > 0" style="margin-top: 12px">
@@ -71,7 +71,7 @@
           status="success"
           :format="(p) => `${buildProgress.completed} / ${buildProgress.total}（${p}%`"
         />
-        <p class="hint" style="color: #e6a23c; margin-top: 6px">
+        <p class="hint" style="color: var(--warning); margin-top: 6px">
           {{ buildPhase === 'save' ? '正在保存构建记录…' : 'AI 正在分批分类（每批 30 条）…' }}
         </p>
       </div>
@@ -83,7 +83,7 @@
           status="warning"
           :format="(p) => `${pushProgress.completed} / ${pushProgress.total}（${p}%`"
         />
-        <p class="hint" style="color: #e6a23c; margin-top: 6px">
+        <p class="hint" style="color: var(--warning); margin-top: 6px">
           {{ pushPhase === 'push' ? (pushingDry ? '正在逐条试运行…' : '正在逐条推送 RDMP…') : 'AI 正在分批分类（每批 30 条）…' }}
         </p>
       </div>
@@ -142,10 +142,10 @@
 
       <el-collapse v-if="!result.success && (result.errorDetail || result.errorTraceback)" style="margin-bottom: 12px">
         <el-collapse-item title="查看错误详情" name="error">
-          <div v-if="result.errorDetail" style="margin-bottom: 8px; color: #f56c6c; font-weight: 600;">
+          <div v-if="result.errorDetail" style="margin-bottom: 8px; color: var(--destructive); font-weight: 600;">
             {{ result.errorDetail }}
           </div>
-          <pre v-if="result.errorTraceback" style="background: #fef0f0; padding: 12px; border-radius: 4px; font-size: 12px; color: #f56c6c; overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 400px; overflow-y: auto;">{{ result.errorTraceback }}</pre>
+          <pre v-if="result.errorTraceback" style="background: var(--destructive-soft); padding: 12px; border-radius: 4px; font-size: 12px; color: var(--destructive); overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 400px; overflow-y: auto;">{{ result.errorTraceback }}</pre>
         </el-collapse-item>
       </el-collapse>
 
@@ -199,17 +199,17 @@
             <div class="label">总计</div>
           </div>
           <div class="stat-item">
-            <div class="num" style="color: #67c23a">
+            <div class="num" style="color: var(--success)">
               {{ result.pushSummary.success + (result.pushSummary.dry_run_ok || 0) }}
             </div>
             <div class="label">{{ result.dryRun ? '校验通过' : '创建成功' }}</div>
           </div>
           <div class="stat-item">
-            <div class="num" style="color: #f56c6c">{{ result.pushSummary.failed }}</div>
+            <div class="num" style="color: var(--destructive)">{{ result.pushSummary.failed }}</div>
             <div class="label">失败</div>
           </div>
           <div class="stat-item">
-            <div class="num" style="color: #e6a23c">{{ result.pushSummary.skipped }}</div>
+            <div class="num" style="color: var(--warning)">{{ result.pushSummary.skipped }}</div>
             <div class="label">跳过</div>
           </div>
         </div>
@@ -787,7 +787,7 @@ watch(projectId, () => {
 .action-guide-item p {
   margin: 6px 0 0;
   font-size: 13px;
-  color: #606266;
+  color: var(--muted-fg);
   line-height: 1.6;
 }
 .action-result-header {
@@ -799,11 +799,11 @@ watch(projectId, () => {
 }
 .action-result-time {
   font-size: 12px;
-  color: #909399;
+  color: var(--muted-fg);
   white-space: nowrap;
 }
 .result-meta {
-  color: #909399;
+  color: var(--muted-fg);
   font-size: 13px;
   margin: 8px 0 0;
 }

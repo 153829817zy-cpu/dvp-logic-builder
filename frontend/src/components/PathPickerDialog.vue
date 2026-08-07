@@ -122,7 +122,7 @@ function confirm() {
 }
 .current-path {
   font-size: 12px;
-  color: #909399;
+  color: var(--muted-fg);
   word-break: break-all;
   margin: 0 0 8px;
 }
@@ -138,10 +138,10 @@ function confirm() {
   cursor: pointer;
 }
 .dir-item:hover {
-  background: #f5f7fa;
+  background: var(--bg);
 }
 .dir-item.selected {
-  background: #ecf5ff;
+  background: var(--primary-soft);
 }
 .dir-name {
   flex: 1;

@@ -144,7 +144,7 @@ def classify_dvp_rows(rows: list[DvpRow], *, on_progress=None) -> dict:
     classification_source = 'llm'
     classification_error = ''
     try:
-        parsed_checks = classify_rows_with_llm_batched(rows, batch_size=30, on_progress=on_progress)
+        parsed_checks = classify_rows_with_llm_batched(rows, batch_size=10, on_progress=on_progress)
     except Exception as llm_exc:
         classification_error = f'LLM 分类失败: {llm_exc}'
         try:
@@ -361,7 +361,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         {'role': 'system', 'content': _CLASSIFY_SYSTEM_PROMPT},
         {'role': 'user', 'content': prompt},
     ]
-    result = invoke_llm_chat(llm_config, messages, max_tokens=4096, timeout=120)
+    result = invoke_llm_chat(llm_config, messages, max_tokens=4096, timeout=300)
     if not result.get('success'):
         raise RuntimeError(result.get('error') or '大模型调用失败')
 

@@ -33,7 +33,13 @@
       "Bash(claude --version)",
       "Bash(CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=\"\" npm view @anthropic-ai/claude-code@latest version --registry https://registry.npmjs.org/)",
       "Bash(git pull *)",
-      "Bash(git config *)"
+      "Bash(git config *)",
+      "Bash(nslookup api.deepseek.com 223.5.5.5)",
+      "Bash(/usr/bin/python3 -m pip install flask flask-cors requests pysocks --quiet --break-system-packages)",
+      "Bash(unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy)",
+      "Bash(/Users/admin/Downloads/自动逻辑核查编写/backend/venv-mac-py312/bin/pip install *)",
+      "Bash(git push *)",
+      "Bash(git -c http.version=HTTP/1.1 push)"
     ]
   }
 }

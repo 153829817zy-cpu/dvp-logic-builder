@@ -2,7 +2,7 @@
   <div v-loading="loading">
     <div v-if="knowledge" class="section-card">
       <h3 class="section-title">{{ knowledge.title }}</h3>
-      <p style="line-height: 1.8; color: #606266">{{ knowledge.overview }}</p>
+      <p style="line-height: 1.8; color: var(--muted-fg)">{{ knowledge.overview }}</p>
     </div>
 
     <div v-if="knowledge" class="section-card">
@@ -33,12 +33,12 @@
           </el-tag>
           {{ item.type }}
         </h5>
-        <p style="margin: 8px 0; color: #606266">{{ item.description }}</p>
+        <p style="margin: 8px 0; color: var(--muted-fg)">{{ item.description }}</p>
         <p><strong>识别模式：</strong><span class="pattern">{{ item.pattern }}</span></p>
         <p><strong>DVP 示例：</strong>{{ item.example_dvp }}</p>
         <p><strong>EDC 语法：</strong><span class="logic-expression">{{ item.edc_syntax }}</span></p>
         <p><strong>可读规则：</strong>{{ item.readable_rule }}</p>
-        <p style="color: #909399; font-size: 13px"><strong>生成逻辑：</strong>{{ item.generation_logic }}</p>
+        <p style="color: var(--muted-fg); font-size: 13px"><strong>生成逻辑：</strong>{{ item.generation_logic }}</p>
       </div>
     </div>
 

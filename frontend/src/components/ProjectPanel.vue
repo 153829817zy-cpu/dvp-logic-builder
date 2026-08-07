@@ -761,17 +761,17 @@ onUnmounted(stopPolling)
 .rdmp-stat-item {
   text-align: center;
   padding: 12px 8px;
-  background: #f5f7fa;
+  background: var(--bg);
   border-radius: 6px;
 }
 .rdmp-stat-item .num {
   font-size: 22px;
   font-weight: 600;
-  color: #409eff;
+  color: var(--primary);
 }
 .rdmp-stat-item .label {
   font-size: 12px;
-  color: #909399;
+  color: var(--muted-fg);
   margin-top: 4px;
 }
 @media (max-width: 768px) {

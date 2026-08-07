@@ -16,6 +16,17 @@ export API_PORT="${API_PORT:-59288}"
 export FRONTEND_PORT="${FRONTEND_PORT:-59289}"
 export PATH="${HOME}/.local/bin:${PATH}"
 
+# 确保代理环境变量同时设置大小写两种形式（requests 库对大小写敏感）
+if [[ -n "${HTTP_PROXY:-}" ]]; then
+  export http_proxy="${HTTP_PROXY}"
+fi
+if [[ -n "${HTTPS_PROXY:-}" ]]; then
+  export https_proxy="${HTTPS_PROXY}"
+fi
+if [[ -n "${NO_PROXY:-}" ]]; then
+  export no_proxy="${NO_PROXY}"
+fi
+
 PYTHON_BIN="${PYTHON_BIN:-/Users/mark/bb/venv/p12/bin/python}"
 PIP_BIN="${PIP_BIN:-$(dirname "${PYTHON_BIN}")/pip}"
 

@@ -402,7 +402,7 @@ onMounted(loadData)
 
 <style scoped>
 .hint {
-  color: #909399;
+  color: var(--muted-fg);
   font-size: 12px;
   margin: 4px 0 0;
 }
@@ -412,9 +412,9 @@ onMounted(loadData)
 .captcha-img {
   display: block;
   max-width: 160px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--border);
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface);
 }
 .captcha-manual-box {
   display: flex;

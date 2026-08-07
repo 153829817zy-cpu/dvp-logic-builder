@@ -19,7 +19,7 @@
           :text-inside="true"
           :format="(p) => `${progress.completed} / ${progress.total}（${p}%`"
         />
-        <p v-if="loading" style="color: #909399; font-size: 13px; margin-top: 8px">
+        <p v-if="loading" style="color: var(--muted-fg); font-size: 13px; margin-top: 8px">
           正在并发获取项目统计数据，请耐心等待…
         </p>
       </div>
@@ -144,19 +144,6 @@ async function loadStats() {
   margin: 0 auto;
 }
 
-.section-card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
 .stat-grid {
   display: flex;
   gap: 16px;
@@ -167,20 +154,20 @@ async function loadStats() {
   flex: 1;
   min-width: 120px;
   text-align: center;
-  background: #f5f7fa;
-  border-radius: 8px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
   padding: 16px 8px;
 }
 
 .stat-item .num {
   font-size: 28px;
   font-weight: 700;
-  color: #409eff;
+  color: var(--primary);
 }
 
 .stat-item .label {
   font-size: 13px;
-  color: #909399;
+  color: var(--muted-fg);
   margin-top: 4px;
 }
 </style>

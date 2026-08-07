@@ -257,17 +257,17 @@ onMounted(async () => {
 
 <style scoped>
 .hint {
-  color: #909399;
+  color: var(--muted-fg);
   font-size: 12px;
   margin-top: 4px;
 }
 .chat-box {
   height: 280px;
   overflow-y: auto;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 12px;
-  background: #fafafa;
+  background: var(--bg);
   margin-bottom: 12px;
 }
 .chat-msg {
@@ -276,13 +276,13 @@ onMounted(async () => {
   font-size: 14px;
 }
 .chat-msg.user {
-  color: #303133;
+  color: var(--fg);
 }
 .chat-msg.assistant {
-  color: #1a6fb5;
+  color: var(--primary);
 }
 .chat-empty {
-  color: #c0c4cc;
+  color: var(--muted-fg);
   text-align: center;
   padding: 80px 0;
 }

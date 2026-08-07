@@ -34,7 +34,7 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <p style="color: #909399; font-size: 12px; margin: 0 0 12px 120px">
+      <p style="color: var(--muted-fg); font-size: 12px; margin: 0 0 12px 120px">
         手动调试时可填写项目/版本/快照 ID；正常使用请选择项目后自动带入。
       </p>
     </el-form>

@@ -476,7 +476,7 @@ onMounted(loadList)
   font-weight: 600;
 }
 .tip-text {
-  color: #909399;
+  color: var(--muted-fg);
   font-size: 12px;
   margin-top: 6px;
 }
@@ -486,7 +486,7 @@ onMounted(loadList)
 }
 .collapse-title {
   font-size: 13px;
-  color: #606266;
+  color: var(--muted-fg);
 }
 .stats-row {
   margin-bottom: 12px;
@@ -501,14 +501,14 @@ onMounted(loadList)
   margin-bottom: 12px;
 }
 .title-link {
-  color: #1a6fb5;
+  color: var(--primary);
   cursor: pointer;
 }
 .title-link:hover {
   text-decoration: underline;
 }
 .muted {
-  color: #c0c4cc;
+  color: var(--muted-fg);
 }
 .pager {
   margin-top: 14px;
@@ -518,14 +518,14 @@ onMounted(loadList)
 .detail-h {
   margin: 16px 0 6px;
   font-size: 14px;
-  color: #303133;
+  color: var(--fg);
 }
 .detail-p {
   margin: 0;
   white-space: pre-wrap;
   line-height: 1.7;
-  color: #606266;
-  background: #f5f7fa;
+  color: var(--muted-fg);
+  background: var(--bg);
   padding: 10px 12px;
   border-radius: 4px;
 }
@@ -538,6 +538,6 @@ onMounted(loadList)
   width: 120px;
   height: 120px;
   border-radius: 4px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--border);
 }
 </style>
