@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { Folder, DataAnalysis, Reading, Setting, Monitor, ChatDotRound } from '@element-plus/icons-vue'
 import { fetchKnowledge } from './api'
 import ProjectPanel from './components/ProjectPanel.vue'
@@ -61,8 +61,8 @@ import SettingsPanel from './components/SettingsPanel.vue'
 import AdminPanel from './components/AdminPanel.vue'
 import FeedbackPanel from './components/FeedbackPanel.vue'
 
-const activeTab = ref('projects')
-const sidebarCollapsed = ref(false)
+const activeTab = ref(localStorage.getItem('dvp_active_tab') || 'projects')
+const sidebarCollapsed = ref(localStorage.getItem('dvp_sidebar_collapsed') === '1')
 const knowledge = ref(null)
 const knowledgeLoading = ref(false)
 
@@ -88,6 +88,9 @@ onMounted(async () => {
     knowledgeLoading.value = false
   }
 })
+
+watch(activeTab, (val) => localStorage.setItem('dvp_active_tab', val))
+watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', val ? '1' : '0'))
 </script>
 
 <style>

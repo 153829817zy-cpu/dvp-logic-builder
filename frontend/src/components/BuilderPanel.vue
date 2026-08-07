@@ -353,6 +353,39 @@ const resultsByAction = ref({
   push: null,
 })
 
+// ── 从 sessionStorage 恢复操作结果（刷新不丢失）──
+function _persistResults() {
+  try {
+    const slim = {}
+    for (const key of ACTION_ORDER) {
+      const val = resultsByAction.value[key]
+      if (!val) continue
+      // pushSummary 可能很大，只保留摘要信息，详细 pushResults 需要重新操作获取
+      const { pushResults, ...rest } = val
+      slim[key] = rest
+    }
+    sessionStorage.setItem('dvp_build_results', JSON.stringify(slim))
+  } catch { /* quota exceeded, ignore */ }
+}
+
+function _restoreResults() {
+  try {
+    const raw = sessionStorage.getItem('dvp_build_results')
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    for (const key of ACTION_ORDER) {
+      if (saved[key]) {
+        resultsByAction.value = {
+          ...resultsByAction.value,
+          [key]: { ...saved[key], pushResults: undefined },
+        }
+      }
+    }
+  } catch { /* ignore */ }
+}
+
+watch(resultsByAction, _persistResults, { deep: true })
+
 const TYPE_LABELS = {
   REQUIRED: '必填核查',
   CONDITIONAL_REQUIRED: '条件必填',
@@ -769,6 +802,7 @@ function exportRules(rules) {
 }
 
 onMounted(() => {
+  _restoreResults()
   loadHistoryList()
   loadDvpFiles()
 })

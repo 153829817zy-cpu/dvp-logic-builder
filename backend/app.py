@@ -33,6 +33,12 @@ from services.feedback_store import (
     save_attachment_file,
     update_feedback,
 )
+from models.build_record_store import (
+    create_build_record,
+    delete_build_record,
+    get_build_record,
+    list_build_records,
+)
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = MAX_CONTENT_LENGTH
@@ -1014,13 +1020,29 @@ def build_dvp():
             )
             record.save()
         except Exception as db_exc:
-            print(f'[warn] 保存构建记录失败: {db_exc}')
+            print(f'[warn] MongoDB 保存构建记录失败，降级到 JSON: {db_exc}')
+            try:
+                record = create_build_record(
+                    filename=_dvp_display_filename(safe_name),
+                    total_rows=parsed['total_rows'],
+                    type_stats=parsed['type_stats'],
+                    rules=rules,
+                )
+            except Exception as json_exc:
+                print(f'[warn] JSON 保存构建记录也失败: {json_exc}')
+
+        record_id = None
+        if record:
+            if isinstance(record, dict):
+                record_id = record['id']
+            else:
+                record_id = str(record.id)
 
         return jsonify({
             'code': 0,
             'message': '构建完成',
             'data': {
-                'record_id': str(record.id) if record else None,
+                'record_id': record_id,
                 'filename': _dvp_display_filename(safe_name),
                 'summary': {
                     'total_rows': parsed['total_rows'],
@@ -1129,10 +1151,27 @@ def build_dvp_stream():
                 )
                 record.save()
             except Exception as db_exc:
-                print(f'[warn] 保存构建记录失败: {db_exc}')
+                print(f'[warn] MongoDB 保存构建记录失败，降级到 JSON: {db_exc}')
+                try:
+                    record = create_build_record(
+                        filename=_dvp_display_filename(safe_name),
+                        total_rows=total,
+                        type_stats=type_stats,
+                        rules=rules,
+                    )
+                except Exception as json_exc:
+                    print(f'[warn] JSON 保存构建记录也失败: {json_exc}')
+
+
+            record_id = None
+            if record:
+                if isinstance(record, dict):
+                    record_id = record['id']
+                else:
+                    record_id = str(record.id)
 
             result_data = {
-                'record_id': str(record.id) if record else None,
+                'record_id': record_id,
                 'filename': _dvp_display_filename(safe_name),
                 'summary': {
                     'total_rows': total,
@@ -1451,7 +1490,14 @@ def build_history():
         } for r in records]
         return jsonify({'code': 0, 'data': data})
     except Exception as exc:
-        return jsonify({'code': 0, 'data': [], 'message': f'历史记录不可用: {exc}'})
+        print(f'[warn] MongoDB 读取历史失败，降级到 JSON: {exc}')
+        try:
+            data = list_build_records(limit=20)
+            for item in data:
+                item['created_at'] = format_beijing_time(item['created_at'])
+            return jsonify({'code': 0, 'data': data})
+        except Exception as json_exc:
+            return jsonify({'code': 0, 'data': [], 'message': f'历史记录不可用: {json_exc}'})
 
 
 @app.route('/api/dvp/history/<record_id>', methods=['GET'])
@@ -1482,8 +1528,25 @@ def build_history_detail(record_id):
                 'rules': rules,
             },
         })
-    except Exception:
-        return jsonify({'code': 404, 'message': '记录不存在'}), 404
+    except Exception as exc:
+        print(f'[warn] MongoDB 读取历史详情失败({record_id})，降级到 JSON: {exc}')
+        try:
+            record = get_build_record(record_id)
+            if not record:
+                return jsonify({'code': 404, 'message': '记录不存在'}), 404
+            return jsonify({
+                'code': 0,
+                'data': {
+                    'id': record['id'],
+                    'filename': record['filename'],
+                    'total_rows': record['total_rows'],
+                    'type_stats': record['type_stats'],
+                    'created_at': format_beijing_time(record['created_at']),
+                    'rules': record.get('rules', []),
+                },
+            })
+        except Exception:
+            return jsonify({'code': 404, 'message': '记录不存在'}), 404
 
 
 @app.route('/api/dvp/history/<record_id>', methods=['DELETE'])
@@ -1492,8 +1555,14 @@ def delete_build_history(record_id):
         record = BuildRecord.objects.get(id=record_id)
         record.delete()
         return jsonify({'code': 0, 'message': '构建记录已删除'})
-    except Exception:
-        return jsonify({'code': 404, 'message': '记录不存在'}), 404
+    except Exception as exc:
+        print(f'[warn] MongoDB 删除历史失败({record_id})，降级到 JSON: {exc}')
+        try:
+            if delete_build_record(record_id):
+                return jsonify({'code': 0, 'message': '构建记录已删除'})
+            return jsonify({'code': 404, 'message': '记录不存在'}), 404
+        except Exception:
+            return jsonify({'code': 404, 'message': '记录不存在'}), 404
 
 
 # ---------- 问题上报 / 反馈 ----------

@@ -51,6 +51,24 @@ class RdmpClient:
                 resp.status_code,
             ) from exc
 
+        if resp.status_code in (401, 403):
+            # Token 过期，尝试自动重新登录
+            if self._try_renew_token():
+                resp = requests.request(
+                    method,
+                    self._url(path),
+                    headers=self._headers(),
+                    timeout=self.timeout,
+                    **kwargs,
+                )
+                try:
+                    data = resp.json()
+                except Exception as exc:
+                    raise RdmpApiError(
+                        f'RDMP 响应非 JSON: HTTP {resp.status_code}',
+                        resp.status_code,
+                    ) from exc
+
         if resp.status_code >= 400:
             raise RdmpApiError(
                 data.get('message') or data.get('msg') or f'HTTP {resp.status_code}',
@@ -64,6 +82,43 @@ class RdmpClient:
                 data,
             )
         return data
+
+    def _try_renew_token(self) -> bool:
+        """Token 过期时自动重新登录，返回是否成功续期。"""
+        try:
+            from models.account_config_store import load_account_config, update_token
+            from services.rdmp_login import iter_rdmp_login, RdmpLoginError
+            from models.llm_config_store import get_enabled_llm_config
+
+            cfg = load_account_config()
+            username = (cfg.get('username') or '').strip()
+            password = cfg.get('password') or ''
+            llm_id = (cfg.get('captcha_llm_config_id') or '').strip()
+            llm_config = get_enabled_llm_config(llm_id)
+
+            if not username or not password or not llm_config:
+                print('[warn] Token 过期但缺少自动登录凭据')
+                return False
+
+            new_token = ''
+            for event in iter_rdmp_login(
+                base_url=self.base_url,
+                username=username,
+                password=password,
+                llm_config=llm_config,
+            ):
+                if event.get('token'):
+                    new_token = event['token']
+
+            if new_token:
+                self.token = new_token
+                update_token(new_token)
+                print('[info] Token 已自动续期')
+                return True
+            return False
+        except Exception as exc:
+            print(f'[warn] Token 自动续期失败: {exc}')
+            return False
 
     def search_objects(
         self,
