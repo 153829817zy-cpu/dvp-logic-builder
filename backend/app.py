@@ -804,23 +804,114 @@ def _load_project_form_oid_map(project: dict | None) -> dict[str, str]:
     return form_oid_map
 
 
-def _attach_form_oids(parsed_checks: list[dict], project: dict | None):
+def _extract_bracket_subnames(name: str) -> list[str]:
+    """提取复合表单名括号内的子表单名。
+
+    '实验室检查（血常规、尿常规、血生化）' → ['血常规', '尿常规', '血生化']
+    无括号 → 返回空列表
+    """
+    import re
+    m = re.search(r'[（(]([^）)]+)[）)]', name)
+    if not m:
+        return []
+    inner = m.group(1)
+    parts = re.split(r'[、,，;；]', inner)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _attach_form_oids(parsed_checks: list[dict], project: dict | None) -> list[dict]:
+    """为 parsed_checks 匹配 RDMP 表单 OID，支持复合表单名展开。
+
+    匹配策略（三级降级）：
+    1. 精确匹配 form_oid_map
+    2. 括号拆分：提取括号内子名称，逐一精确匹配 → 一行展开成 N 行
+    3. 子串包含：form_oid_map key 是 form_name 子串（或反之）→ 同样可展开
+
+    返回值：新的 parsed_checks 列表（复合表单会展开为多行）
+    """
     form_oid_map = _load_project_form_oid_map(project)
+    if not form_oid_map:
+        missing = []
+        for check in parsed_checks:
+            row = check.get('dvp_row') or {}
+            if row.get('check_id'):
+                continue
+            fn = (row.get('form_name') or '').strip()
+            if fn:
+                missing.append(fn)
+        if missing:
+            names = '、'.join(dict.fromkeys(missing))
+            raise ValueError(f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}')
+        return list(parsed_checks)
+
+    expanded = []
     missing = []
+
     for check in parsed_checks:
         row = check.get('dvp_row') or {}
         if row.get('check_id'):
+            expanded.append(check)
             continue
+
         form_name = (row.get('form_name') or '').strip()
-        form_oid = form_oid_map.get(form_name, '')
-        if not form_oid:
-            missing.append(form_name or '未填写表单名')
+        if not form_name:
+            expanded.append(check)
             continue
-        row['form_oid'] = form_oid
-        check['dvp_row'] = row
+
+        # ── Level 1: 精确匹配 ──
+        if form_name in form_oid_map:
+            new_row = dict(row)
+            new_row['form_oid'] = form_oid_map[form_name]
+            expanded.append({**check, 'dvp_row': new_row})
+            continue
+
+        # ── Level 2: 括号拆分匹配 ──
+        sub_names = _extract_bracket_subnames(form_name)
+        matched_oids = []
+        for sn in sub_names:
+            if sn in form_oid_map:
+                matched_oids.append((sn, form_oid_map[sn]))
+
+        if matched_oids:
+            for _sn, oid in matched_oids:
+                new_row = dict(row)
+                new_row['form_oid'] = oid
+                expanded.append({**check, 'dvp_row': new_row})
+            continue
+
+        # ── Level 3: 子串包含匹配 ──
+        for map_name, map_oid in form_oid_map.items():
+            if map_name in form_name or form_name in map_name:
+                matched_oids.append((map_name, map_oid))
+
+        if matched_oids:
+            matched_oids.sort(key=lambda x: len(x[0]))
+            for _mn, oid in matched_oids:
+                new_row = dict(row)
+                new_row['form_oid'] = oid
+                expanded.append({**check, 'dvp_row': new_row})
+            continue
+
+        # ── 全部未匹配 ──
+        missing.append(form_name)
+
     if missing:
         names = '、'.join(dict.fromkeys(missing))
-        raise ValueError(f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}')
+        suggestions = []
+        for mn in dict.fromkeys(missing):
+            close = [k for k in form_oid_map if mn in k or k in mn]
+            if close:
+                suggestions.append(f'"{mn}" 可能与以下 RDMP 表单相关: {", ".join(close[:5])}')
+        if suggestions:
+            raise ValueError(
+                f'未找到以下 DVP 表单对应的 RDMP 表单 OID: {names}\n'
+                + '\n'.join(suggestions)
+            )
+        raise ValueError(
+            f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}'
+        )
+
+    return expanded
 
 
 
@@ -856,7 +947,7 @@ def parse_dvp():
 
     try:
         parsed = parse_dvp_excel(save_path)
-        _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
         return jsonify({
             'code': 0,
@@ -946,7 +1037,7 @@ def parse_dvp_stream():
                 type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             result_data = {
@@ -989,7 +1080,7 @@ def build_dvp():
 
     try:
         parsed = parse_dvp_excel(save_path)
-        _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
 
         record = None
@@ -1120,7 +1211,7 @@ def build_dvp_stream():
                 type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             record = None
@@ -1348,7 +1439,7 @@ def push_dvp():
     try:
         # 先解析 DVP 并生成规则草案（与构建预览保持一致，避免重复 OID）
         parsed = parse_dvp_excel(save_path)
-        _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
 
         data = push_dvp_to_rdmp(
@@ -1430,7 +1521,7 @@ def push_dvp_stream():
 
             # 阶段3：生成规则
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             # 阶段4：逐条推送
