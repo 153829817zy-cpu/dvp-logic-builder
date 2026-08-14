@@ -42,6 +42,10 @@ class ParsedCheck:
     target_field: str
     condition_field: str = ''
     condition_value: str = ''
+    condition_operator: str = '='
+    lab_function: str = ''
+    lab_result_field: str = ''
+    lab_range_field: str = ''
     dvp_row: dict = field(default_factory=dict)
     confidence: str = 'high'
     needs_manual: bool = False
@@ -194,7 +198,7 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
         raise ValueError(f'DVP 第 {row.row_index} 行缺少质疑描述，无法生成逻辑规则')
 
     # 正则兜底：即便 LLM/Cursor 不可用，[字段]缺失 / [条件]为<值>，[字段]缺失 仍可确定性分类
-    rx = _regex_extract_from_desc(row.query_desc)
+    rx = _regex_extract_lab_from_desc(row.query_desc) or _regex_extract_from_desc(row.query_desc)
     if rx and rx.get('target_field'):
         ct = rx['check_type']
         cf = rx.get('condition_field', '')
@@ -210,6 +214,22 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
                 needs_manual=True,
                 manual_reason='正则已解析目标字段，但条件字段/条件值不全，需人工完善',
                 confidence='low',
+                **base,
+            )
+        if ct == 'LAB_NORMAL_CHECK':
+            return ParsedCheck(
+                check_type=ct,
+                check_type_label=CHECK_TYPE_LABELS_MAP[ct],
+                target_field=rx['target_field'],
+                condition_field=cf,
+                condition_value=cv,
+                condition_operator=rx.get('condition_operator', '='),
+                lab_function=rx.get('lab_function', ''),
+                lab_result_field=rx.get('lab_result_field', rx['target_field']),
+                lab_range_field=rx.get('lab_range_field', '正常值范围'),
+                needs_manual=not (cf and cv and rx.get('lab_function')),
+                manual_reason='' if (cf and cv and rx.get('lab_function')) else '实验室核查要素不全，需人工完善',
+                confidence='medium',
                 **base,
             )
         return ParsedCheck(
@@ -241,7 +261,13 @@ CHECK_TYPE_LABELS_MAP = {
     'REQUIRED': '必填核查',
     'CONDITIONAL_REQUIRED': '条件必填核查',
     'COMPARISON': '比较/范围核查',
+    'LAB_NORMAL_CHECK': '实验室正常值核查',
     'CUSTOM': '自定义逻辑核查',
+}
+
+LAB_FUNCTION_ALIASES = {
+    'lbisnormal': 'lbIsNormal',
+    'notlbisnormal': 'notLbIsNormal',
 }
 
 
@@ -265,17 +291,22 @@ _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）
 核查类型（check_type）只能是以下之一：
 - REQUIRED：必填核查，检查字段是否缺失（如 [字段]不能缺失）
 - CONDITIONAL_REQUIRED：条件必填，满足条件时目标字段不能为空（如 [A]为<是>，[B]不能缺失）
-- COMPARISON：比较/范围核查，涉及大于、小于、区间、日期比较等
+- COMPARISON：比较/范围核查，涉及大于、小于、区间、日期比较等（固定数字上下限，如血压在[90-140]范围内）
+- LAB_NORMAL_CHECK：实验室正常值范围核查，涉及临床评估/临床判定与检查结果、正常值范围（如临床评估为异常时检查结果应在正常值范围内；使用 lbIsNormal/notLbIsNormal，不是 isInRange）
 - CUSTOM：自定义逻辑核查，复杂跨表单/跨字段逻辑，无法简单模板化
 
 请严格只输出 JSON 数组，不要 markdown 代码块，不要额外说明。每个元素格式：
 {
   "seq": "<序号，与输入一致>",
-  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|CUSTOM",
+  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|LAB_NORMAL_CHECK|CUSTOM",
   "check_type_label": "中文类型名",
   "target_field": "从质疑描述中抽取的目标字段中文名；抽取不到则为空字符串，不得使用核查变量标签兜底",
   "condition_field": "从质疑描述中抽取的条件字段；无或抽取不到则空字符串",
   "condition_value": "从质疑描述中抽取的条件值；无或抽取不到则空字符串",
+  "condition_operator": "条件运算符 = 或 !=；无则空字符串",
+  "lab_function": "lbIsNormal 或 notLbIsNormal；非实验室核查则空字符串",
+  "lab_result_field": "检查结果字段名，如「检查结果」「测量值」；非实验室核查则空字符串",
+  "lab_range_field": "正常值范围字段名，如「正常值范围」「参考范围」；非实验室核查则空字符串",
   "needs_manual": true或false,
   "manual_reason": "需人工时说明原因，否则空字符串；当表达式字段无法从质疑描述抽取时必须说明",
   "confidence": "high|medium|low",
@@ -287,6 +318,8 @@ _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）
 - 不允许用「核查变量标签」或「核查内容」补全表达式字段。
 - REQUIRED 必须能从质疑描述抽取 target_field，否则 needs_manual=true。
 - CONDITIONAL_REQUIRED 必须能从质疑描述抽取 target_field、condition_field、condition_value，否则 needs_manual=true。
+- LAB_NORMAL_CHECK 必须能抽取 lab_function、lab_result_field（或 target_field）、lab_range_field；常见条件为临床评估/临床判定 =/!= 正常/异常，否则 needs_manual=true。
+- 有固定数字范围（如[90-140]）且无实验室/临床评估语境的，应归为 COMPARISON 而非 LAB_NORMAL_CHECK。
 - 抽取不到的字段返回空字符串，不要猜测。
 """
 
@@ -342,6 +375,158 @@ def _regex_extract_from_desc(desc: str) -> dict | None:
                 'condition_value': '',
             }
     return None
+
+
+def _normalize_lab_function(value: str) -> str:
+    key = (value or '').strip().lower().replace('_', '')
+    return LAB_FUNCTION_ALIASES.get(key, (value or '').strip())
+
+
+def _regex_extract_lab_from_desc(desc: str) -> dict | None:
+    """从质疑描述抽取实验室正常值核查要素（兜底用）。"""
+    if not desc:
+        return None
+    text = desc
+    lab_keywords = ('临床评估', '临床判定', '正常值范围', '参考范围', 'lbIsNormal', 'notLbIsNormal')
+    if not any(k in text for k in lab_keywords):
+        return None
+
+    cond_field = ''
+    cond_val = ''
+    cond_op = '='
+    if re.search(r'临床评估|临床判定', text):
+        cond_field = '临床评估' if '临床评估' in text else '临床判定'
+        if re.search(r'!=|不等于|不为|≠|异常|非正常', text):
+            cond_op = '!='
+            cond_val = '正常'
+        elif re.search(r'[=为是].*正常|正常', text):
+            cond_op = '='
+            cond_val = '正常'
+
+    result_field = ''
+    for label in ('检查结果', '测量值', '检测值'):
+        if label in text:
+            result_field = label
+            break
+
+    range_field = '正常值范围'
+    if '参考范围' in text and '正常值范围' not in text:
+        range_field = '参考范围'
+
+    lab_function = ''
+    if re.search(r'notLbIsNormal|不在.*正常值范围|超出.*正常值范围|超出.*参考范围', text, re.I):
+        lab_function = 'notLbIsNormal'
+    elif re.search(r'lbIsNormal|应在.*正常值范围|应在.*参考范围|在正常值范围内', text, re.I):
+        lab_function = 'lbIsNormal'
+
+    if not lab_function and cond_field and result_field:
+        lab_function = 'notLbIsNormal' if cond_op == '=' and cond_val == '正常' else 'lbIsNormal'
+
+    if not lab_function or not result_field:
+        return None
+
+    return {
+        'check_type': 'LAB_NORMAL_CHECK',
+        'target_field': result_field,
+        'lab_function': lab_function,
+        'lab_result_field': result_field,
+        'lab_range_field': range_field,
+        'condition_field': cond_field,
+        'condition_value': cond_val,
+        'condition_operator': cond_op,
+    }
+
+
+def build_parsed_check_from_classification_item(item: dict, row: DvpRow, base: dict) -> ParsedCheck:
+    """将 LLM/Cursor 分类结果条目转为 ParsedCheck。"""
+    check_type = str(item.get('check_type', 'CUSTOM')).upper()
+    if check_type not in CHECK_TYPE_LABELS_MAP:
+        check_type = 'CUSTOM'
+
+    target_field = item.get('target_field') or ''
+    condition_field = item.get('condition_field') or ''
+    condition_value = item.get('condition_value') or ''
+    condition_operator = (item.get('condition_operator') or '=').strip() or '='
+    lab_function = _normalize_lab_function(item.get('lab_function') or '')
+    lab_result_field = item.get('lab_result_field') or ''
+    lab_range_field = item.get('lab_range_field') or ''
+    needs_manual = bool(item.get('needs_manual', check_type in ('COMPARISON', 'CUSTOM')))
+    manual_reason = item.get('manual_reason') or ''
+    confidence = item.get('confidence') or 'medium'
+    target_from_fallback = False
+
+    if row.query_desc:
+        lab_rx = _regex_extract_lab_from_desc(row.query_desc)
+        if lab_rx and (check_type == 'LAB_NORMAL_CHECK' or not target_field):
+            if check_type != 'LAB_NORMAL_CHECK':
+                check_type = 'LAB_NORMAL_CHECK'
+            target_field = target_field or lab_rx.get('target_field', '')
+            lab_function = lab_function or lab_rx.get('lab_function', '')
+            lab_result_field = lab_result_field or lab_rx.get('lab_result_field', '')
+            lab_range_field = lab_range_field or lab_rx.get('lab_range_field', '')
+            condition_field = condition_field or lab_rx.get('condition_field', '')
+            condition_value = condition_value or lab_rx.get('condition_value', '')
+            condition_operator = condition_operator or lab_rx.get('condition_operator', '=')
+            target_from_fallback = True
+        elif not target_field:
+            rx = _regex_extract_from_desc(row.query_desc)
+            if rx and rx.get('target_field'):
+                target_field = rx['target_field']
+                target_from_fallback = True
+                if check_type == 'CONDITIONAL_REQUIRED':
+                    condition_field = condition_field or rx.get('condition_field', '')
+                    condition_value = condition_value or rx.get('condition_value', '')
+    if not target_field and check_type == 'REQUIRED' and row.field_label:
+        target_field = row.field_label
+        target_from_fallback = True
+
+    if check_type == 'LAB_NORMAL_CHECK':
+        lab_result_field = lab_result_field or target_field
+        lab_range_field = lab_range_field or '正常值范围'
+        if not lab_function:
+            lab_function = 'notLbIsNormal' if condition_operator == '=' and condition_value == '正常' else 'lbIsNormal'
+        if not lab_result_field or not lab_range_field or not lab_function:
+            needs_manual = True
+            manual_reason = manual_reason or '无法从质疑描述完整解析实验室核查字段'
+        elif not condition_field or not condition_value:
+            needs_manual = True
+            manual_reason = manual_reason or '无法从质疑描述完整解析临床评估条件'
+        else:
+            needs_manual = False
+            manual_reason = ''
+        target_field = lab_result_field
+
+    if target_from_fallback and target_field and check_type != 'LAB_NORMAL_CHECK':
+        if check_type == 'REQUIRED' or (condition_field and condition_value):
+            needs_manual = False
+            manual_reason = ''
+            confidence = 'low'
+        else:
+            needs_manual = True
+            manual_reason = '目标字段已定位，但条件字段/条件值需人工确认'
+
+    if check_type == 'REQUIRED' and not target_field:
+        needs_manual = True
+        manual_reason = manual_reason or '无法从质疑描述解析目标字段'
+    if check_type == 'CONDITIONAL_REQUIRED' and (not target_field or not condition_field or not condition_value):
+        needs_manual = True
+        manual_reason = manual_reason or '无法从质疑描述完整解析目标字段、条件字段或条件值'
+
+    return ParsedCheck(
+        check_type=check_type,
+        check_type_label=item.get('check_type_label') or CHECK_TYPE_LABELS_MAP[check_type],
+        target_field=target_field,
+        condition_field=condition_field,
+        condition_value=condition_value,
+        condition_operator=condition_operator,
+        lab_function=lab_function,
+        lab_result_field=lab_result_field,
+        lab_range_field=lab_range_field,
+        needs_manual=needs_manual,
+        manual_reason=manual_reason,
+        confidence=confidence,
+        **base,
+    )
 
 
 def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
@@ -406,56 +591,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         if check_type not in CHECK_TYPE_LABELS_MAP:
             check_type = 'CUSTOM'
 
-        target_field = item.get('target_field') or ''
-        condition_field = item.get('condition_field') or ''
-        condition_value = item.get('condition_value') or ''
-        needs_manual = bool(item.get('needs_manual', check_type in ('COMPARISON', 'CUSTOM')))
-        manual_reason = item.get('manual_reason') or ''
-        confidence = item.get('confidence') or 'medium'
-        target_from_fallback = False
-
-        # 兜底抽取：LLM 未产出目标字段时，先从质疑描述正则抽取；
-        # 仍为空的 REQUIRED 条目退化为核查变量标签（该列即被核查的 RDMP 字段，必填目标=它）。
-        if not target_field and row.query_desc:
-            rx = _regex_extract_from_desc(row.query_desc)
-            if rx and rx.get('target_field'):
-                target_field = rx['target_field']
-                target_from_fallback = True
-                if check_type == 'CONDITIONAL_REQUIRED':
-                    condition_field = condition_field or rx.get('condition_field', '')
-                    condition_value = condition_value or rx.get('condition_value', '')
-        if not target_field and check_type == 'REQUIRED' and row.field_label:
-            target_field = row.field_label
-            target_from_fallback = True
-
-        # 兜底已定位目标字段 → 可自动生成表达式（不再强制人工）
-        if target_from_fallback and target_field:
-            if check_type == 'REQUIRED' or (condition_field and condition_value):
-                needs_manual = False
-                manual_reason = ''
-                confidence = 'low'
-            else:
-                needs_manual = True
-                manual_reason = '目标字段已定位，但条件字段/条件值需人工确认'
-
-        if check_type == 'REQUIRED' and not target_field:
-            needs_manual = True
-            manual_reason = manual_reason or '无法从质疑描述解析目标字段'
-        if check_type == 'CONDITIONAL_REQUIRED' and (not target_field or not condition_field or not condition_value):
-            needs_manual = True
-            manual_reason = manual_reason or '无法从质疑描述完整解析目标字段、条件字段或条件值'
-
-        results.append(ParsedCheck(
-            check_type=check_type,
-            check_type_label=item.get('check_type_label') or CHECK_TYPE_LABELS_MAP[check_type],
-            target_field=target_field,
-            condition_field=condition_field,
-            condition_value=condition_value,
-            needs_manual=needs_manual,
-            manual_reason=manual_reason,
-            confidence=item.get('confidence') or 'medium',
-            **base,
-        ))
+        results.append(build_parsed_check_from_classification_item({**item, 'check_type': check_type}, row, base))
 
     return results
 

@@ -53,6 +53,7 @@ CHECK_TYPE_LABELS = {
     'REQUIRED': '必填核查',
     'CONDITIONAL_REQUIRED': '条件必填核查',
     'COMPARISON': '比较/范围核查',
+    'LAB_NORMAL_CHECK': '实验室正常值核查',
     'CUSTOM': '自定义逻辑核查',
 }
 
@@ -267,7 +268,7 @@ def _extract_json_array(text: str) -> list:
 
 
 def classify_rows_with_cursor(rows) -> list:
-    from services.dvp_parser import DvpRow, ParsedCheck, _normalize_seq, _regex_extract_from_desc
+    from services.dvp_parser import DvpRow, ParsedCheck, _normalize_seq, build_parsed_check_from_classification_item
     if not rows:
         return []
 
@@ -329,56 +330,7 @@ def classify_rows_with_cursor(rows) -> list:
         if check_type not in CHECK_TYPE_LABELS:
             check_type = 'CUSTOM'
 
-        target_field = item.get('target_field') or ''
-        condition_field = item.get('condition_field') or ''
-        condition_value = item.get('condition_value') or ''
-        needs_manual = bool(item.get('needs_manual', check_type in ('COMPARISON', 'CUSTOM')))
-        manual_reason = item.get('manual_reason') or ''
-        confidence = item.get('confidence') or 'medium'
-        target_from_fallback = False
-
-        # 兜底抽取：Cursor 未产出目标字段时，先从质疑描述正则抽取；
-        # 仍为空的 REQUIRED 条目退化为核查变量标签（该列即被核查的 RDMP 字段，必填目标=它）。
-        if not target_field and row.query_desc:
-            rx = _regex_extract_from_desc(row.query_desc)
-            if rx and rx.get('target_field'):
-                target_field = rx['target_field']
-                target_from_fallback = True
-                if check_type == 'CONDITIONAL_REQUIRED':
-                    condition_field = condition_field or rx.get('condition_field', '')
-                    condition_value = condition_value or rx.get('condition_value', '')
-        if not target_field and check_type == 'REQUIRED' and row.field_label:
-            target_field = row.field_label
-            target_from_fallback = True
-
-        # 兜底已定位目标字段 → 可自动生成表达式（不再强制人工）
-        if target_from_fallback and target_field:
-            if check_type == 'REQUIRED' or (condition_field and condition_value):
-                needs_manual = False
-                manual_reason = ''
-                confidence = 'low'
-            else:
-                needs_manual = True
-                manual_reason = '目标字段已定位，但条件字段/条件值需人工确认'
-
-        if check_type == 'REQUIRED' and not target_field:
-            needs_manual = True
-            manual_reason = manual_reason or '无法从质疑描述解析目标字段'
-        if check_type == 'CONDITIONAL_REQUIRED' and (not target_field or not condition_field or not condition_value):
-            needs_manual = True
-            manual_reason = manual_reason or '无法从质疑描述完整解析目标字段、条件字段或条件值'
-
-        results.append(ParsedCheck(
-            check_type=check_type,
-            check_type_label=item.get('check_type_label') or CHECK_TYPE_LABELS[check_type],
-            target_field=target_field,
-            condition_field=condition_field,
-            condition_value=condition_value,
-            needs_manual=needs_manual,
-            manual_reason=manual_reason,
-            confidence=confidence,
-            **base,
-        ))
+        results.append(build_parsed_check_from_classification_item({**item, 'check_type': check_type}, row, base))
 
     return results
 
