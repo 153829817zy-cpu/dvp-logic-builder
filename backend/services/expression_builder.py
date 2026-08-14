@@ -18,6 +18,39 @@ def build_equal_expression(field_selector: dict, value: str) -> list[dict]:
     ]
 
 
+def build_not_equal_expression(field_selector: dict, value: str) -> list[dict]:
+    return [
+        _clone_selector(field_selector),
+        {'type': 'SYMBOL', 'subType': 'NOT_EQUAL', 'code': '!='},
+        {'type': 'INPUT', 'content': ' '},
+        {'type': 'INPUT', 'content': value},
+    ]
+
+
+def build_lb_is_normal_expression(result_selector: dict, range_selector: dict) -> list[dict]:
+    return [
+        {'type': 'FUNCTION', 'subType': 'LB_IS_NORMAL', 'expCode': None},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': None},
+        _clone_selector(result_selector),
+        {'type': 'INPUT', 'content': ' '},
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': None},
+        _clone_selector(range_selector),
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': None},
+    ]
+
+
+def build_not_lb_is_normal_expression(result_selector: dict, range_selector: dict) -> list[dict]:
+    return [
+        {'type': 'FUNCTION', 'subType': 'NOT_LB_IS_NORMAL', 'expCode': None},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': None},
+        _clone_selector(result_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': None},
+        _clone_selector(range_selector),
+        {'type': 'INPUT', 'content': ' '},
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': None},
+    ]
+
+
 def build_query_expression(text: str) -> list[dict]:
     return [{'type': 'INPUT', 'content': text or ''}]
 
