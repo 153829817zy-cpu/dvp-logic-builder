@@ -1,0 +1,9 @@
+{
+  "cursor_api_key": "crsr_f8162a912b8b4cce470a4eb6f75e391d831546ca22f4c0edc4fdff090ffdfc3b",
+  "default_model": "composer-2.5",
+  "enabled_models": [
+    "composer-2.5"
+  ],
+  "updated_at": "2026-08-19T09:46:32.824260",
+  "workspace_cwd": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c"
+}

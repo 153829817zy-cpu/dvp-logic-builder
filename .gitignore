@@ -16,8 +16,6 @@ backend/.env
 **/.env
 backend/llm_configs.json
 
-# 本地数据（不提交账号密码和 Token）
-backend/data/*.json
 backend/data/*.jsonl
 backend/data/feedback_attachments/
 
