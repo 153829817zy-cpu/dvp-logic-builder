@@ -192,6 +192,38 @@
         />
       </template>
 
+      <el-collapse v-if="result.success && result.formMapping && result.formMapping.matchedForms?.length" style="margin-top: 12px">
+        <el-collapse-item :title="`表单匹配（${result.formMapping.matchedForms.length} 个）`" name="form_mapping">
+          <div v-if="result.formMapping.labStructuralCount > 0" style="margin-bottom: 8px">
+            <el-tag type="info" size="small" style="margin-right: 4px">LAB 结构发现</el-tag>
+            <span style="font-size: 13px; color: var(--muted-fg)">
+              通过字段结构（SYSLBORRES + LBCLSIG + ZCZFW）自动发现
+            </span>
+          </div>
+          <el-table :data="result.formMapping.matchedForms" border stripe size="small">
+            <el-table-column prop="dvpFormName" label="DVP 表单名" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="rdmpFormName" label="RDMP 表单名" width="140" />
+            <el-table-column prop="rdmpFormOid" label="表单 OID" width="100" />
+            <el-table-column label="匹配方式" width="130" align="center">
+              <template #default="{ row }">
+                <el-tag :type="matchLevelTagType(row.matchLevel)" size="small">
+                  {{ matchLevelLabel(row.matchLevel) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div v-if="result.formMapping.allLabCapableForms?.length" style="margin-top: 12px">
+            <h5 style="margin: 0 0 8px">项目中所有 LAB 表单</h5>
+            <el-tag
+              v-for="f in result.formMapping.allLabCapableForms"
+              :key="f.formId || f.form_oid"
+              size="small"
+              style="margin: 2px"
+            >{{ f.formName || f.form_name }} ({{ f.formOid || f.form_oid }})</el-tag>
+          </div>
+        </el-collapse-item>
+      </el-collapse>
+
       <template v-if="result.success && result.pushSummary">
         <div class="stat-grid" style="margin-top: 12px">
           <div class="stat-item">
@@ -390,6 +422,7 @@ const TYPE_LABELS = {
   REQUIRED: '必填核查',
   CONDITIONAL_REQUIRED: '条件必填',
   COMPARISON: '比较核查',
+  LAB: '实验室核查',
   CUSTOM: '自定义',
 }
 
@@ -458,6 +491,20 @@ function collectManualReasons(rules) {
   )]
 }
 
+function normalizeFormMapping(fm) {
+  if (!fm) return null
+  return {
+    labStructuralCount: fm.lab_structural_count || 0,
+    matchedForms: (fm.matched_forms || []).map((m) => ({
+      dvpFormName: m.dvp_form_name,
+      rdmpFormName: m.rdmp_form_name,
+      rdmpFormOid: m.rdmp_form_oid,
+      matchLevel: m.match_level,
+    })),
+    allLabCapableForms: fm.all_lab_capable_forms || [],
+  }
+}
+
 function buildParseSuccessResult(data) {
   const manualReasons = collectManualReasons(data.rules)
   return {
@@ -469,11 +516,28 @@ function buildParseSuccessResult(data) {
     classificationSource: data.classification_source || '',
     classificationError: data.classification_error || '',
     manualReasons,
+    formMapping: normalizeFormMapping(data.form_mapping),
   }
 }
 
 function typeLabel(type) {
   return TYPE_LABELS[type] || type
+}
+
+function matchLevelLabel(level) {
+  const map = {
+    exact: '精确匹配',
+    bracket_split: '括号拆分',
+    lab_structural: 'LAB 结构发现',
+    substring: '子串包含',
+  }
+  return map[level] || level
+}
+
+function matchLevelTagType(level) {
+  if (level === 'exact' || level === 'bracket_split') return 'success'
+  if (level === 'lab_structural') return ''
+  return 'warning'
 }
 
 function statusLabel(status) {
@@ -638,6 +702,7 @@ async function handleBuild() {
           classificationSource: d.classification_source || '',
           classificationError: d.classification_error || '',
           manualReasons: collectManualReasons(d.rules),
+          formMapping: normalizeFormMapping(d.form_mapping),
         })
         ElMessage.success('构建完成')
         loadHistoryList()
@@ -710,6 +775,7 @@ async function handlePush(dryRun) {
           pushSummary: s,
           pushResults: d.results,
           dryRun,
+          formMapping: normalizeFormMapping(d.form_mapping),
         })
         ElMessage.success(dryRun ? '试运行完成' : '推送完成')
       } else if (event.type === 'error') {

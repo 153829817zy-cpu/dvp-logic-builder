@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 backend/venv/
+backend/venv-*/
 venv/
 
 # Node
@@ -12,6 +13,8 @@ frontend/dist/
 # 本地配置
 local.env
 backend/.env
+**/.env
+backend/llm_configs.json
 
 # 本地数据（不提交账号密码和 Token）
 backend/data/*.json

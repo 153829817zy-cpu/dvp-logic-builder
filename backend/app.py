@@ -102,7 +102,7 @@ def _resolve_login_credentials(payload: dict | None = None):
     cfg = load_account_config()
     base_url = (payload.get('rdmp_base_url') or cfg.get('rdmp_base_url') or RDMP_API_BASE).strip()
     username = (payload.get('username') or cfg.get('username') or '').strip()
-    password = payload.get('password') or cfg.get('password') or ''
+    password = payload['password'] if 'password' in payload else (cfg.get('password') or '')
     llm_id = (payload.get('captcha_llm_config_id') or cfg.get('captcha_llm_config_id') or '').strip()
     llm_config = get_enabled_llm_config(llm_id)
     if not base_url:
@@ -223,7 +223,7 @@ def manual_login_api():
     cfg = load_account_config()
     base_url = (data.get('rdmp_base_url') or cfg.get('rdmp_base_url') or RDMP_API_BASE).strip()
     username = (data.get('username') or cfg.get('username') or '').strip()
-    password = data.get('password') or cfg.get('password') or ''
+    password = data['password'] if 'password' in data else (cfg.get('password') or '')
     session_key = (data.get('session_key') or '').strip()
     uid = (data.get('uid') or '').strip()
     captcha = (data.get('captcha') or '').strip()
@@ -439,6 +439,7 @@ def rdmp_project_stats():
             'project_id': pid, 'project_name': pname,
             'version_id': None, 'snapshot_id': None,
             'visit_count': 0, 'form_count': 0, 'form_group_count': 0,
+            'field_count': 0, 'dictionary_count': 0, 'test_item_count': 0,
             'rule_count': 0, 'error': '',
         }
 
@@ -483,21 +484,65 @@ def rdmp_project_stats():
             pass
 
         try:
-            form_page = c.list_forms(project_id=pid, version_id=vid, snapshot_id=sid, page_no=1, page_size=100)
-            forms = (form_page.get('data') or {}).get('results') or []
-            for f in forms:
-                fid = f.get('id') or f.get('formId')
-                if fid is None:
-                    continue
-                try:
-                    fg_resp = c.list_form_groups(
-                        project_id=pid, version_id=vid, snapshot_id=sid,
-                        form_id=int(fid), page_no=1, page_size=1,
-                    )
-                    fg_data = fg_resp.get('data') or {}
-                    result['form_group_count'] += fg_data.get('totalCount') or len(fg_data.get('results') or [])
-                except Exception:
-                    pass
+            forms = []
+            form_page_no = 1
+            while True:
+                form_page = c.list_forms(
+                    project_id=pid, version_id=vid, snapshot_id=sid,
+                    page_no=form_page_no, page_size=100,
+                )
+                form_rows = (form_page.get('data') or {}).get('results') or []
+                forms.extend(form_rows)
+                if len(form_rows) < 100:
+                    break
+                form_page_no += 1
+
+            # RDMP 的字段组/字段接口返回项目级结果；仅请求一次并按对象 ID 去重，
+            # 避免因逐表单查询导致同一对象被重复累计。
+            fid = (forms[0].get('id') or forms[0].get('formId')) if forms else None
+            if fid is None:
+                return result
+
+            fg_resp = c.list_form_groups(
+                project_id=pid, version_id=vid, snapshot_id=sid,
+                form_id=int(fid), page_no=1, page_size=1,
+            )
+            fg_data = fg_resp.get('data') or {}
+            result['form_group_count'] = fg_data.get('totalCount') or len(fg_data.get('results') or [])
+
+            codelist_ids = set()
+            field_ids = set()
+            lab_form_oids = {}
+            item_page_no = 1
+            while True:
+                item_resp = c.list_form_items(
+                    project_id=pid, version_id=vid, snapshot_id=sid,
+                    form_id=int(fid), page_no=item_page_no, page_size=500,
+                )
+                item_rows = (item_resp.get('data') or {}).get('results') or []
+                for item in item_rows:
+                    field_id = item.get('id') or item.get('fieldId')
+                    if field_id in field_ids:
+                        continue
+                    field_ids.add(field_id)
+                    if item.get('dataType') == 'CodeList':
+                        value = str(item.get('dataTypeValue') or '').strip().strip('"')
+                        if value:
+                            codelist_ids.add(value)
+                    oid = (item.get('oid') or '').upper()
+                    form_id = item.get('formId') or fid
+                    if oid in ('SYSLBORRES', 'LBCLSIG', 'ZCZFW'):
+                        lab_form_oids.setdefault(str(form_id), set()).add(oid)
+                if len(item_rows) < 500:
+                    break
+                item_page_no += 1
+
+            result['field_count'] = len(field_ids)
+            result['dictionary_count'] = len(codelist_ids)
+            result['test_item_count'] = sum(
+                1 for oids in lab_form_oids.values()
+                if {'SYSLBORRES', 'LBCLSIG', 'ZCZFW'}.issubset(oids)
+            )
         except Exception:
             pass
 
@@ -514,6 +559,7 @@ def rdmp_project_stats():
         try:
             projects = client.list_crf_projects()
             total = len(projects)
+            results = []
             # 先推送总数
             yield f"data: {json.dumps({'type': 'total', 'total': total}, ensure_ascii=False)}\n\n"
 
@@ -534,17 +580,45 @@ def rdmp_project_stats():
                             'project_id': pid, 'project_name': pname,
                             'version_id': None, 'snapshot_id': None,
                             'visit_count': 0, 'form_count': 0, 'form_group_count': 0,
+                            'field_count': 0, 'dictionary_count': 0, 'test_item_count': 0,
                             'rule_count': 0, 'error': '获取超时',
                         }
 
                     completed += 1
+                    results.append(result)
                     yield f"data: {json.dumps({'type': 'progress', 'completed': completed, 'total': total, 'data': result}, ensure_ascii=False)}\n\n"
 
-            yield f"data: {json.dumps({'type': 'done', 'total': total}, ensure_ascii=False)}\n\n"
+            try:
+                from models.project_stats_store import save_latest_project_stats
+                snapshot = save_latest_project_stats(results)
+                done_event = {
+                    'type': 'done', 'total': total,
+                    'refreshed_at': snapshot['refreshed_at'],
+                    'saved_to_database': True,
+                }
+            except Exception as exc:
+                # 保存失败时保留旧快照，避免用不完整数据覆盖已有的可用结果。
+                print(f'[warn] 保存项目概览统计快照失败: {exc}')
+                done_event = {
+                    'type': 'done', 'total': total,
+                    'saved_to_database': False,
+                    'message': '统计完成，但保存到数据库失败',
+                }
+            yield f"data: {json.dumps(done_event, ensure_ascii=False)}\n\n"
         except Exception as exc:
             yield f"data: {json.dumps({'type': 'error', 'message': str(exc), 'traceback': traceback.format_exc()}, ensure_ascii=False)}\n\n"
 
     return Response(stream_with_context(generate()), mimetype='text/event-stream')
+
+
+@app.route('/api/rdmp/project-stats/latest', methods=['GET'])
+def latest_rdmp_project_stats():
+    """读取数据库中最近一次完整的项目概览统计快照。"""
+    try:
+        from models.project_stats_store import get_latest_project_stats
+        return jsonify({'code': 0, 'data': get_latest_project_stats()})
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'读取项目概览缓存失败: {exc}'}), 500
 
 
 @app.route('/api/projects', methods=['GET'])
@@ -767,151 +841,21 @@ def _dvp_display_filename(safe_name: str) -> str:
     return safe_name
 
 
-def _pick_form_value(row: dict, *keys) -> str:
-    for key in keys:
-        value = row.get(key)
-        if value is not None and str(value).strip():
-            return str(value).strip()
-    return ''
+def _attach_form_oids(parsed_checks: list[dict], project: dict | None):
+    """为 parsed_checks 匹配 RDMP 表单 OID。
 
+    委托给 services.form_resolver.resolve_batch，支持：
+    1. 名称精确匹配
+    2. 复合表单名括号拆分匹配
+    3. LAB 结构自动发现（基于 SYSLBORRES/LBCLSIG/ZCZFW 字段三元组）
+    4. 子串包含兜底
 
-def _load_project_form_oid_map(project: dict | None) -> dict[str, str]:
-    if not project:
-        return {}
-    from services.project_store import resolve_project_path
-
-    forms_path = Path(resolve_project_path(project)) / 'rdmp' / 'forms.json'
-    if not forms_path.exists():
-        return {}
-    with open(forms_path, encoding='utf-8') as f:
-        raw = json.load(f)
-    if isinstance(raw, dict):
-        data = raw.get('data')
-        if isinstance(data, dict):
-            forms = data.get('results') or data.get('list') or data.get('records') or []
-        else:
-            forms = raw.get('results') or raw.get('list') or raw.get('records') or data or []
-    else:
-        forms = raw
-    form_oid_map = {}
-    for form in forms if isinstance(forms, list) else []:
-        if not isinstance(form, dict):
-            continue
-        form_name = _pick_form_value(form, 'formName', 'name')
-        form_oid = _pick_form_value(form, 'oid', 'formOid')
-        if form_name and form_oid:
-            form_oid_map[form_name] = form_oid
-    return form_oid_map
-
-
-def _extract_bracket_subnames(name: str) -> list[str]:
-    """提取复合表单名括号内的子表单名。
-
-    '实验室检查（血常规、尿常规、血生化）' → ['血常规', '尿常规', '血生化']
-    无括号 → 返回空列表
+    Returns:
+        (expanded_checks, form_mapping)
     """
-    import re
-    m = re.search(r'[（(]([^）)]+)[）)]', name)
-    if not m:
-        return []
-    inner = m.group(1)
-    parts = re.split(r'[、,，;；]', inner)
-    return [p.strip() for p in parts if p.strip()]
-
-
-def _attach_form_oids(parsed_checks: list[dict], project: dict | None) -> list[dict]:
-    """为 parsed_checks 匹配 RDMP 表单 OID，支持复合表单名展开。
-
-    匹配策略（三级降级）：
-    1. 精确匹配 form_oid_map
-    2. 括号拆分：提取括号内子名称，逐一精确匹配 → 一行展开成 N 行
-    3. 子串包含：form_oid_map key 是 form_name 子串（或反之）→ 同样可展开
-
-    返回值：新的 parsed_checks 列表（复合表单会展开为多行）
-    """
-    form_oid_map = _load_project_form_oid_map(project)
-    if not form_oid_map:
-        missing = []
-        for check in parsed_checks:
-            row = check.get('dvp_row') or {}
-            if row.get('check_id'):
-                continue
-            fn = (row.get('form_name') or '').strip()
-            if fn:
-                missing.append(fn)
-        if missing:
-            names = '、'.join(dict.fromkeys(missing))
-            raise ValueError(f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}')
-        return list(parsed_checks)
-
-    expanded = []
-    missing = []
-
-    for check in parsed_checks:
-        row = check.get('dvp_row') or {}
-        if row.get('check_id'):
-            expanded.append(check)
-            continue
-
-        form_name = (row.get('form_name') or '').strip()
-        if not form_name:
-            expanded.append(check)
-            continue
-
-        # ── Level 1: 精确匹配 ──
-        if form_name in form_oid_map:
-            new_row = dict(row)
-            new_row['form_oid'] = form_oid_map[form_name]
-            expanded.append({**check, 'dvp_row': new_row})
-            continue
-
-        # ── Level 2: 括号拆分匹配 ──
-        sub_names = _extract_bracket_subnames(form_name)
-        matched_oids = []
-        for sn in sub_names:
-            if sn in form_oid_map:
-                matched_oids.append((sn, form_oid_map[sn]))
-
-        if matched_oids:
-            for _sn, oid in matched_oids:
-                new_row = dict(row)
-                new_row['form_oid'] = oid
-                expanded.append({**check, 'dvp_row': new_row})
-            continue
-
-        # ── Level 3: 子串包含匹配 ──
-        for map_name, map_oid in form_oid_map.items():
-            if map_name in form_name or form_name in map_name:
-                matched_oids.append((map_name, map_oid))
-
-        if matched_oids:
-            matched_oids.sort(key=lambda x: len(x[0]))
-            for _mn, oid in matched_oids:
-                new_row = dict(row)
-                new_row['form_oid'] = oid
-                expanded.append({**check, 'dvp_row': new_row})
-            continue
-
-        # ── 全部未匹配 ──
-        missing.append(form_name)
-
-    if missing:
-        names = '、'.join(dict.fromkeys(missing))
-        suggestions = []
-        for mn in dict.fromkeys(missing):
-            close = [k for k in form_oid_map if mn in k or k in mn]
-            if close:
-                suggestions.append(f'"{mn}" 可能与以下 RDMP 表单相关: {", ".join(close[:5])}')
-        if suggestions:
-            raise ValueError(
-                f'未找到以下 DVP 表单对应的 RDMP 表单 OID: {names}\n'
-                + '\n'.join(suggestions)
-            )
-        raise ValueError(
-            f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}'
-        )
-
-    return expanded
+    from services.form_resolver import resolve_batch
+    result = resolve_batch(parsed_checks, project)
+    return result['expanded_checks'], result.get('form_mapping', {})
 
 
 
@@ -947,7 +891,7 @@ def parse_dvp():
 
     try:
         parsed = parse_dvp_excel(save_path)
-        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
         return jsonify({
             'code': 0,
@@ -964,6 +908,7 @@ def parse_dvp():
                 'rows': parsed['rows'],
                 'parsed_checks': parsed['parsed_checks'],
                 'rules': rules,
+                'form_mapping': form_mapping,
             },
         })
     except Exception as exc:
@@ -1037,7 +982,7 @@ def parse_dvp_stream():
                 type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             result_data = {
@@ -1053,6 +998,7 @@ def parse_dvp_stream():
                 'rows': [_asdict(r) for r in rows],
                 'parsed_checks': parsed_checks_dicts,
                 'rules': rules,
+                'form_mapping': form_mapping,
             }
             yield f"data: {json.dumps({'type': 'done', 'data': result_data}, ensure_ascii=False)}\n\n"
         except Exception as exc:
@@ -1080,7 +1026,7 @@ def build_dvp():
 
     try:
         parsed = parse_dvp_excel(save_path)
-        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
 
         record = None
@@ -1144,6 +1090,7 @@ def build_dvp():
                 'classification_source': parsed.get('classification_source'),
                 'classification_error': parsed.get('classification_error'),
                 'rules': rules,
+                'form_mapping': form_mapping,
             },
         })
     except Exception as exc:
@@ -1211,7 +1158,7 @@ def build_dvp_stream():
                 type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             record = None
@@ -1273,6 +1220,7 @@ def build_dvp_stream():
                 'classification_source': classification_source,
                 'classification_error': classification_error,
                 'rules': rules,
+                'form_mapping': form_mapping,
             }
             yield f"data: {json.dumps({'type': 'done', 'data': result_data}, ensure_ascii=False)}\n\n"
         except Exception as exc:
@@ -1439,7 +1387,7 @@ def push_dvp():
     try:
         # 先解析 DVP 并生成规则草案（与构建预览保持一致，避免重复 OID）
         parsed = parse_dvp_excel(save_path)
-        parsed['parsed_checks'] = _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
         rules = generate_rules(parsed['parsed_checks'])
 
         data = push_dvp_to_rdmp(
@@ -1453,6 +1401,7 @@ def push_dvp():
             dry_run=rdmp_params['dry_run'],
         )
         msg = '试运行完成' if rdmp_params['dry_run'] else '推送完成'
+        data['form_mapping'] = form_mapping
         return jsonify({'code': 0, 'message': msg, 'data': data})
     except Exception as exc:
         return jsonify({'code': 500, 'message': f'推送失败: {exc}'}), 500
@@ -1521,7 +1470,7 @@ def push_dvp_stream():
 
             # 阶段3：生成规则
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
-            parsed_checks_dicts = _attach_form_oids(parsed_checks_dicts, project)
+            parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
             rules = generate_rules(parsed_checks_dicts)
 
             # 阶段4：逐条推送
@@ -1557,6 +1506,7 @@ def push_dvp_stream():
             for idx, pr in enumerate(push_results_so_far):
                 yield f"data: {json.dumps({'type': 'progress', 'completed': idx + 1, 'total': push_total, 'phase': 'push', 'item': pr}, ensure_ascii=False)}\n\n"
 
+            data['form_mapping'] = form_mapping
             yield f"data: {json.dumps({'type': 'done', 'data': data, 'dry_run': rdmp_params['dry_run']}, ensure_ascii=False)}\n\n"
         except Exception as exc:
             yield f"data: {json.dumps({'type': 'error', 'message': str(exc), 'traceback': traceback.format_exc()}, ensure_ascii=False)}\n\n"

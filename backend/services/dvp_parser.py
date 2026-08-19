@@ -193,7 +193,7 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
     if not row.query_desc:
         raise ValueError(f'DVP 第 {row.row_index} 行缺少质疑描述，无法生成逻辑规则')
 
-    # 正则兜底：即便 LLM/Cursor 不可用，[字段]缺失 / [条件]为<值>，[字段]缺失 仍可确定性分类
+    # 正则兜底：即便 LLM/Cursor 不可用，[字段]缺失 / [条件]为<值>，[字段]缺失 / 实验室判定 仍可确定性分类
     rx = _regex_extract_from_desc(row.query_desc)
     if rx and rx.get('target_field'):
         ct = rx['check_type']
@@ -224,6 +224,24 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
             **base,
         )
 
+    # 实验室核查兜底
+    lab_rx = _regex_extract_lab_from_desc(row.query_desc)
+    if lab_rx and lab_rx.get('target_field'):
+        cv_full = lab_rx['condition_value']
+        if lab_rx.get('second_clinical_value'):
+            cv_full = f"{cv_full}||{lab_rx['second_clinical_value']}"
+        return ParsedCheck(
+            check_type='LAB',
+            check_type_label=CHECK_TYPE_LABELS_MAP['LAB'],
+            target_field=lab_rx['target_field'],
+            condition_field=lab_rx['condition_field'],
+            condition_value=cv_full,
+            needs_manual=False,
+            manual_reason='',
+            confidence='medium',
+            **base,
+        )
+
     return ParsedCheck(
         check_type='CUSTOM',
         check_type_label='自定义逻辑核查',
@@ -241,6 +259,7 @@ CHECK_TYPE_LABELS_MAP = {
     'REQUIRED': '必填核查',
     'CONDITIONAL_REQUIRED': '条件必填核查',
     'COMPARISON': '比较/范围核查',
+    'LAB': '实验室核查',
     'CUSTOM': '自定义逻辑核查',
 }
 
@@ -266,12 +285,13 @@ _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）
 - REQUIRED：必填核查，检查字段是否缺失（如 [字段]不能缺失）
 - CONDITIONAL_REQUIRED：条件必填，满足条件时目标字段不能为空（如 [A]为<是>，[B]不能缺失）
 - COMPARISON：比较/范围核查，涉及大于、小于、区间、日期比较等
+- LAB：实验室核查，涉及实验室检查结果与正常值范围的临床判定（如 [检查结果]在[正常值范围]内，[临床意义]填为<正常>）。使用 lbIsNormal/notLbIsNormal 等临床判定函数
 - CUSTOM：自定义逻辑核查，复杂跨表单/跨字段逻辑，无法简单模板化
 
 请严格只输出 JSON 数组，不要 markdown 代码块，不要额外说明。每个元素格式：
 {
   "seq": "<序号，与输入一致>",
-  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|CUSTOM",
+  "check_type": "REQUIRED|CONDITIONAL_REQUIRED|COMPARISON|LAB|CUSTOM",
   "check_type_label": "中文类型名",
   "target_field": "从质疑描述中抽取的目标字段中文名；抽取不到则为空字符串，不得使用核查变量标签兜底",
   "condition_field": "从质疑描述中抽取的条件字段；无或抽取不到则空字符串",
@@ -287,6 +307,8 @@ _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）
 - 不允许用「核查变量标签」或「核查内容」补全表达式字段。
 - REQUIRED 必须能从质疑描述抽取 target_field，否则 needs_manual=true。
 - CONDITIONAL_REQUIRED 必须能从质疑描述抽取 target_field、condition_field、condition_value，否则 needs_manual=true。
+- LAB 类型特征：[检查结果]在/不在[正常值范围]内，涉及正常值范围判定。target_field 为「检查结果」，condition_field 为「临床评估」，condition_value 为质疑描述中临床评估的期望取值。
+- LAB 必须能从质疑描述抽取 target_field、condition_field、condition_value，否则 needs_manual=true。
 - 抽取不到的字段返回空字符串，不要猜测。
 """
 
@@ -310,9 +332,10 @@ def _extract_json_array(text: str) -> list:
 def _regex_extract_from_desc(desc: str) -> dict | None:
     """从质疑描述用正则确定性抽取核查要素（兜底用，仅依赖质疑描述本身，不引用核查变量标签）。
 
-    支持两种典型写法：
+    支持三种典型写法：
       - 必填：     [字段]缺失，请核对。
       - 条件必填： [条件]为<值>，[字段]缺失，请核对。  /  [条件]填写为值，[字段]缺失
+      - 实验室：   [检查结果]填写在[正常值范围]内，[临床意义]填写不为<正常>
     返回 dict（check_type / target_field / condition_field / condition_value）或 None。
     """
     if not desc:
@@ -342,6 +365,51 @@ def _regex_extract_from_desc(desc: str) -> dict | None:
                 'condition_value': '',
             }
     return None
+
+
+def _regex_extract_lab_from_desc(desc: str) -> dict | None:
+    """从质疑描述用正则抽取实验室核查要素（兜底用）。
+
+    典型写法：
+      [检查结果]填写在[正常值范围]内，[临床意义]填写不为<正常>，……
+      [检查结果]填写不在[正常值范围]内，[临床意义]填写不为<异常无临床意义>或<异常有临床意义>，……
+
+    返回 dict（check_type=LAB / target_field / condition_field / condition_value / normal_range_field / use_not_lb）或 None。
+    """
+    if not desc:
+        return None
+    # 匹配实验室核查模式：
+    # [检查结果]填写在/不在[正常值范围]内/外，[临床意义]填写不为<值1>或<值2>
+    m = re.search(
+        r'\[([^\]]+)\]\s*填写\s*(不在|不在|在)\s*\[([^\]]+)\]\s*(?:内|外)\s*[，,]\s*'
+        r'\[([^\]]+)\]\s*填写\s*(?:不为|不为)\s*(?:<|&lt;)([^>]+)(?:>|&gt;)',
+        desc
+    )
+    if not m:
+        return None
+    inspect_result = m.group(1).strip()      # 检查结果
+    in_or_out = m.group(2).strip()            # "在" 或 "不在"
+    normal_range = m.group(3).strip()         # 正常值范围
+    clinical_field = m.group(4).strip()       # 临床意义
+    clinical_value = m.group(5).strip()       # 期望值（如 "正常"）
+
+    # 检查是否有 "或<值2>" 的第二个值
+    second_value = ''
+    m2 = re.search(r'(?:>|&gt;)\s*或\s*(?:<|&lt;)([^>]+)(?:>|&gt;)', desc)
+    if m2:
+        second_value = m2.group(1).strip()
+
+    use_not_lb = '不在' in in_or_out
+
+    return {
+        'check_type': 'LAB',
+        'target_field': inspect_result,
+        'condition_field': clinical_field,
+        'condition_value': clinical_value,
+        'normal_range_field': normal_range,
+        'use_not_lb': use_not_lb,
+        'second_clinical_value': second_value,
+    }
 
 
 def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
@@ -424,6 +492,17 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
                 if check_type == 'CONDITIONAL_REQUIRED':
                     condition_field = condition_field or rx.get('condition_field', '')
                     condition_value = condition_value or rx.get('condition_value', '')
+            # 实验室核查兜底
+            if not target_field:
+                lab_rx = _regex_extract_lab_from_desc(row.query_desc)
+                if lab_rx and lab_rx.get('target_field'):
+                    target_field = lab_rx['target_field']
+                    condition_field = condition_field or lab_rx['condition_field']
+                    cv = lab_rx['condition_value']
+                    if lab_rx.get('second_clinical_value'):
+                        cv = f"{cv}||{lab_rx['second_clinical_value']}"
+                    condition_value = condition_value or cv
+                    target_from_fallback = True
         if not target_field and check_type == 'REQUIRED' and row.field_label:
             target_field = row.field_label
             target_from_fallback = True
@@ -444,6 +523,9 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         if check_type == 'CONDITIONAL_REQUIRED' and (not target_field or not condition_field or not condition_value):
             needs_manual = True
             manual_reason = manual_reason or '无法从质疑描述完整解析目标字段、条件字段或条件值'
+        if check_type == 'LAB' and (not target_field or not condition_field or not condition_value):
+            needs_manual = True
+            manual_reason = manual_reason or '无法从质疑描述完整解析检查结果、临床评估或临床评估期望值'
 
         results.append(ParsedCheck(
             check_type=check_type,

@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "percent": 0,
+  "message": "项目 manifest 不存在",
+  "reinit": true,
+  "steps": [
+    {
+      "step": "error",
+      "message": "项目 manifest 不存在",
+      "status": "failed"
+    }
+  ],
+  "updated_at": "2026-08-17T07:37:53.418811"
+}

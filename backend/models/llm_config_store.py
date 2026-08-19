@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 import uuid
 from datetime import datetime
@@ -9,6 +10,7 @@ from config import BASE_DIR
 from utils.time_format import format_beijing_time
 
 CONFIG_FILE = BASE_DIR / 'data' / 'llm_configs.json'
+PROJECT_CONFIG_FILE = BASE_DIR / 'llm_configs.json'
 _FILE_LOCK = threading.Lock()
 
 
@@ -20,22 +22,72 @@ def _mask_key(key: str) -> str:
     return key[:4] + '****' + key[-4:]
 
 
-def _load_all() -> list:
+def _load_private_items() -> list:
     if CONFIG_FILE.exists():
         with open(CONFIG_FILE, encoding='utf-8') as f:
             return json.load(f)
     return []
 
 
+def _load_project_items() -> list:
+    """Read the deployable, non-secret model settings if present."""
+    if not PROJECT_CONFIG_FILE.exists():
+        return []
+    with open(PROJECT_CONFIG_FILE, encoding='utf-8') as f:
+        data = json.load(f)
+    return data if isinstance(data, list) else []
+
+
+def _api_key_env_name(item: dict) -> str:
+    return item.get('api_key_env') or f"LLM_API_KEY_{item.get('id', '').upper()}"
+
+
+def _load_all() -> list:
+    """Merge shared project settings with the local/private API key store."""
+    private_items = _load_private_items()
+    project_items = _load_project_items()
+    if not project_items:
+        return private_items
+
+    private_by_id = {item.get('id'): item for item in private_items}
+    merged = []
+    for project_item in project_items:
+        item = dict(project_item)
+        private_item = private_by_id.pop(item.get('id'), {})
+        key = (os.getenv(_api_key_env_name(item)) or private_item.get('api_key') or '').strip()
+        item.pop('api_key_env', None)
+        item['api_key'] = key
+        merged.append(item)
+    # Preserve local-only entries until they are saved through the UI.
+    merged.extend(private_by_id.values())
+    return merged
+
+
+def _save_project_items(items: list):
+    """Write non-secret settings that can be safely carried with a deployment."""
+    public_items = []
+    for item in items:
+        public_items.append({
+            key: item.get(key)
+            for key in ('id', 'name', 'api_format', 'api_base', 'model_name', 'is_enabled', 'remark', 'created_at', 'updated_at')
+        } | {'api_key_env': _api_key_env_name(item)})
+    with open(PROJECT_CONFIG_FILE, 'w', encoding='utf-8') as f:
+        json.dump(public_items, f, ensure_ascii=False, indent=2)
+
+
 def _save_all(items: list):
     CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
+    _save_project_items(items)
 
 
 def list_llm_configs() -> list[dict]:
     with _FILE_LOCK:
-        return [_to_safe(item) for item in _load_all()]
+        items = _load_all()
+        if items and not PROJECT_CONFIG_FILE.exists():
+            _save_project_items(items)
+        return [_to_safe(item) for item in items]
 
 
 def get_llm_config(config_id: str) -> Optional[dict]:

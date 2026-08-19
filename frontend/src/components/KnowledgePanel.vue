@@ -100,6 +100,7 @@ function typeTagClass(type) {
     REQUIRED: 'type-tag-required',
     CONDITIONAL_REQUIRED: 'type-tag-conditional',
     COMPARISON: 'type-tag-comparison',
+    LAB: 'type-tag-lab',
     CUSTOM: 'type-tag-custom',
   }
   return map[type] || ''

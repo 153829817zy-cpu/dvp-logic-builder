@@ -80,6 +80,8 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         rule.update(_build_required_rule(parsed, query_desc))
     elif parsed.check_type == 'CONDITIONAL_REQUIRED':
         rule.update(_build_conditional_required_rule(parsed, query_desc))
+    elif parsed.check_type == 'LAB':
+        rule.update(_build_lab_rule(parsed, query_desc))
     elif parsed.check_type == 'COMPARISON':
         rule.update(_build_comparison_placeholder(parsed, query_desc))
     else:
@@ -191,6 +193,96 @@ def _build_custom_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
         'query_desc': query_desc,
         'needs_manual': True,
         'manual_reason': parsed.manual_reason or '需手工编写逻辑语句',
+    }
+
+
+def _build_lab_rule(parsed: ParsedCheck, query_desc: str) -> dict:
+    """构建实验室核查规则，使用 lbIsNormal / notLbIsNormal 临床判定函数。
+
+    从质疑描述中解析：
+    - target_field: 检查结果
+    - normal_range_field: 正常值范围（优先从括号提取，否则默认 "正常值范围"）
+    - condition_field: 临床评估（条件字段）
+    - condition_value: 临床评估的期望值（如 "正常" 或 "异常无临床意义||异常有临床意义"）
+
+    判断使用 lbIsNormal 还是 notLbIsNormal：
+    - "[检查结果]填写在[正常值范围]内" → lbIsNormal
+    - "[检查结果]填写不在[正常值范围]内" → notLbIsNormal
+    """
+    target = _require_target(parsed)
+    query = query_desc or ''
+    cond_field = (parsed.condition_field or '').strip()
+    cond_val = (parsed.condition_value or '').strip()
+
+    # 从质疑描述判断使用 lbIsNormal 还是 notLbIsNormal
+    use_not_lb = bool(re.search(r'不在|不在|异常|不符合', query))
+
+    # 从质疑描述提取正常值范围字段名
+    normal_range_field = '正常值范围'
+    nr_match = re.search(r'\[正常值范围\]|正常值范围', query)
+    if nr_match:
+        normal_range_field = '正常值范围'
+
+    # 确定函数名
+    func_name = 'notLbIsNormal' if use_not_lb else 'lbIsNormal'
+
+    # 构建条件表达式
+    # cond_val 可能是 "异常无临床意义||异常有临床意义" 或 "异常无临床意义或异常有临床意义"（多个值）
+    values: list[str] = []
+    if '||' in cond_val:
+        values = [v.strip() for v in cond_val.split('||') if v.strip()]
+    elif '或' in cond_val:
+        values = [v.strip() for v in cond_val.split('或') if v.strip()]
+    else:
+        values = [cond_val.strip()] if cond_val.strip() else []
+
+    if len(values) >= 2:
+        cond_parts = [f"{cond_field} != '{v}'" for v in values]
+        condition_exp = ' && '.join(cond_parts)
+    elif len(values) == 1:
+        condition_exp = f"{cond_field} != '{values[0]}'"
+    else:
+        # 兜底：从质疑描述正则提取
+        condition_exp = ''
+        c_match = re.search(
+            r'\[([^\]]+)\]\s*填写\s*(?:不为|不为)\s*(?:<|&lt;)([^>]+)(?:>|&gt;)',
+            query
+        )
+        if c_match:
+            c_field = c_match.group(1).strip()
+            c_value = c_match.group(2).strip()
+            # 检查是否有第二个值
+            c2_match = re.search(r'(?:>|&gt;)\s*或\s*(?:<|&lt;)([^>]+)(?:>|&gt;)', query)
+            if c2_match:
+                c2_value = c2_match.group(1).strip()
+                condition_exp = f"{c_field} != '{c_value}' && {c_field} != '{c2_value}'"
+            else:
+                condition_exp = f"{c_field} != '{c_value}'"
+
+    # 构建 result_expression
+    result_exp = f"{func_name}({target}, {normal_range_field})"
+
+    # 构建 logic_expression
+    if condition_exp:
+        logic_expression = (
+            f"对于「{target}」，当且仅当{{{condition_exp}}}，"
+            f"期望{{{result_exp}}}，则触发质疑"
+        )
+    else:
+        logic_expression = (
+            f"对于「{target}」，期望{{{result_exp}}}，则触发质疑"
+        )
+
+    return {
+        'readable_rule': query_desc,
+        'logic_expression': logic_expression,
+        'result_expression': result_exp,
+        'condition_expression': condition_exp,
+        'condition_iff': True,
+        'trigger_mode': 'iff',
+        'trigger_query': True,
+        'query_desc': query_desc,
+        'needs_manual': False,
     }
 
 

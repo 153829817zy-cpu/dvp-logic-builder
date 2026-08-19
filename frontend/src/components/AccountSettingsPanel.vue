@@ -7,18 +7,34 @@
         :closable="false"
         show-icon
         style="margin-bottom: 16px"
-        title="配置 RDMP 登录账号后，可手动填写 Token，或通过验证码模型自动获取，供项目创建与规则推送使用。"
+        title="日常使用只需填写登录密码并获取 Token，即可开始创建项目和构建规则。"
       />
       <el-form v-loading="loading" :model="form" label-width="120px" label-position="left">
+        <el-form-item label="登录密码" required>
+          <el-input
+            v-model="form.password"
+            type="password"
+            show-password
+            autocomplete="current-password"
+            placeholder="请输入 RDMP 登录密码"
+            @keyup.enter="fetchToken"
+          />
+          <p class="hint">密码仅用于本次获取 Token；获取成功后即可直接使用系统。</p>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="fetching" @click="fetchToken">登录并获取 Token</el-button>
+          <el-button :loading="captchaLoading" @click="startManualLogin">手动验证码登录</el-button>
+        </el-form-item>
+      </el-form>
+
+      <el-collapse v-model="advancedOpen" class="advanced-settings">
+        <el-collapse-item name="advanced" title="高级设置（首次配置或需要修改 RDMP 账号时使用）">
+          <el-form :model="form" label-width="120px" label-position="left">
         <el-form-item label="RDMP 地址">
           <el-input v-model="form.rdmp_base_url" placeholder="http://dev-rdmp.medinc.cn" />
         </el-form-item>
         <el-form-item label="登录账号">
           <el-input v-model="form.username" placeholder="手机号 / 邮箱 / 用户名" />
-        </el-form-item>
-        <el-form-item label="登录密码">
-          <el-input v-model="form.password" type="password" show-password placeholder="保存后加密存储于本地" />
-          <p v-if="account.has_password && !form.password" class="hint">已保存密码，留空表示不修改</p>
         </el-form-item>
         <el-form-item label="验证码模型">
           <el-select
@@ -43,17 +59,17 @@
             v-model="form.token"
             type="password"
             show-password
-            placeholder="手动粘贴 Token，保存后加密存储于本地"
+            placeholder="手动粘贴 Token"
           />
           <p v-if="account.has_token && !form.token" class="hint">已配置：{{ account.token_masked }}，留空表示不修改</p>
           <p v-if="account.token_fetched_at" class="hint">最近更新：{{ formatBeijingTime(account.token_fetched_at) }}</p>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="saving" @click="saveSettings">保存配置</el-button>
-          <el-button type="success" :loading="fetching" @click="fetchToken">自动获取 Token</el-button>
-          <el-button :loading="captchaLoading" @click="startManualLogin">手动验证码登录</el-button>
+          <el-button type="primary" :loading="saving" @click="saveSettings">保存高级设置</el-button>
         </el-form-item>
-      </el-form>
+          </el-form>
+        </el-collapse-item>
+      </el-collapse>
     </div>
 
     <div v-if="manualMode" class="section-card">
@@ -127,6 +143,7 @@ const fetching = ref(false)
 const account = ref({})
 const llmOptions = ref([])
 const progressLogs = ref([])
+const advancedOpen = ref([])
 
 // 手动验证码登录
 const manualMode = ref(false)
@@ -194,7 +211,6 @@ async function saveSettings() {
       username: form.username,
       captcha_llm_config_id: form.captcha_llm_config_id,
     }
-    if (form.password) payload.password = form.password
     if (form.token) payload.token = form.token.trim()
     const res = await saveAccountSettings(payload)
     if (res.code === 0) {
@@ -261,7 +277,7 @@ async function fetchToken() {
     ElMessage.warning('请先填写登录账号')
     return
   }
-  if (!form.password && !account.value.has_password) {
+  if (!form.password) {
     ElMessage.warning('请先填写登录密码')
     return
   }
@@ -277,7 +293,7 @@ async function fetchToken() {
       {
         rdmp_base_url: form.rdmp_base_url,
         username: form.username,
-        password: form.password || undefined,
+        password: form.password,
         captcha_llm_config_id: form.captcha_llm_config_id || undefined,
       },
       (event) => {
@@ -313,6 +329,7 @@ async function fetchToken() {
     ElMessage.error(e.message || '获取失败')
   } finally {
     fetching.value = false
+    form.password = ''
   }
 }
 
@@ -325,7 +342,7 @@ async function startManualLogin() {
     ElMessage.warning('请先填写登录账号')
     return
   }
-  if (!form.password && !account.value.has_password) {
+  if (!form.password) {
     ElMessage.warning('请先填写登录密码')
     return
   }
@@ -363,7 +380,7 @@ async function submitManualLogin() {
     const res = await manualLogin({
       rdmp_base_url: form.rdmp_base_url,
       username: form.username,
-      password: form.password || undefined,
+      password: form.password,
       session_key: captchaData.sessionKey,
       uid: captchaData.uid,
       captcha: captchaInput.value.trim(),
@@ -388,6 +405,7 @@ async function submitManualLogin() {
     }
   } finally {
     loginLoading.value = false
+    form.password = ''
   }
 }
 
@@ -405,6 +423,9 @@ onMounted(loadData)
   color: var(--muted-fg);
   font-size: 12px;
   margin: 4px 0 0;
+}
+.advanced-settings {
+  margin-top: 8px;
 }
 .captcha-box {
   margin-top: 8px;

@@ -18,6 +18,42 @@ def build_equal_expression(field_selector: dict, value: str) -> list[dict]:
     ]
 
 
+def build_not_equal_expression(field_selector: dict, value: str) -> list[dict]:
+    return [
+        _clone_selector(field_selector),
+        {'type': 'SYMBOL', 'subType': 'NOT_EQUAL', 'code': '!='},
+        {'type': 'INPUT', 'content': value},
+    ]
+
+
+def build_lb_is_normal_expression(
+    inspect_result_selector: dict, normal_range_selector: dict
+) -> list[dict]:
+    """构建 lbIsNormal(检查结果, 正常值范围) AST 节点数组。"""
+    return [
+        {'type': 'FUNCTION', 'subType': 'LB_IS_NORMAL', 'expCode': 'lbIsNormal'},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+        _clone_selector(inspect_result_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        _clone_selector(normal_range_selector),
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+    ]
+
+
+def build_not_lb_is_normal_expression(
+    inspect_result_selector: dict, normal_range_selector: dict
+) -> list[dict]:
+    """构建 notLbIsNormal(检查结果, 正常值范围) AST 节点数组。"""
+    return [
+        {'type': 'FUNCTION', 'subType': 'NOT_LB_IS_NORMAL', 'expCode': 'notLbIsNormal'},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+        _clone_selector(inspect_result_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        _clone_selector(normal_range_selector),
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+    ]
+
+
 def build_query_expression(text: str) -> list[dict]:
     return [{'type': 'INPUT', 'content': text or ''}]
 

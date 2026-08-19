@@ -4,7 +4,7 @@
       "Bash(python3 -m json.tool)",
       "Bash(curl -s http://ym-sop-uat3.medinc.cn/api/system/login/getCaptcha --header 'User-Agent: Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36')",
       "Bash(curl -v http://ym-sop-uat3.medinc.cn/api/system/login/getCaptcha -H 'Accept: application/json, text/plain, */*' -H 'Accept-Language: zh-CN,zh;q=0.9' -H 'User-Agent: Mozilla/5.0 \\(Macintosh; Intel Mac OS X 10_15_7\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/148.0.0.0 Safari/537.36' -H 'Referer: http://ym-sop-uat3.medinc.cn/' -H 'Origin: http://ym-sop-uat3.medinc.cn' -H 'lang: zh' -H 'systemFlag: 1')",
-      "Bash(NO_PROXY=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" no_proxy=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" cd /Users/admin/Downloads/自动逻辑核查编写/backend)",
+      "Bash(NO_PROXY=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" no_proxy=\"ym-sop-uat3.medinc.cn,dev-rdmp.medinc.cn,localhost,127.0.0.1,*.medinc.cn\" cd /Users/admin/Downloads/Automated Logic Validation/backend)",
       "Bash(/Users/admin/notebooklm-env/bin/python app.py)",
       "Bash(git rm *)",
       "Bash(git reset *)",
@@ -12,7 +12,7 @@
       "Bash(railway add *)",
       "Bash(railway up *)",
       "Bash(railway service *)",
-      "Bash(chmod +x /Users/admin/Downloads/自动逻辑核查编写/start.sh /Users/admin/Downloads/自动逻辑核查编写/start-local.sh)",
+      "Bash(chmod +x /Users/admin/Downloads/Automated Logic Validation/start.sh /Users/admin/Downloads/Automated Logic Validation/start-local.sh)",
       "Bash(railway domain *)",
       "Bash(curl -s https://dvp-app-production.up.railway.app/api/health)",
       "Bash(railway deployment *)",
@@ -37,7 +37,7 @@
       "Bash(nslookup api.deepseek.com 223.5.5.5)",
       "Bash(/usr/bin/python3 -m pip install flask flask-cors requests pysocks --quiet --break-system-packages)",
       "Bash(unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy)",
-      "Bash(/Users/admin/Downloads/自动逻辑核查编写/backend/venv-mac-py312/bin/pip install *)",
+      "Bash(/Users/admin/Downloads/Automated Logic Validation/backend/venv-mac-py312/bin/pip install *)",
       "Bash(git push *)",
       "Bash(git -c http.version=HTTP/1.1 push)"
     ]

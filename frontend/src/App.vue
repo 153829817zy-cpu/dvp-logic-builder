@@ -1,8 +1,10 @@
 <template>
   <div class="app-root">
     <header class="page-header">
-      <h1>EDC 项目 DVP 逻辑规则自动构建</h1>
-      <p>上传 DVP Excel 文件，自动识别核查类型并生成 EDC 2.0 逻辑核查规则草案</p>
+      <h1>
+        EDC 项目 DVP 逻辑规则自动构建
+        <span class="page-header-subtitle">上传 DVP Excel 文件，自动识别核查类型并生成 EDC 2.0 逻辑核查规则草案</span>
+      </h1>
     </header>
 
     <div class="app-layout">
@@ -10,9 +12,6 @@
       <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
         <div class="sidebar-hd">
           <span class="sidebar-brand">DVP 工具</span>
-          <button class="sidebar-toggle-btn" @click="sidebarCollapsed = !sidebarCollapsed">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-          </button>
         </div>
 
         <nav class="sidebar-nav">
@@ -156,27 +155,6 @@ watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', v
   pointer-events: none;
 }
 
-.sidebar-toggle-btn {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.75);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.sidebar-toggle-btn:hover {
-  background: var(--sidebar-accent);
-  color: #fff;
-}
-
 /* ── 导航 ── */
 .sidebar-nav {
   flex: 1;
@@ -256,7 +234,6 @@ watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', v
   position: relative;
 }
 
-/* 折叠时 tooltip */
 .sidebar.collapsed .sidebar-item[data-tip]:hover::after {
   content: attr(data-tip);
   position: absolute;
@@ -274,7 +251,6 @@ watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', v
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* ── 底部 ── */
 .sidebar-footer {
   padding: 8px 6px;
   border-top: 1px solid var(--sidebar-border);

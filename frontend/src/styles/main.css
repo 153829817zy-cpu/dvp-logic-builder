@@ -22,16 +22,22 @@ body {
 }
 
 .page-header h1 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.3px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
 
-.page-header p {
-  margin: 0;
+.page-header-subtitle {
   opacity: 0.75;
   font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
 
 /* ── 页面主体 ── */
@@ -93,6 +99,11 @@ body {
 .type-tag-custom {
   background: var(--destructive-soft);
   color: var(--destructive);
+}
+
+.type-tag-lab {
+  background: #e0e7ff;
+  color: #4338ca;
 }
 
 /* ── 逻辑表达式 ── */
@@ -210,4 +221,68 @@ body {
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* ── 统一文字与状态标签：面向数据密集型内部系统 ── */
+.app-content {
+  font-size: 14px;
+}
+
+.app-content .section-title {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.app-content .el-table {
+  font-size: 13px;
+}
+
+.app-content .el-table th.el-table__cell {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--muted);
+}
+
+.app-content .el-table td.el-table__cell {
+  color: var(--fg);
+}
+
+.app-content .el-table .cell {
+  line-height: 22px;
+}
+
+.app-content .el-tag {
+  min-width: 64px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.app-content .el-tag--success {
+  color: #27764a;
+  background: #edf8f0;
+  border-color: #cfead7;
+}
+
+.app-content .el-tag--warning {
+  color: #996000;
+  background: #fff7e6;
+  border-color: #f5ddb1;
+}
+
+.app-content .el-tag--danger {
+  color: #b13a38;
+  background: #fff0ef;
+  border-color: #f2cdcb;
+}
+
+.app-content .el-tag--info {
+  color: #48627a;
+  background: #f0f4f8;
+  border-color: #d8e1ea;
 }

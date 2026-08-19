@@ -1,0 +1,19 @@
+[nixpacks]
+# Railway 部署配置 — 一键部署 Python + Vue
+
+[phases.setup]
+nixPkgs = ["nodejs_latest"]
+
+[phases.install]
+cmds = [
+  "pip install -r backend/requirements.txt",
+  "cd frontend && npm install",
+]
+
+[phases.build]
+cmds = [
+  "cd frontend && npm run build",
+]
+
+[start]
+cmd = "gunicorn backend.app:app -b 0.0.0.0:$PORT --timeout 120 --workers 2 --access-logfile - --error-logfile -"

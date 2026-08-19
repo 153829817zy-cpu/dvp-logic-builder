@@ -103,6 +103,10 @@ export async function fetchRdmpProjectStatsStream(baseUrl, onEvent) {
   }
 }
 
+export function fetchLatestRdmpProjectStats() {
+  return request.get('/rdmp/project-stats/latest')
+}
+
 export function fetchRdmpVersions(projectId, baseUrl) {
   return request.get(`/rdmp/projects/${projectId}/versions`, {
     params: { rdmp_base_url: baseUrl },

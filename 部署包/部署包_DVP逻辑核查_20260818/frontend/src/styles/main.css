@@ -1,0 +1,288 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 页面头部（参照 EDC 3.0 topbar）── */
+.page-header {
+  background: var(--sidebar);
+  color: var(--sidebar-fg);
+  padding: 24px 32px;
+  box-shadow: 0 8px 24px -12px oklch(0.25 0.1 263 / 0.45);
+  position: relative;
+  z-index: 10;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.page-header-subtitle {
+  opacity: 0.75;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+/* ── 页面主体 ── */
+.page-body {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* ── 卡片（参照 EDC 3.0 .card）── */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition);
+}
+
+.section-card:hover {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ── 区块标题（参照 EDC 3.0 ::before 装饰条）── */
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.section-title::before {
+  content: "";
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+/* ── 核查类型标签 ── */
+.type-tag-required {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.type-tag-conditional {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.type-tag-comparison {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.type-tag-custom {
+  background: var(--destructive-soft);
+  color: var(--destructive);
+}
+
+.type-tag-lab {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+/* ── 逻辑表达式 ── */
+.logic-expression {
+  font-family: 'SF Mono', Monaco, Consolas, monospace;
+  font-size: 13px;
+  background: var(--muted);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+}
+
+/* ── 上传区域 ── */
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  text-align: center;
+  transition: border-color var(--transition);
+}
+
+.upload-area:hover {
+  border-color: var(--primary);
+}
+
+/* ── 统计网格 ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-item {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  text-align: center;
+  transition: transform var(--transition);
+}
+
+.stat-item:hover {
+  transform: translateY(-1px);
+}
+
+.stat-item .num {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-item .label {
+  font-size: 12px;
+  color: var(--muted-fg);
+  margin-top: 6px;
+}
+
+/* ── 知识区块 ── */
+.knowledge-block {
+  margin-bottom: 20px;
+}
+
+.knowledge-block h4 {
+  margin: 0 0 8px;
+  color: var(--muted-fg);
+}
+
+.knowledge-block ul,
+.knowledge-block ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+
+/* ── 核查类型卡片 ── */
+.check-type-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.check-type-card h5 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.check-type-card .pattern {
+  font-family: monospace;
+  background: var(--muted);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+/* ── 全局焦点样式（无障碍）── */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── 移动端适配 ── */
+@media (max-width: 768px) {
+  .page-body {
+    padding: 12px;
+  }
+
+  .section-card {
+    padding: 16px;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── 统一文字与状态标签：面向数据密集型内部系统 ── */
+.app-content {
+  font-size: 14px;
+}
+
+.app-content .section-title {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.app-content .el-table {
+  font-size: 13px;
+}
+
+.app-content .el-table th.el-table__cell {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--muted);
+}
+
+.app-content .el-table td.el-table__cell {
+  color: var(--fg);
+}
+
+.app-content .el-table .cell {
+  line-height: 22px;
+}
+
+.app-content .el-tag {
+  min-width: 64px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.app-content .el-tag--success {
+  color: #27764a;
+  background: #edf8f0;
+  border-color: #cfead7;
+}
+
+.app-content .el-tag--warning {
+  color: #996000;
+  background: #fff7e6;
+  border-color: #f5ddb1;
+}
+
+.app-content .el-tag--danger {
+  color: #b13a38;
+  background: #fff0ef;
+  border-color: #f2cdcb;
+}
+
+.app-content .el-tag--info {
+  color: #48627a;
+  background: #f0f4f8;
+  border-color: #d8e1ea;
+}

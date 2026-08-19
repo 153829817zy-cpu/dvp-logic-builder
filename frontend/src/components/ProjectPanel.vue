@@ -6,7 +6,15 @@
         <el-button type="primary" :loading="createPreparing" @click="openCreateDialog">创建项目</el-button>
       </div>
 
-      <el-table v-loading="listLoading" :data="projects" border stripe empty-text="暂无项目，请先创建">
+      <el-table
+        v-loading="listLoading"
+        :data="projects"
+        :row-class-name="projectRowClass"
+        border
+        stripe
+        empty-text="暂无项目，请先创建"
+        @row-click="selectProjectForBuilder"
+      >
         <el-table-column prop="name" label="项目名称" min-width="140" />
         <el-table-column prop="rdmp_project_name" label="RDMP 项目" min-width="140" show-overflow-tooltip />
         <el-table-column label="状态" width="110" align="center">
@@ -19,7 +27,7 @@
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button
               link
-              type="success"
+              type="primary"
               :disabled="row.init_status !== 'ready'"
               @click="openBuilder(row)"
             >
@@ -27,7 +35,7 @@
             </el-button>
             <el-button
               link
-              type="warning"
+              type="primary"
               :disabled="row.init_status === 'initializing'"
               @click="handleReinit(row)"
             >
@@ -347,7 +355,7 @@
       <template #footer>
         <el-button @click="showDetail = false">关闭</el-button>
         <el-button
-          type="warning"
+          type="primary"
           :disabled="detailProject?.init_status === 'initializing'"
           @click="handleReinit(detailProject)"
         >
@@ -673,6 +681,22 @@ function openBuilder(row) {
   ElMessage.success(`已进入项目「${row.name}」的逻辑构建`)
 }
 
+function projectRowClass({ row }) {
+  if (row.init_status !== 'ready') return ''
+  return row.id === activeProject.value?.id ? 'project-row--active' : 'project-row--ready'
+}
+
+function selectProjectForBuilder(row, _column, event) {
+  // 操作列按钮保留各自功能；点击表格其他区域则直接切换构建项目。
+  if (event?.target?.closest?.('.el-button')) return
+  if (row.init_status !== 'ready') {
+    ElMessage.warning('项目初始化完成后才能进入逻辑构建')
+    return
+  }
+  if (row.id === activeProject.value?.id) return
+  openBuilder(row)
+}
+
 async function restoreActiveProject() {
   const savedId = localStorage.getItem(ACTIVE_KEY)
   if (!savedId) return
@@ -773,6 +797,15 @@ onUnmounted(stopPolling)
   font-size: 12px;
   color: var(--muted-fg);
   margin-top: 4px;
+}
+
+:deep(.project-row--ready > td),
+:deep(.project-row--active > td) {
+  cursor: pointer;
+}
+
+:deep(.project-row--active > td) {
+  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;
 }
 @media (max-width: 768px) {
   .rdmp-stat-grid {

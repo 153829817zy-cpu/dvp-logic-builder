@@ -44,7 +44,15 @@
           <el-input v-model="form.model_name" placeholder="gpt-4o / qwen-vl-max 等" />
         </el-form-item>
         <el-form-item label="API Key" :required="!editingId">
-          <el-input v-model="form.api_key" type="password" show-password placeholder="留空表示不修改" />
+          <el-input
+            v-model="form.api_key"
+            type="password"
+            show-password
+            :placeholder="apiKeyPlaceholder"
+          />
+          <p v-if="editingId && editingApiKeyMasked" class="hint">
+            当前已配置：{{ editingApiKeyMasked }}；留空表示不修改。
+          </p>
         </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.is_enabled" />
@@ -63,7 +71,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   createLlmConfig,
@@ -79,6 +87,12 @@ const testingId = ref('')
 const items = ref([])
 const showModal = ref(false)
 const editingId = ref('')
+const editingApiKeyMasked = ref('')
+
+const apiKeyPlaceholder = computed(() => {
+  if (!editingId.value) return '请输入 API Key'
+  return editingApiKeyMasked.value ? `当前已配置：${editingApiKeyMasked.value}` : '请输入 API Key'
+})
 
 const form = reactive({
   name: '',
@@ -112,12 +126,14 @@ function resetForm() {
 
 function openCreate() {
   editingId.value = ''
+  editingApiKeyMasked.value = ''
   resetForm()
   showModal.value = true
 }
 
 function openEdit(row) {
   editingId.value = row.id
+  editingApiKeyMasked.value = row.api_key_masked || ''
   Object.assign(form, {
     name: row.name,
     api_base: row.api_base,

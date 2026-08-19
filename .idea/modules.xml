@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/自动逻辑核查编写.iml" filepath="$PROJECT_DIR$/.idea/自动逻辑核查编写.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/Automated Logic Validation.iml" filepath="$PROJECT_DIR$/.idea/Automated Logic Validation.iml" />
     </modules>
   </component>
 </project>

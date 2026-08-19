@@ -60,6 +60,20 @@ KNOWLEDGE_BASE = {
             "generation_logic": "当前版本标记为需人工完善，输出质疑描述供 DBD 参考。",
         },
         {
+            "type": "LAB",
+            "label": "实验室核查",
+            "description": "涉及实验室检查结果与正常值范围的临床判定，使用 lbIsNormal / notLbIsNormal 等函数",
+            "pattern": "[检查结果]填写在/不在[正常值范围]内，[临床意义]填写不为<值>",
+            "example_dvp": "[检查结果]填写在[正常值范围]内，[临床意义]填写不为<正常>，请核对。",
+            "edc_syntax": "对于「检查结果」，当且仅当{临床评估 != '正常'}，期望{lbIsNormal(检查结果, 正常值范围)}，则触发质疑",
+            "readable_rule": "当检查结果在正常值范围内但临床评估被判定异常时触发质疑（或反之）",
+            "generation_logic": (
+                "根据质疑描述自动判断使用 lbIsNormal 还是 notLbIsNormal；"
+                "条件字段为临床评估，关系为 !=（不为期望值）；"
+                "触发模式为当且仅当（iff=true）。"
+            ),
+        },
+        {
             "type": "CUSTOM",
             "label": "自定义逻辑核查",
             "description": "无法自动识别的复杂逻辑，需 DBD 手工编写规则语句",
@@ -100,7 +114,7 @@ KNOWLEDGE_BASE = {
         "DVP 中的字段标签需与 eCRF 字段中文名一致，便于对象选择器匹配",
         "自动生成的规则 OID 建议使用 DVP 核查ID 或 序号前缀（如 DVP_001）",
         "条件必填规则中「为<是>」会解析为等于比较，编码值需在 EDC 数据字典中确认",
-        "复杂跨表单逻辑、实验室函数（lbIsNormal）等需人工完善表达式",
+        "复杂跨表单逻辑仍需人工完善表达式；实验室函数（lbIsNormal / notLbIsNormal）已支持自动生成",
         "规则部署前需先完成 eCRF 部署",
     ],
     "test_project": "测试项目-模板",

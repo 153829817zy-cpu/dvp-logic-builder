@@ -1,0 +1,17 @@
+.git
+.gitignore
+.DS_Store
+*.log
+**/__pycache__/
+**/*.pyc
+backend/.env
+backend/data/*
+!backend/data/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/tmp/*
+!backend/tmp/.gitkeep
+backend/venv/
+backend/venv-*/
+frontend/node_modules/
+frontend/dist/

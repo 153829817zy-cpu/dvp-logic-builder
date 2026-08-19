@@ -8,9 +8,12 @@ _PARSED_CHECK_FIELDS = set(ParsedCheck.__dataclass_fields__.keys()) - {'dvp_row'
 from services.expression_builder import (
     build_create_rule_payload,
     build_equal_expression,
+    build_not_equal_expression,
     build_logic_check_detail,
     build_is_na_expression,
     build_query_expression,
+    build_lb_is_normal_expression,
+    build_not_lb_is_normal_expression,
 )
 from services.object_resolver import ObjectResolveError, build_visit_map, resolve_field
 from services.codelist_resolver import CodelistResolveError, resolve_codelist_value_with_grammar
@@ -205,6 +208,70 @@ def push_one_rule(
 
         condition_exp = build_equal_expression(cond, f"'{mapped_value}'")
         iff = False
+
+    elif parsed.check_type == 'LAB':
+        # 实验室核查：使用 lbIsNormal / notLbIsNormal 临床判定函数
+        # 1. 解析检查结果字段
+        inspect_result = resolve_field(
+            client,
+            snapshot_id=snapshot_id,
+            version_id=version_id,
+            field_label=parsed.target_field,
+            form_name=row.get('form_name', ''),
+            visit_name=row.get('visit', ''),
+            project_id=project_id,
+            visit_map=visit_map,
+        )
+        # 2. 解析正常值范围字段
+        normal_range = resolve_field(
+            client,
+            snapshot_id=snapshot_id,
+            version_id=version_id,
+            field_label='正常值范围',
+            form_name=row.get('form_name', ''),
+            visit_name=row.get('visit', ''),
+            project_id=project_id,
+            visit_map=visit_map,
+        )
+        # 3. 判断使用 lbIsNormal 还是 notLbIsNormal
+        draft_result = draft.get('result_expression', '')
+        use_not_lb = 'notLbIsNormal' in draft_result
+        if use_not_lb:
+            result_exp = build_not_lb_is_normal_expression(inspect_result, normal_range)
+        else:
+            result_exp = build_lb_is_normal_expression(inspect_result, normal_range)
+
+        # 4. 解析临床评估字段 + 构建条件表达式
+        if parsed.condition_field:
+            clinical_field = resolve_field(
+                client,
+                snapshot_id=snapshot_id,
+                version_id=version_id,
+                field_label=parsed.condition_field,
+                form_name=row.get('form_name', ''),
+                visit_name=row.get('visit', ''),
+                project_id=project_id,
+                visit_map=visit_map,
+            )
+            cond_val = parsed.condition_value or ''
+            # 条件值是"不为"的关系（!=）
+            if '||' in cond_val:
+                # 多个值：临床评估 != '值1' && 临床评估 != '值2'
+                values = [v.strip() for v in cond_val.split('||') if v.strip()]
+                if len(values) >= 2:
+                    condition_exp = (
+                        build_not_equal_expression(clinical_field, f"'{values[0]}'") +
+                        [{'type': 'SYMBOL', 'subType': 'AND', 'code': '&&'}] +
+                        build_not_equal_expression(clinical_field, f"'{values[1]}'")
+                    )
+                else:
+                    condition_exp = build_not_equal_expression(clinical_field, f"'{values[0]}'")
+            else:
+                condition_exp = build_not_equal_expression(clinical_field, f"'{cond_val}'")
+            iff = True
+        else:
+            condition_exp = None
+            iff = None
 
     detail = build_logic_check_detail(
         target_obj=target,
