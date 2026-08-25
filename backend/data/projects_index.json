@@ -1,5 +1,17 @@
 [
   {
+    "id": "aa7516b84764",
+    "name": "5-评价复刻射频",
+    "local_path": "/Users/admin/Downloads/Automated Logic Validation/backend/tmp/aa7516b84764",
+    "rdmp_project_id": 629,
+    "rdmp_project_name": "评价妇科射频治疗仪用于轻中度压力性尿失禁治疗的安全性和有效性的前瞻性、多中心、随机对照、优效性设计临床试验",
+    "rdmp_version_id": 1985506576071520256,
+    "rdmp_snapshot_id": 1998926723788406784,
+    "init_status": "ready",
+    "created_at": "2026-08-21T07:20:50.901016",
+    "updated_at": "2026-08-21T07:23:48.586695"
+  },
+  {
     "id": "3a8fc8e87424",
     "name": "3-依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
     "local_path": "/Users/admin/Downloads/自动逻辑核查编写/backend/tmp/3a8fc8e87424",
@@ -19,9 +31,10 @@
     "rdmp_project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
     "rdmp_version_id": 2003028845971689472,
     "rdmp_snapshot_id": 2005520895878119424,
-    "init_status": "ready",
+    "init_status": "failed",
     "created_at": "2026-07-29T08:06:20.029201",
-    "updated_at": "2026-07-29T08:08:14.606916"
+    "updated_at": "2026-08-21T07:19:15.935758",
+    "error": "项目 manifest 不存在"
   },
   {
     "id": "6174a954b38c",

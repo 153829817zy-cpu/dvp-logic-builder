@@ -143,6 +143,7 @@ def run_project_init(project_id: str, *, reinit: bool = False):
 
         ctx = sync.sync_to_directory(
             Path(local_path) / 'rdmp',
+            local_project_id=project_id,
             project_id=rdmp_cfg['project_id'],
             version_id=rdmp_cfg.get('version_id'),
             snapshot_id=rdmp_cfg.get('snapshot_id'),

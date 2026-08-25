@@ -4,6 +4,7 @@ from typing import Any, Optional
 
 from services.rdmp_client import RdmpClient, RdmpApiError
 from services.rdmp_id_utils import as_rdmp_id, id_equals
+from services.rdmp_rule_detail_parser import build_coverage_report, parse_rule_detail
 
 
 def _save_json(path: Path, data: Any):
@@ -123,6 +124,7 @@ class RdmpProjectSync:
         self,
         rdmp_dir: Path,
         *,
+        local_project_id: Optional[str] = None,
         project_id: int,
         version_id: Optional[int] = None,
         snapshot_id: Optional[int] = None,
@@ -211,7 +213,73 @@ class RdmpProjectSync:
         )
         _save_json(rdmp_dir / 'rules.json', rules)
 
-        report(88, '下载规则引擎函数与符号…', 'rule_engine')
+        report(82, f'下载 {len(rules)} 条规则详情…', 'rule_details')
+        rule_details = []
+        rule_detail_errors = []
+        for index, rule in enumerate(rules, start=1):
+            rule_id = as_rdmp_id(rule.get('id') or rule.get('ruleId'))
+            if rule_id is None:
+                rule_detail_errors.append({
+                    'id': rule.get('id') or rule.get('ruleId'),
+                    'oid': rule.get('oid') or rule.get('ruleOid'),
+                    'error': '规则列表未返回有效规则 ID',
+                })
+                continue
+            try:
+                detail = self.client.get_rule_detail(rule_id)
+                if not isinstance(detail, dict):
+                    raise RdmpApiError('规则详情格式无效')
+                detail.setdefault('_list_rule_id', str(rule_id))
+                rule_details.append(detail)
+            except Exception as exc:
+                rule_detail_errors.append({
+                    'id': str(rule_id),
+                    'oid': rule.get('oid') or rule.get('ruleOid'),
+                    'error': str(exc),
+                })
+            if on_progress and (index == len(rules) or index % 10 == 0):
+                pct = 82 + int(10 * index / max(len(rules), 1))
+                on_progress(pct, f'规则详情 {index}/{len(rules)}…', steps)
+
+        parsed_rule_details = [parse_rule_detail(item) for item in rule_details]
+        coverage_report = build_coverage_report(parsed_rule_details, len(rules))
+        coverage_report['detail_failed_count'] = len(rule_detail_errors)
+
+        _save_json(rdmp_dir / 'rule_details.json', rule_details)
+        _save_json(rdmp_dir / 'rule_details_parsed.json', parsed_rule_details)
+        _save_json(rdmp_dir / 'rule_details_coverage.json', coverage_report)
+        _save_json(rdmp_dir / 'rule_detail_errors.json', rule_detail_errors)
+
+        mongo_rule_state = None
+        if local_project_id:
+            try:
+                from models.rdmp_rule_cache_store import save_rule_refresh
+
+                listed_rules = {
+                    str(item.get('id') or item.get('ruleId')): item
+                    for item in rules if item.get('id') or item.get('ruleId')
+                }
+                mongo_rows = []
+                for detail, parsed in zip(rule_details, parsed_rule_details):
+                    rule_id = str(detail.get('id') or detail.get('ruleId') or detail.get('_list_rule_id'))
+                    listed = listed_rules.get(rule_id, {})
+                    mongo_rows.append({
+                        'rule_id': rule_id,
+                        'rule_oid': listed.get('oid') or listed.get('ruleOid') or detail.get('oid') or detail.get('ruleOid'),
+                        'rule_name': listed.get('name') or listed.get('ruleName') or detail.get('name') or detail.get('ruleName'),
+                        'list_data': listed,
+                        'detail_data': detail,
+                        'parsed_content': parsed,
+                    })
+                mongo_rule_state = save_rule_refresh(
+                    local_project_id, project_id, vid, sid, mongo_rows, rule_detail_errors,
+                )
+                report(92, f"规则详情已保存至 MongoDB（{len(mongo_rows)} 条）", 'rule_cache')
+            except Exception as exc:
+                mongo_rule_state = {'error': str(exc)}
+                report(92, f'规则详情写入 MongoDB 失败：{exc}', 'rule_cache', 'failed')
+
+        report(93, '下载规则引擎函数与符号…', 'rule_engine')
         _save_json(rdmp_dir / 'rule_engine_funcs.json', self.client.get_func_and_variable())
         _save_json(rdmp_dir / 'rule_engine_symbols.json', self.client.get_symbol())
 
@@ -221,6 +289,9 @@ class RdmpProjectSync:
             'snapshot_id': sid,
             'form_count': len(forms),
             'rule_count': len(rules),
+            'rule_detail_count': len(rule_details),
+            'rule_detail_failed_count': len(rule_detail_errors),
+            'mongo_rule_cache': mongo_rule_state,
             'visit_count': len(visits.get('data') or []) if isinstance(visits, dict) else len(visits or []),
         }
         _save_json(rdmp_dir / 'context.json', context)

@@ -4,6 +4,26 @@ export function fetchKnowledge() {
   return request.get('/knowledge')
 }
 
+export function fetchRuleProfile() {
+  return request.get('/rule-profile')
+}
+
+export function fetchRuleProfileRules(params) {
+  return request.get('/rule-profile/rules', { params })
+}
+
+export function fetchProjectRdmpRules(projectId, params) {
+  return request.get(`/projects/${projectId}/rdmp-rules`, { params })
+}
+
+export function refreshProjectRdmpRules(projectId) {
+  return request.post(`/projects/${projectId}/rdmp-rules/refresh`)
+}
+
+export function fetchProjectRdmpRuleDetail(projectId, ruleId) {
+  return request.get(`/projects/${projectId}/rdmp-rules/${ruleId}`)
+}
+
 export function fetchFsRoots() {
   return request.get('/fs/roots')
 }

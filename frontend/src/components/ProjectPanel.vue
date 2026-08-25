@@ -22,7 +22,7 @@
             <el-tag :type="statusTag(row.init_status)" size="small">{{ statusLabel(row.init_status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" align="center">
+        <el-table-column label="操作" width="450" align="center">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button
@@ -48,6 +48,14 @@
               @click="handleDeleteProject(row)"
             >
               删除
+            </el-button>
+            <el-button
+              link
+              type="primary"
+              :disabled="row.init_status === 'initializing'"
+              @click.stop="openRdmpRules(row)"
+            >
+              规则详情
             </el-button>
           </template>
         </el-table-column>
@@ -363,6 +371,78 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- RDMP 已构建规则（MongoDB 缓存） -->
+    <el-dialog
+      v-model="showRdmpRules"
+      :title="ruleProject ? `RDMP 逻辑规则 · ${ruleProject.name}` : 'RDMP 逻辑规则'"
+      width="1120px"
+      top="6vh"
+      destroy-on-close
+    >
+      <div class="rule-cache-toolbar">
+        <div>
+          <div class="rule-cache-meta">
+            <template v-if="rdmpRulesData?.state?.refreshed_at">
+              最近刷新：{{ formatTime(rdmpRulesData.state.refreshed_at) }}
+              · 已保存 {{ rdmpRulesData.state.detail_count }} / {{ rdmpRulesData.state.rule_count }} 条详情至 MongoDB
+            </template>
+            <template v-else>尚未拉取规则，点击“刷新 RDMP 规则”开始同步。</template>
+          </div>
+          <el-text v-if="rdmpRulesData?.state?.failed_count" type="warning" size="small">
+            {{ rdmpRulesData.state.failed_count }} 条详情拉取失败：{{ rdmpRulesData.state.last_error || '请再次刷新' }}
+          </el-text>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <el-input v-model="rdmpRuleKeyword" clearable placeholder="搜索 OID 或规则名称" style="width: 220px" @keyup.enter="loadRdmpRules" />
+          <el-button :loading="rdmpRulesLoading" @click="loadRdmpRules">查询</el-button>
+          <el-button type="primary" :loading="rdmpRulesRefreshing" @click="refreshRdmpRules">刷新 RDMP 规则</el-button>
+        </div>
+      </div>
+
+      <el-table v-loading="rdmpRulesLoading" :data="rdmpRulesData?.items || []" border stripe size="small" max-height="510" empty-text="暂无已缓存规则">
+        <el-table-column prop="oid" label="规则 OID" width="145" show-overflow-tooltip />
+        <el-table-column prop="name" label="规则名称" min-width="250" show-overflow-tooltip />
+        <el-table-column label="场景" width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.list_data?.scene ?? row.list_data?.ruleScene ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="90">
+          <template #default="{ row }">{{ row.list_data?.status ?? row.list_data?.ruleStatus ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="目标路径" min-width="230" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.parsed_content?.target?.path || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="88" fixed="right">
+          <template #default="{ row }"><el-button link type="primary" @click="openRdmpRuleDetail(row)">查看详情</el-button></template>
+        </el-table-column>
+      </el-table>
+      <el-pagination
+        v-if="rdmpRulesData?.total"
+        v-model:current-page="rdmpRulePage"
+        :page-size="rdmpRuleSize"
+        layout="prev, pager, next, total"
+        :total="rdmpRulesData.total"
+        size="small"
+        style="margin-top: 12px; justify-content: flex-end"
+        @current-change="loadRdmpRules"
+      />
+    </el-dialog>
+
+    <el-drawer v-model="showRdmpRuleDetail" :title="rdmpRuleDetail?.name || 'RDMP 规则详情'" size="760px" destroy-on-close>
+      <template v-if="rdmpRuleDetail">
+        <el-descriptions :column="1" border size="small">
+          <el-descriptions-item label="规则 ID">{{ rdmpRuleDetail.rule_id }}</el-descriptions-item>
+          <el-descriptions-item label="规则 OID">{{ rdmpRuleDetail.oid }}</el-descriptions-item>
+          <el-descriptions-item label="规则名称">{{ rdmpRuleDetail.name }}</el-descriptions-item>
+          <el-descriptions-item label="质疑文案">{{ rdmpRuleDetail.parsed_content?.query_text || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="条件表达式">{{ rdmpRuleDetail.parsed_content?.condition_expression || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="结果表达式">{{ rdmpRuleDetail.parsed_content?.result_expression || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="目标路径">{{ rdmpRuleDetail.parsed_content?.target?.path || '-' }}</el-descriptions-item>
+        </el-descriptions>
+        <h4 style="margin: 20px 0 8px">原始 RDMP 规则详情</h4>
+        <pre class="rule-detail-json">{{ JSON.stringify(rdmpRuleDetail.detail_data, null, 2) }}</pre>
+      </template>
+    </el-drawer>
   </div>
 </template>
 
@@ -377,13 +457,18 @@ import {
   fetchProject,
   fetchProjectInitStatus,
   fetchProjectRdmpData,
+  fetchProjectRdmpRuleDetail,
+  fetchProjectRdmpRules,
   fetchRdmpProjects,
   fetchRdmpSnapshots,
   fetchRdmpVersions,
   fetchAccountSettings,
   fetchAccountToken,
+  refreshProjectRdmpRules,
   reinitProject,
 } from '../api'
+
+const emit = defineEmits(['open-rdmp-rules'])
 
 const ACTIVE_KEY = 'dvp_active_project_id'
 
@@ -400,6 +485,16 @@ const detailProject = ref(null)
 const rdmpData = ref(null)
 const rdmpLoading = ref(false)
 const rdmpTab = ref('project')
+const showRdmpRules = ref(false)
+const ruleProject = ref(null)
+const rdmpRulesData = ref(null)
+const rdmpRulesLoading = ref(false)
+const rdmpRulesRefreshing = ref(false)
+const rdmpRulePage = ref(1)
+const rdmpRuleSize = 50
+const rdmpRuleKeyword = ref('')
+const showRdmpRuleDetail = ref(false)
+const rdmpRuleDetail = ref(null)
 // 分页控制（避免大数据量卡死）
 const detailPagination = ref({
   fields: { page: 1, size: 50 },
@@ -675,6 +770,62 @@ async function loadRdmpData() {
   }
 }
 
+function formatTime(value) {
+  if (!value) return '-'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
+}
+
+async function openRdmpRules(row) {
+  emit('open-rdmp-rules', row)
+}
+
+async function loadRdmpRules() {
+  if (!ruleProject.value?.id) return
+  rdmpRulesLoading.value = true
+  try {
+    const res = await fetchProjectRdmpRules(ruleProject.value.id, {
+      page: rdmpRulePage.value,
+      size: rdmpRuleSize,
+      keyword: rdmpRuleKeyword.value.trim() || undefined,
+    })
+    if (res.code === 0) rdmpRulesData.value = res.data
+    else ElMessage.error(res.message || '读取规则缓存失败')
+  } catch (e) {
+    ElMessage.error(e.message || '读取 MongoDB 规则缓存失败')
+  } finally {
+    rdmpRulesLoading.value = false
+  }
+}
+
+async function refreshRdmpRules() {
+  if (!ruleProject.value?.id) return
+  rdmpRulesRefreshing.value = true
+  try {
+    const res = await refreshProjectRdmpRules(ruleProject.value.id)
+    if (res.code !== 0) throw new Error(res.message || '刷新失败')
+    ElMessage.success(res.message || 'RDMP 规则已刷新')
+    rdmpRulePage.value = 1
+    await loadRdmpRules()
+  } catch (e) {
+    ElMessage.error(e.message || '刷新 RDMP 规则失败')
+  } finally {
+    rdmpRulesRefreshing.value = false
+  }
+}
+
+async function openRdmpRuleDetail(row) {
+  if (!ruleProject.value?.id) return
+  try {
+    const res = await fetchProjectRdmpRuleDetail(ruleProject.value.id, row.rule_id)
+    if (res.code !== 0) throw new Error(res.message || '读取详情失败')
+    rdmpRuleDetail.value = res.data
+    showRdmpRuleDetail.value = true
+  } catch (e) {
+    ElMessage.error(e.message || '读取规则详情失败')
+  }
+}
+
 function openBuilder(row) {
   activeProject.value = row
   localStorage.setItem(ACTIVE_KEY, row.id)
@@ -807,9 +958,13 @@ onUnmounted(stopPolling)
 :deep(.project-row--active > td) {
   background: color-mix(in srgb, var(--primary) 8%, transparent) !important;
 }
+.rule-cache-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.rule-cache-meta { color: var(--muted-fg); font-size: 13px; margin-bottom: 4px; }
+.rule-detail-json { max-height: calc(100vh - 360px); overflow: auto; margin: 0; padding: 12px; border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 768px) {
   .rdmp-stat-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  .rule-cache-toolbar { align-items: flex-start; flex-direction: column; }
 }
 </style>

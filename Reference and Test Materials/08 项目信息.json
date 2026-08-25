@@ -1,0 +1,8257 @@
+[
+  {
+    "id": 1,
+    "project_code": "N001",
+    "project_name": "4月28日项目"
+  },
+  {
+    "id": 2,
+    "project_code": "001",
+    "project_name": "5月12日项目"
+  },
+  {
+    "id": 5,
+    "project_code": "0001",
+    "project_name": "5月15日-周计划上线"
+  },
+  {
+    "id": 7,
+    "project_code": "00001",
+    "project_name": "5月20日-项目5月20日-项目5月20日-项目5月20日-项目5月20日-项目"
+  },
+  {
+    "id": 8,
+    "project_code": "TJ-BWMD-2021",
+    "project_name": "本维莫得乳膏"
+  },
+  {
+    "id": 10,
+    "project_code": "手动触发",
+    "project_name": "h哈哈"
+  },
+  {
+    "id": 11,
+    "project_code": "BN0001",
+    "project_name": "07-04回归项目"
+  },
+  {
+    "id": 12,
+    "project_code": "20240704",
+    "project_name": "线上回归-20240704"
+  },
+  {
+    "id": 13,
+    "project_code": "BB-202405016",
+    "project_name": "上海形状记忆-血管闭合器系统-止血-BB202405016"
+  },
+  {
+    "id": 14,
+    "project_code": "BB-202306068",
+    "project_name": "（已完结）北京瑞健高科-组织填充材料-乳腺癌（FIM）-BB-202306068"
+  },
+  {
+    "id": 15,
+    "project_code": "BB-202203032",
+    "project_name": "（已完结）爱美客-医用交联透明质酸钠-颞部凹陷-BB202203032"
+  },
+  {
+    "id": 16,
+    "project_code": "202407008",
+    "project_name": "北京世纪鼎晟-沙美特罗替卡松粉吸入剂治疗成人支气管哮喘-202407008"
+  },
+  {
+    "id": 17,
+    "project_code": "202407002",
+    "project_name": "急性缺血性脑卒中静脉溶栓后-早期抗血小板治疗-BB202406008"
+  },
+  {
+    "id": 18,
+    "project_code": "BB-202307035",
+    "project_name": "（已完结）海南希睿达-透明质酸钠-BB202307035"
+  },
+  {
+    "id": 19,
+    "project_code": "BB-202312009",
+    "project_name": "深圳市顺美-冠脉血管内冲击波系统-冠状动脉血管中重度钙化- BB202312009"
+  },
+  {
+    "id": 20,
+    "project_code": "BB-202310040（BJYL-2024001-DMC）",
+    "project_name": "沙砾-GT101注射液-复发或转移性宫颈癌-BJYL-2024001-DMC"
+  },
+  {
+    "id": 21,
+    "project_code": "2024-06-25001",
+    "project_name": "天津药研院- 泰普格雷片Ib期-2024-06-25001"
+  },
+  {
+    "id": 22,
+    "project_code": "202407007",
+    "project_name": "人类光学控股-三焦非球面丙烯酸酯人工晶状体-202407007"
+  },
+  {
+    "id": 23,
+    "project_code": "7-19",
+    "project_name": "永辉测试-7-19"
+  },
+  {
+    "id": 24,
+    "project_code": "072201",
+    "project_name": "0722项目依赖关系"
+  },
+  {
+    "id": 26,
+    "project_code": "20240725-00001",
+    "project_name": "复现问题0725"
+  },
+  {
+    "id": 27,
+    "project_code": "000001",
+    "project_name": "测试权限"
+  },
+  {
+    "id": 28,
+    "project_code": "YM-001",
+    "project_name": "医用透明质酸钠-羟丙基甲基纤维素凝胶"
+  },
+  {
+    "id": 29,
+    "project_code": "YM-002",
+    "project_name": "聚对二氧环己酮面部埋植线"
+  },
+  {
+    "id": 30,
+    "project_code": "BB-202402002",
+    "project_name": "台湾永胜-软性接触镜临床试验项目-BB202402002"
+  },
+  {
+    "id": 31,
+    "project_code": "00006",
+    "project_name": "新建项目005"
+  },
+  {
+    "id": 33,
+    "project_code": "HJJ0089",
+    "project_name": "9月12日-监查任务及后续"
+  },
+  {
+    "id": 34,
+    "project_code": "HJ0089",
+    "project_name": "9月12日-第二个项目"
+  },
+  {
+    "id": 35,
+    "project_code": "jjfdf",
+    "project_name": "9月12日第三个项目"
+  },
+  {
+    "id": 36,
+    "project_code": "J",
+    "project_name": "第四个"
+  },
+  {
+    "id": 37,
+    "project_code": "jkk",
+    "project_name": "auto-回归"
+  },
+  {
+    "id": 38,
+    "project_code": "001ii",
+    "project_name": "9月25日-线上回归"
+  },
+  {
+    "id": 39,
+    "project_code": "20240925001",
+    "project_name": "回归-0925"
+  },
+  {
+    "id": 40,
+    "project_code": "20240925002",
+    "project_name": "回归-0925-02"
+  },
+  {
+    "id": 41,
+    "project_code": "925-1",
+    "project_name": "永辉925-1"
+  },
+  {
+    "id": 42,
+    "project_code": "20240925003",
+    "project_name": "回归_0925"
+  },
+  {
+    "id": 43,
+    "project_code": "HJJKK00989",
+    "project_name": "顺顺"
+  },
+  {
+    "id": 47,
+    "project_code": "101201",
+    "project_name": "依赖关系历史数据1"
+  },
+  {
+    "id": 48,
+    "project_code": "172pp",
+    "project_name": "172pp"
+  },
+  {
+    "id": 49,
+    "project_code": "1012011",
+    "project_name": "1012011"
+  },
+  {
+    "id": 50,
+    "project_code": "1012012",
+    "project_name": "1012012"
+  },
+  {
+    "id": 51,
+    "project_code": "1012013",
+    "project_name": "1012013"
+  },
+  {
+    "id": 52,
+    "project_code": "0008",
+    "project_name": "10月12日-1.7.2-依赖关系"
+  },
+  {
+    "id": 53,
+    "project_code": "1012-1",
+    "project_name": "永辉1012-1"
+  },
+  {
+    "id": 54,
+    "project_code": "20241012001",
+    "project_name": "回归依赖关系1012"
+  },
+  {
+    "id": 55,
+    "project_code": "pp回归",
+    "project_name": "pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归pp回归"
+  },
+  {
+    "id": 56,
+    "project_code": "1012021",
+    "project_name": "无sop"
+  },
+  {
+    "id": 57,
+    "project_code": "101801",
+    "project_name": "测试拖拽"
+  },
+  {
+    "id": 82,
+    "project_code": "324234234",
+    "project_name": "待删除"
+  },
+  {
+    "id": 83,
+    "project_code": "202410003",
+    "project_name": "宁波健世-三尖瓣瓣膜meta分析-202410003"
+  },
+  {
+    "id": 84,
+    "project_code": "BB-202401122",
+    "project_name": "经导管主动脉瓣膜系统（Venus-PowerX）自膨瓣"
+  },
+  {
+    "id": 85,
+    "project_code": "202407019",
+    "project_name": "宁波健世-三尖瓣输送系统-202407019"
+  },
+  {
+    "id": 86,
+    "project_code": "202407017",
+    "project_name": "可吸收骨蜡用于颌面骨骨创面止血-奥泰康-202407017"
+  },
+  {
+    "id": 89,
+    "project_code": "20241026",
+    "project_name": "「非项目」工时填报"
+  },
+  {
+    "id": 91,
+    "project_code": "202410009",
+    "project_name": "上海形状记忆-栓塞用封堵器-202410009"
+  },
+  {
+    "id": 92,
+    "project_code": "202409008",
+    "project_name": "烟台德胜海洋生物-胶原蛋白植入剂-202409008"
+  },
+  {
+    "id": 93,
+    "project_code": "BB-202401078",
+    "project_name": "注射用Y-3治疗急性缺血性卒中III期临床试验——多中心、随机、双盲、平行、安慰剂对照III期临床研究"
+  },
+  {
+    "id": 94,
+    "project_code": "202408014",
+    "project_name": "妥布霉素雾化吸入溶液治疗伴肺部铜绿假单胞菌感染的成人支气管扩张症有效性和安全性的一项多中心、随机、双盲、基础治疗、安慰剂平行对照临床研究"
+  },
+  {
+    "id": 95,
+    "project_code": "202407011",
+    "project_name": "（已完结）非球面三焦散光矫正人工品状体- 爱博诺德-202407011"
+  },
+  {
+    "id": 97,
+    "project_code": "DP-202302018",
+    "project_name": "注射用重组人TNK组织型纤溶酶原激活剂（rhTNK-tPA）静脉溶栓治疗延长时间窗急性非大血管闭塞性卒中研究——多中心、前瞻性、随机、开放标签、终点盲法研究（OPTION）-DSMB"
+  },
+  {
+    "id": 99,
+    "project_code": "202408003",
+    "project_name": "聚乙二醇栓塞微球-北京奥泰康-202408003"
+  },
+  {
+    "id": 100,
+    "project_code": "202407010",
+    "project_name": "瑞维特-外周药物涂层球囊扩张导管-股腘动脉狭窄-202407010"
+  },
+  {
+    "id": 101,
+    "project_code": "202408013",
+    "project_name": "血管内冲击波发生系统长期随访- 浙江归创-202408013"
+  },
+  {
+    "id": 104,
+    "project_code": "202408018",
+    "project_name": "威海禾木-雷帕霉素药物涂层颅内支架-202408018"
+  },
+  {
+    "id": 106,
+    "project_code": "BB-202402031",
+    "project_name": "GP681片治疗高危-江西科瑞-BB-202402031"
+  },
+  {
+    "id": 107,
+    "project_code": "2024-06-25002",
+    "project_name": "远大医药-钇[90Y]树脂微球-2024-06-25002"
+  },
+  {
+    "id": 109,
+    "project_code": "202408012",
+    "project_name": "盛恩（北京）-医药-验证明胶海绵栓塞微球-202408012"
+  },
+  {
+    "id": 111,
+    "project_code": "BB-202404007",
+    "project_name": "江西科瑞药业-GP681-202404007"
+  },
+  {
+    "id": 112,
+    "project_code": "BB-202401027",
+    "project_name": "天津药物研究院-泰普格雷-缺血性卒中或短暂性脑缺血发作- BB202401027"
+  },
+  {
+    "id": 113,
+    "project_code": "BB-202401064",
+    "project_name": "磅客策-毛囊种植系统- BB202401064"
+  },
+  {
+    "id": 114,
+    "project_code": "202407014",
+    "project_name": "上海欣吉特-一项在胃部分切除术/缝合口使用欣吉特吻合口加固修补片-202407014"
+  },
+  {
+    "id": 116,
+    "project_code": "1029001",
+    "project_name": "多中心"
+  },
+  {
+    "id": 121,
+    "project_code": "202410013",
+    "project_name": "（已通知终止）恒瑞-经导管心室辅助装置CVAD-FIM-202410013"
+  },
+  {
+    "id": 125,
+    "project_code": "BB-202104006",
+    "project_name": "端佑-经导管三尖瓣-单组确证"
+  },
+  {
+    "id": 126,
+    "project_code": "202408023",
+    "project_name": "全景恒升-血管内成像设备"
+  },
+  {
+    "id": 128,
+    "project_code": "202408001",
+    "project_name": "北京先通国际医药-XTR006注射液-202408001"
+  },
+  {
+    "id": 129,
+    "project_code": "BB-202204026",
+    "project_name": "苏州劢迪可可-注射用修饰透明质酸钠凝胶-BB-202204026"
+  },
+  {
+    "id": 131,
+    "project_code": "202408020",
+    "project_name": "HRPR002丰凯利-经皮PCI辅助"
+  },
+  {
+    "id": 132,
+    "project_code": "BB-202208008",
+    "project_name": "无锡帕母-肺动脉去神经术"
+  },
+  {
+    "id": 134,
+    "project_code": "BB-202201046",
+    "project_name": "宁波健世-JensClip经导管瓣膜夹及输送系统"
+  },
+  {
+    "id": 136,
+    "project_code": "BB-202206054",
+    "project_name": "青光眼"
+  },
+  {
+    "id": 137,
+    "project_code": "BB-202204004",
+    "project_name": "（已完结）爱美客-硬脑（脊）膜补片-BB-202204004"
+  },
+  {
+    "id": 138,
+    "project_code": "BB-202109017",
+    "project_name": "先健科技-主动脉弓支架系统"
+  },
+  {
+    "id": 139,
+    "project_code": "BB-202308015、BB-202311029",
+    "project_name": "（已结束）广东中昊-银屑病反复"
+  },
+  {
+    "id": 140,
+    "project_code": "BB-202308016",
+    "project_name": "广东中昊-皮炎III期"
+  },
+  {
+    "id": 141,
+    "project_code": "BB-202109023",
+    "project_name": "先健-胸腹主动脉"
+  },
+  {
+    "id": 143,
+    "project_code": "BB-202208004",
+    "project_name": "（已完结）含左旋乳酸-乙二醇共聚物微球-BB-202208004"
+  },
+  {
+    "id": 144,
+    "project_code": "BBLZ-202107001",
+    "project_name": "奥泰康-陡脉冲治疗仪用于肝癌消融"
+  },
+  {
+    "id": 145,
+    "project_code": "BB-202310060",
+    "project_name": "微创神通-雷帕霉素神经血管球囊"
+  },
+  {
+    "id": 146,
+    "project_code": "BB-202111015",
+    "project_name": "石药-消旋-3-正丁基苯酞治疗单侧颈内动脉系统-狭窄患者-BB202111015"
+  },
+  {
+    "id": 147,
+    "project_code": "BB-202311083",
+    "project_name": "（已完结）爱美客-新复合溶液（水光）-BB-202311083"
+  },
+  {
+    "id": 148,
+    "project_code": "202408010",
+    "project_name": "杭州亚慧生物-肺部手术过程中创面封合采用医用粘合剂-202408010"
+  },
+  {
+    "id": 149,
+    "project_code": "BBLZ-202211001",
+    "project_name": "无锡贝恩-超声刀"
+  },
+  {
+    "id": 151,
+    "project_code": "BB-202205017",
+    "project_name": "上海拓脉-TIPS覆膜支架系统"
+  },
+  {
+    "id": 152,
+    "project_code": "BB-20210104",
+    "project_name": "杭州唯强-模块内嵌主动脉弓覆膜支架-BB-20210104"
+  },
+  {
+    "id": 153,
+    "project_code": "BB-202112005",
+    "project_name": "禾木-雷帕霉素药物球囊"
+  },
+  {
+    "id": 155,
+    "project_code": "YM-202405007",
+    "project_name": "评价持续葡萄糖监测系-辅监测血糖- YM-202405007 零壹"
+  },
+  {
+    "id": 156,
+    "project_code": "BB-202201010",
+    "project_name": "宁波健世-经血管介入三尖瓣"
+  },
+  {
+    "id": 158,
+    "project_code": "BB-202206059",
+    "project_name": "博辉瑞进-可吸收医用胶用于术中辅助止血"
+  },
+  {
+    "id": 159,
+    "project_code": "BB-202404051",
+    "project_name": "山东吉威医疗-优美莫司涂层冠状动脉球囊扩张导管（柏腾TM）"
+  },
+  {
+    "id": 160,
+    "project_code": "BB-202201028",
+    "project_name": "裕恒佳-术中支架"
+  },
+  {
+    "id": 161,
+    "project_code": "BB-202105002",
+    "project_name": "赛克赛斯-明胶海绵颗粒栓塞剂-恶性肿瘤经动脉化疗栓塞-BB202105002"
+  },
+  {
+    "id": 162,
+    "project_code": "BB-202404053",
+    "project_name": "（已完结）爱美客-注射用透明质酸钠复合溶液-BB-202404053"
+  },
+  {
+    "id": 163,
+    "project_code": "BB-202203006、BB-202201043",
+    "project_name": "北京精诚通（参天制药）- DE-127 滴眼液-BB202201043"
+  },
+  {
+    "id": 164,
+    "project_code": "BB-202208005",
+    "project_name": "爱美客-正中面部容量缺失-BB-202208005"
+  },
+  {
+    "id": 165,
+    "project_code": "BB-202407004",
+    "project_name": "康元医疗科技(大连)有限公司-白介素-6吸附柱- BB202407004"
+  },
+  {
+    "id": 166,
+    "project_code": "BB202310062",
+    "project_name": "天津天士力-芪参益气滴丸-治疗糖尿病肾脏疾病"
+  },
+  {
+    "id": 168,
+    "project_code": "BB-202204003",
+    "project_name": "（项目暂停）爱美客-后巩膜加固用生物补片-BB-202204003"
+  },
+  {
+    "id": 169,
+    "project_code": "BB-202108029（FIM）",
+    "project_name": "杭州诺为-植入式闭环自响应神经刺激系统-FIM数据库"
+  },
+  {
+    "id": 170,
+    "project_code": "BB-202302003",
+    "project_name": "上海鸿脉-膝下药物球囊扩张导管"
+  },
+  {
+    "id": 173,
+    "project_code": "BB-202108029（确证）",
+    "project_name": "杭州诺为-植入式闭环自响应神经刺激系统-确证数据库"
+  },
+  {
+    "id": 174,
+    "project_code": "BB-202302001",
+    "project_name": "全三七片II期-广州海博特-BB-202302001"
+  },
+  {
+    "id": 175,
+    "project_code": "BBDE-DI2019033",
+    "project_name": "上海心瑞-Heartech®封堵器"
+  },
+  {
+    "id": 177,
+    "project_code": "BB-202310054",
+    "project_name": "上海鸿脉-药物洗脱支架DES-BB-202310054"
+  },
+  {
+    "id": 178,
+    "project_code": "BB-202201041",
+    "project_name": "上海申淇-经导管二尖瓣夹-二尖瓣返流（FMR）-BB202201041"
+  },
+  {
+    "id": 179,
+    "project_code": "BB-202401025",
+    "project_name": "顺美-外周血管内冲击波系统"
+  },
+  {
+    "id": 180,
+    "project_code": "BB-202104008",
+    "project_name": "先健-肺减容回力圈系统"
+  },
+  {
+    "id": 181,
+    "project_code": "202409005",
+    "project_name": "苏州肺盾医疗-体外二氧化碳去除(ECCO2R)"
+  },
+  {
+    "id": 182,
+    "project_code": "BB-202211053",
+    "project_name": "生物可降解左心耳封堵器"
+  },
+  {
+    "id": 183,
+    "project_code": "BB-202111048",
+    "project_name": "雅伦生物-药物洗脱外周动脉支架系统-股腘动脉狭窄或闭塞病变-BB-202111048"
+  },
+  {
+    "id": 184,
+    "project_code": "BB-202212022",
+    "project_name": "上海申淇-雷帕霉素药球（DP02）-BB202212022"
+  },
+  {
+    "id": 185,
+    "project_code": "BB-202404004",
+    "project_name": "苏州杰成-J-Valve介入人工生物心脏瓣膜-上市后研究-BB202404004"
+  },
+  {
+    "id": 186,
+    "project_code": "202408007",
+    "project_name": "心凯诺-外周静脉取栓支架"
+  },
+  {
+    "id": 187,
+    "project_code": "BB-202207019",
+    "project_name": "优诺维-植入式前列腺悬吊系统"
+  },
+  {
+    "id": 188,
+    "project_code": "202408024",
+    "project_name": "武汉唯柯-心房分流器"
+  },
+  {
+    "id": 189,
+    "project_code": "BB-202403064",
+    "project_name": "天宸润目（苏州）-青光眼引流管-BB-202403064"
+  },
+  {
+    "id": 190,
+    "project_code": "BB-202206005",
+    "project_name": "和妍-注射用聚左旋乳酸微球填充剂-BB-202206005"
+  },
+  {
+    "id": 191,
+    "project_code": "BB-202209010",
+    "project_name": "江苏朴芃-肺取栓系统"
+  },
+  {
+    "id": 193,
+    "project_code": "BB-202306015",
+    "project_name": "上海申淇-评估脑保护伞在经导管主动脉瓣置换术期间用于捕获并移除血栓/组织碎片的安全性和有效性前瞻性、多中心、随机对照临床研究试验"
+  },
+  {
+    "id": 194,
+    "project_code": "BB-202210029",
+    "project_name": "密尔医疗-铥光纤激光治疗仪"
+  },
+  {
+    "id": 195,
+    "project_code": "BB-202308028",
+    "project_name": "圣达济-脉冲电场消融仪"
+  },
+  {
+    "id": 196,
+    "project_code": "BB-202307019",
+    "project_name": "上海济煜-JYB1907I期"
+  },
+  {
+    "id": 197,
+    "project_code": "BB-202308003",
+    "project_name": "神遁医疗-栓塞弹簧圈-颅内动脉瘤-BB202308003"
+  },
+  {
+    "id": 198,
+    "project_code": "BB-202210013",
+    "project_name": "雅伦生物-Maurora雷帕霉素药物洗脱椎动脉支架系统-颅内动脉粥样硬化狭窄-BB202210013"
+  },
+  {
+    "id": 199,
+    "project_code": "BB-202311043",
+    "project_name": "石药集团恩必普-丁苯酞-丁苯酞-BB202311043"
+  },
+  {
+    "id": 200,
+    "project_code": "BB-202212018",
+    "project_name": "（已结束）深圳佰特微-外周机械取栓系统-下肢深静脉血栓-BB202212018"
+  },
+  {
+    "id": 201,
+    "project_code": "BB-202306048",
+    "project_name": "宁波迪创-房间隔造孔支架系统"
+  },
+  {
+    "id": 202,
+    "project_code": "BB-202211048",
+    "project_name": "杭州堃博生物-肺部去神经射频消融-慢性阻塞性肺疾病-BB202211048"
+  },
+  {
+    "id": 203,
+    "project_code": "BB-202306040",
+    "project_name": "（已完结）阿迈特-二氧化碳造影注射器-BB-202306040"
+  },
+  {
+    "id": 204,
+    "project_code": "BB-202311088",
+    "project_name": "（已完结）上海形状记忆-氧化膜-卵圆孔未闭封堵-BB-202311088"
+  },
+  {
+    "id": 205,
+    "project_code": "BB-202306041",
+    "project_name": "利兰生物-自膨式颅内药物洗脱支架系统"
+  },
+  {
+    "id": 206,
+    "project_code": "BB-202310003",
+    "project_name": "成都纽创-抗凝血流导向密网支架系统-BB-202310003"
+  },
+  {
+    "id": 207,
+    "project_code": "BB-202301001",
+    "project_name": "苏州瑞博RBPK1101"
+  },
+  {
+    "id": 209,
+    "project_code": "BB-202401090",
+    "project_name": "四川兴泰普乐-多焦点人工晶状体-BB-202401090"
+  },
+  {
+    "id": 210,
+    "project_code": "202407021",
+    "project_name": "跨瓣导丝"
+  },
+  {
+    "id": 211,
+    "project_code": "BB-202312053",
+    "project_name": "湖北中部-医用胶原修复膜"
+  },
+  {
+    "id": 212,
+    "project_code": "BB-202401007",
+    "project_name": "广州迈普-硬脑膜医用胶辅助修补硬脑（脊）膜"
+  },
+  {
+    "id": 213,
+    "project_code": "BB-202303030",
+    "project_name": "杭州脉流-冠状动脉造影微循环阻力指数计算软件"
+  },
+  {
+    "id": 214,
+    "project_code": "BB-202401105",
+    "project_name": "武汉联影-胸腹腔内窥镜手术系统"
+  },
+  {
+    "id": 215,
+    "project_code": "BB-202402003",
+    "project_name": "深圳市顺美-冠脉雷帕霉素靶向洗脱支架系统"
+  },
+  {
+    "id": 216,
+    "project_code": "BB-202306066",
+    "project_name": "上海恩盛-深静脉项目"
+  },
+  {
+    "id": 217,
+    "project_code": "BB-202302047",
+    "project_name": "上海联影-电子直线加速器"
+  },
+  {
+    "id": 218,
+    "project_code": "BBLZ-202201001",
+    "project_name": "盛恩-冷冻消融仪、球囊型冷冻消融"
+  },
+  {
+    "id": 219,
+    "project_code": "BB-202212020",
+    "project_name": "汇禾-经导管三尖瓣环成形系统"
+  },
+  {
+    "id": 220,
+    "project_code": "BB-202308040",
+    "project_name": "（已完结）博纳格-医用胶原蛋白海绵-BB-202308040"
+  },
+  {
+    "id": 221,
+    "project_code": "BB-202309008",
+    "project_name": "北京博辉瑞进-可吸收医用胶-肺实质切除手术中对软组织的密封和/或加强-BB-202309008"
+  },
+  {
+    "id": 222,
+    "project_code": "BB-202405039",
+    "project_name": "迈得诺意-栓塞微球-肝癌- BB202405039"
+  },
+  {
+    "id": 223,
+    "project_code": "BB-202312056",
+    "project_name": "天翊微创-洗脱外周支架系统"
+  },
+  {
+    "id": 224,
+    "project_code": "BB-202405034",
+    "project_name": "泰格捷通-人工眼角膜- BB-202405034"
+  },
+  {
+    "id": 225,
+    "project_code": "BB-202204048",
+    "project_name": "上海宏派-肝素涂层外周小血管覆膜支架"
+  },
+  {
+    "id": 226,
+    "project_code": "BB-202205003",
+    "project_name": "（已完结）瑞健高科-硬脑膜补片-BB-202205003"
+  },
+  {
+    "id": 227,
+    "project_code": "BB-202205033",
+    "project_name": "善康医疗-纳曲酮植入剂"
+  },
+  {
+    "id": 228,
+    "project_code": "2024-07-02001",
+    "project_name": "可降解耳鼻止血绵-赛克赛斯-2024-07-02001"
+  },
+  {
+    "id": 229,
+    "project_code": "BB-202309032",
+    "project_name": "北京永泰-CAR-T-19-BB-202309032"
+  },
+  {
+    "id": 230,
+    "project_code": "BB-202310045",
+    "project_name": "鹏拓生物（杭州）-可吸收生物组织密封膜-用于防止脑脊液渗漏- BB202310045"
+  },
+  {
+    "id": 231,
+    "project_code": "BB-202403017",
+    "project_name": "（已完结）济南格莱威-含利多卡因注射用透明质酸钠溶液-BB-202403017"
+  },
+  {
+    "id": 232,
+    "project_code": "202407013",
+    "project_name": "（已完结）四川兴泰普乐-射频治疗仪-202407013"
+  },
+  {
+    "id": 233,
+    "project_code": "BB-202310066",
+    "project_name": "云南白药-宫血宁胶囊-BB-202310066"
+  },
+  {
+    "id": 234,
+    "project_code": "BB-202304021",
+    "project_name": "上海汇禾-经导管二尖瓣夹合器及可操控导管"
+  },
+  {
+    "id": 235,
+    "project_code": "BB-202311063",
+    "project_name": "成都恒美盛（北京诺康达）-注射用聚己内酯微球填充剂矫正鼻唇沟-BB-202311063"
+  },
+  {
+    "id": 237,
+    "project_code": "BB-202210003",
+    "project_name": "威海禾木吉瑞-雷帕霉素药物涂层颅内支架"
+  },
+  {
+    "id": 238,
+    "project_code": "BB-202402005",
+    "project_name": "爱博诺德（苏州）-硅水凝胶软性接触镜"
+  },
+  {
+    "id": 239,
+    "project_code": "202408005",
+    "project_name": "深瑞达-自膨式动脉瘤瘤内栓塞器"
+  },
+  {
+    "id": 240,
+    "project_code": "202408017",
+    "project_name": "超声波发生器和超声溶栓导管及支架系统"
+  },
+  {
+    "id": 241,
+    "project_code": "202408021",
+    "project_name": "苏州美创-可控直径TIPS覆膜支架系统-202408021"
+  },
+  {
+    "id": 242,
+    "project_code": "BB-202210040",
+    "project_name": "安钛克-脉冲电场消融系统"
+  },
+  {
+    "id": 243,
+    "project_code": "BB-202201056",
+    "project_name": "归创通桥-药物涂层球囊扩张-膝下动脉狭窄-BB202201056"
+  },
+  {
+    "id": 244,
+    "project_code": "BB-202403068",
+    "project_name": "爱博合创-泛血管介入手术控制系统-BB-202403068"
+  },
+  {
+    "id": 246,
+    "project_code": "BB-202203047",
+    "project_name": "无锡蕾明视康-后房型屈光晶状体"
+  },
+  {
+    "id": 247,
+    "project_code": "BB-202205010",
+    "project_name": "上海佳沐垚-血管内震波-股腘动脉钙化病变-BB202205010"
+  },
+  {
+    "id": 248,
+    "project_code": "YM-202403007",
+    "project_name": "深圳一体医疗-全身红外热疗仪"
+  },
+  {
+    "id": 249,
+    "project_code": "BB-202211019",
+    "project_name": "（已完结）常州乐奥（萨克曼）-LeHelix"
+  },
+  {
+    "id": 250,
+    "project_code": "202407001",
+    "project_name": "多通道微空间偏移拉曼散射光谱(mμSORS)无创血糖检测系统-上海近观-202407001"
+  },
+  {
+    "id": 251,
+    "project_code": "BB-202208001",
+    "project_name": "通桥医疗-颅内支架"
+  },
+  {
+    "id": 252,
+    "project_code": "BB-202208014",
+    "project_name": "乐普-冠状动脉雷帕霉素药物灌注系统- BB-202208014"
+  },
+  {
+    "id": 253,
+    "project_code": "BB-202208024",
+    "project_name": "业聚医疗-ScoreFlex TRIO高压三导丝刻痕球囊导-冠状动脉狭窄-BB202208024（发补项目）"
+  },
+  {
+    "id": 254,
+    "project_code": "BB-202211028",
+    "project_name": "长春圣博玛-聚乳酸面部填充剂"
+  },
+  {
+    "id": 256,
+    "project_code": "BB-202205005",
+    "project_name": "注射用组织基质填充剂"
+  },
+  {
+    "id": 257,
+    "project_code": "2024-07-01001",
+    "project_name": "瑞镧医疗-软组织松解系统-2024-07-01001"
+  },
+  {
+    "id": 258,
+    "project_code": "BB-202108009",
+    "project_name": "重庆大清-可吸收止血粉-术中止血-BB202108009"
+  },
+  {
+    "id": 259,
+    "project_code": "BB-202209019",
+    "project_name": "赛诺神畅-颅内支架系统治疗颅内动脉瘤"
+  },
+  {
+    "id": 260,
+    "project_code": "BB-202303071",
+    "project_name": "润方（北京）生物-器官保存液-BB202303071"
+  },
+  {
+    "id": 261,
+    "project_code": "BB-202206044",
+    "project_name": "归创通桥-外周点状支架系统-股腘动脉经皮球囊扩张-BB202206044"
+  },
+  {
+    "id": 262,
+    "project_code": "BB-202304015",
+    "project_name": "上海博脉安-雷帕霉素涂层外周球囊扩张导管"
+  },
+  {
+    "id": 263,
+    "project_code": "BB-202212052",
+    "project_name": "河南真实-阿兹夫定-重症新冠肺炎风险患者"
+  },
+  {
+    "id": 264,
+    "project_code": "BB-202306057",
+    "project_name": "血栓抽吸装置-盛恩（玄宇）-BB-202306057（发补）"
+  },
+  {
+    "id": 265,
+    "project_code": "BB-202304026",
+    "project_name": "上海博畅-神经血管DCB-BB202304026"
+  },
+  {
+    "id": 266,
+    "project_code": "BB-202201023",
+    "project_name": "赛诺神畅-自膨式颅内药物洗脱支架系统"
+  },
+  {
+    "id": 267,
+    "project_code": "BB-202201047",
+    "project_name": "四川锦江电子医疗器械-心脏电生理三维标测系统-阵发性房颤-BB202201047"
+  },
+  {
+    "id": 268,
+    "project_code": "BB-202307072",
+    "project_name": "苏州海宇-冷冻消融系统-BB-202307072"
+  },
+  {
+    "id": 269,
+    "project_code": "BB-202202003",
+    "project_name": "和妍-注射用交联透明质酸钠凝胶用于改善额纹-BB202202003"
+  },
+  {
+    "id": 270,
+    "project_code": "BB-202307079",
+    "project_name": "上海心玮-颅内药物洗脱支架系统-颅内动脉粥样硬化-BB202307079"
+  },
+  {
+    "id": 271,
+    "project_code": "BB-202308051",
+    "project_name": "安徽智飞龙科马-卡介苗"
+  },
+  {
+    "id": 272,
+    "project_code": "BB-202202005",
+    "project_name": "上海捍宇-经皮二尖瓣夹合器及输送系统ValveClasp®-二尖瓣反流-BB202202005"
+  },
+  {
+    "id": 273,
+    "project_code": "BB-202302005",
+    "project_name": "上海畅德-药物洗脱膝下球囊扩张导管"
+  },
+  {
+    "id": 274,
+    "project_code": "BB-202309021",
+    "project_name": "（已终止）为泰医疗（深圳）-外周震波球囊"
+  },
+  {
+    "id": 275,
+    "project_code": "BB-202312016",
+    "project_name": "（已完结）浙江归创-血管内冲击波（BB-202310016）"
+  },
+  {
+    "id": 276,
+    "project_code": "BB-202310030",
+    "project_name": "诺桥医疗器械-PLLA颞部面部填充-BB-202310030"
+  },
+  {
+    "id": 277,
+    "project_code": "BB-202303005",
+    "project_name": "杰诺医学-腔静脉血栓保护装置-肺动脉栓塞-BB202303005"
+  },
+  {
+    "id": 278,
+    "project_code": "BB-202206048",
+    "project_name": "丰凯利-经皮跨瓣膜心室辅助系统-确证"
+  },
+  {
+    "id": 279,
+    "project_code": "BB-202309073",
+    "project_name": "深圳创心-药物涂层血管覆膜支架系统"
+  },
+  {
+    "id": 280,
+    "project_code": "BB-202311057",
+    "project_name": "北京海盛外周血管支架系统"
+  },
+  {
+    "id": 281,
+    "project_code": "BB-202304037",
+    "project_name": "浙江乾合畅脉-雷帕霉素颅内药物球囊"
+  },
+  {
+    "id": 282,
+    "project_code": "BB-202310041",
+    "project_name": "江苏博创园生物-赛克乳香酸（CKBA）软膏-白癜风"
+  },
+  {
+    "id": 283,
+    "project_code": "BB-202309042",
+    "project_name": "南京宁丹新药-Y-6舌下片-急性缺血性卒中"
+  },
+  {
+    "id": 284,
+    "project_code": "BB-202405001",
+    "project_name": "宁丹新药-GD-11-健康受试者体内的物质平衡I期"
+  },
+  {
+    "id": 285,
+    "project_code": "BB-202405002",
+    "project_name": "Y-3-在中国健康受试者体内的物质平衡"
+  },
+  {
+    "id": 287,
+    "project_code": "BB-202401067",
+    "project_name": "宁丹新药-GD-11-治疗卒中"
+  },
+  {
+    "id": 288,
+    "project_code": "pp验收",
+    "project_name": "pp验收"
+  },
+  {
+    "id": 289,
+    "project_code": "103101",
+    "project_name": "线上回归103101"
+  },
+  {
+    "id": 290,
+    "project_code": "11",
+    "project_name": "11"
+  },
+  {
+    "id": 291,
+    "project_code": "BB-202306013",
+    "project_name": "BB-202306013-上海腾复-静脉闭合系统"
+  },
+  {
+    "id": 292,
+    "project_code": "BB-202309017",
+    "project_name": "上海畅德-静脉闭合系统"
+  },
+  {
+    "id": 293,
+    "project_code": "BB-202307070",
+    "project_name": "弹簧圈栓塞治疗-南京纽诺英特-BB-202307070"
+  },
+  {
+    "id": 294,
+    "project_code": "BBDE-DSIM2020057",
+    "project_name": "春立正达-富血小板血浆制备套装"
+  },
+  {
+    "id": 295,
+    "project_code": "BB-202109001",
+    "project_name": "杭州唯强-WeFlow-JAAATM系统-近肾及肾周型腹主动脉瘤-BB202109001"
+  },
+  {
+    "id": 296,
+    "project_code": "BB-202109024（延续项目）",
+    "project_name": "新-上海形状记忆-经心尖二尖瓣夹系统-BB-202403001BC"
+  },
+  {
+    "id": 297,
+    "project_code": "BB-202205008",
+    "project_name": "玮启医疗（诺鸣医学）-心脏冷冻消融-BB-202205008"
+  },
+  {
+    "id": 298,
+    "project_code": "BB-202311091",
+    "project_name": "（已完结）无忧跳动-可降解封堵系统-BB-202311091"
+  },
+  {
+    "id": 299,
+    "project_code": "BB-202303040",
+    "project_name": "爱美客-唇部-BB-202303040"
+  },
+  {
+    "id": 300,
+    "project_code": "BB-202205045",
+    "project_name": "杭州心畅-MuguetATM经导管主动脉瓣膜治疗-重度主动脉瓣狭窄-BB202205045"
+  },
+  {
+    "id": 301,
+    "project_code": "BB-202401047",
+    "project_name": "爱美客-鼻部-BB-202401047"
+  },
+  {
+    "id": 302,
+    "project_code": "BB-202208012",
+    "project_name": "东方美客埋线-聚对二氧环己酮"
+  },
+  {
+    "id": 303,
+    "project_code": "BB-202207002",
+    "project_name": "上海鑫律通-脉冲电场消融系统治疗阵发性心房颤动"
+  },
+  {
+    "id": 304,
+    "project_code": "BB-202211034",
+    "project_name": "博辉瑞进-可吸收硬脑膜封合医用胶-BB-202211034"
+  },
+  {
+    "id": 305,
+    "project_code": "BB-202211033",
+    "project_name": "重庆大清-切割吻合器-BB202211033"
+  },
+  {
+    "id": 306,
+    "project_code": "BB-202305023",
+    "project_name": "杰诺医学-药物高压分流球囊扩张导管- BB202305023"
+  },
+  {
+    "id": 307,
+    "project_code": "BB-202403052",
+    "project_name": "赛禾-双导丝刻痕球囊-BB202403052"
+  },
+  {
+    "id": 308,
+    "project_code": "BB-202401004",
+    "project_name": "杭州矩正-颅内激光球囊扩张导管"
+  },
+  {
+    "id": 309,
+    "project_code": "BB-202309074",
+    "project_name": "广东中昊药业-本维莫德乳膏-银屑病IV期"
+  },
+  {
+    "id": 310,
+    "project_code": "BB-202401094",
+    "project_name": "浙江杭煜-注射用JMKX003142-SDM"
+  },
+  {
+    "id": 311,
+    "project_code": "BB-202401096",
+    "project_name": "瑞龙诺赋- 腹腔内窥镜手术系统 -BB202401096"
+  },
+  {
+    "id": 312,
+    "project_code": "BB-202403065",
+    "project_name": "合肥科颖-氟多巴F18注射液-BB-202403065"
+  },
+  {
+    "id": 313,
+    "project_code": "BB-202312046",
+    "project_name": "BB-202312046-乐普-植入式迷走神经刺激器-脑卒中"
+  },
+  {
+    "id": 314,
+    "project_code": "BB-202403016",
+    "project_name": "济南格莱威-聚乳酸填充剂-鼻唇部皱纹-BB202403016"
+  },
+  {
+    "id": 315,
+    "project_code": "BB-202309089",
+    "project_name": "华脉泰科-人工血管、胸主动脉支架及其输送器-BB-202309089"
+  },
+  {
+    "id": 316,
+    "project_code": "BB-202406006",
+    "project_name": "夸克侠-氟[18F]司他明注射液PET/CT成像-BB202406006"
+  },
+  {
+    "id": 317,
+    "project_code": "BB-202307076",
+    "project_name": "药物涂层冠脉球囊"
+  },
+  {
+    "id": 318,
+    "project_code": "BB-202309094",
+    "project_name": "上海科亚-冠脉震波球囊-BB-202309094"
+  },
+  {
+    "id": 319,
+    "project_code": "BB-202307039",
+    "project_name": "原子高科-氟司他明-BB-202307039"
+  },
+  {
+    "id": 320,
+    "project_code": "BB-202405003",
+    "project_name": "诺一迈尔-眼科生物巩膜支架-BB-202405003"
+  },
+  {
+    "id": 321,
+    "project_code": "BB-202405005",
+    "project_name": "杭州德晋-DragonFly-T®经导管三尖瓣膜夹系统"
+  },
+  {
+    "id": 322,
+    "project_code": "BB-202309082",
+    "project_name": "乐普-心脏收缩力调节系统-心力衰竭"
+  },
+  {
+    "id": 323,
+    "project_code": "BB-202312039",
+    "project_name": "朝阳医院-VAG和VA-白血病-BB202312039"
+  },
+  {
+    "id": 324,
+    "project_code": "BB-202305007",
+    "project_name": "TIPS覆膜支架系统用于治疗门静脉高压"
+  },
+  {
+    "id": 325,
+    "project_code": "BB-202401001",
+    "project_name": "乐普医学电子-迷走神经刺激器-癫痫-BB-202401001"
+  },
+  {
+    "id": 326,
+    "project_code": "BB-202312001",
+    "project_name": "深圳健心-二尖瓣夹DMR- BB202312001"
+  },
+  {
+    "id": 327,
+    "project_code": "YM-202307002",
+    "project_name": "合肥启灏（毕方启灏）-全降解鼻中隔软骨固定系统"
+  },
+  {
+    "id": 328,
+    "project_code": "BB-202404009",
+    "project_name": "乐普医学-心脏脉冲电场消融导管（房颤PFA）-BB-202404009"
+  },
+  {
+    "id": 329,
+    "project_code": "BBDE-DI2019029",
+    "project_name": "北京大清生物-SIS组织修复材料用于阴道修复组织的临床试验-BBDE-DI2019029"
+  },
+  {
+    "id": 330,
+    "project_code": "BB-202405004",
+    "project_name": "武汉微新-心脏不停跳心肌切除器- 肥厚型梗阻性心肌病-BB202405004"
+  },
+  {
+    "id": 331,
+    "project_code": "BB-202212017",
+    "project_name": "盛恩-迈微-房颤PFA（发补项目）"
+  },
+  {
+    "id": 332,
+    "project_code": "BB-202307052",
+    "project_name": "上海汉通-RDN肾动脉消融-BB-202307052"
+  },
+  {
+    "id": 334,
+    "project_code": "BB-202402001",
+    "project_name": "江苏申命医疗-肿瘤温敏栓塞剂-BB-202402001"
+  },
+  {
+    "id": 335,
+    "project_code": "202410016",
+    "project_name": "北京悦莱欣医药-药剂量递增评价YKYY015注射液-202410016"
+  },
+  {
+    "id": 339,
+    "project_code": "BB-202401051",
+    "project_name": "飞利浦-CT 5400 RT 系统性能评价"
+  },
+  {
+    "id": 340,
+    "project_code": "BB-202402041",
+    "project_name": "飞利浦-CT 5400 RT智能降噪功能（Precise Image）算法性能评估"
+  },
+  {
+    "id": 342,
+    "project_code": "110601",
+    "project_name": "110601"
+  },
+  {
+    "id": 343,
+    "project_code": "202409014",
+    "project_name": "无锡帕母-循环分流支持仪"
+  },
+  {
+    "id": 347,
+    "project_code": "2024-11-9=8",
+    "project_name": "医墨sop测试项目---秀鹏专用"
+  },
+  {
+    "id": 352,
+    "project_code": "202409006",
+    "project_name": "赛克赛斯生物-鼓膜通气管-202409006"
+  },
+  {
+    "id": 353,
+    "project_code": "202408022",
+    "project_name": "普利瑞医疗科技-药物洗脱外周血管支架- 202408022"
+  },
+  {
+    "id": 354,
+    "project_code": "111",
+    "project_name": "pp火狐"
+  },
+  {
+    "id": 355,
+    "project_code": "20241108001",
+    "project_name": "IE项目"
+  },
+  {
+    "id": 356,
+    "project_code": "202407016",
+    "project_name": "上海欣吉特-牛心包二尖瓣人工心脏瓣膜"
+  },
+  {
+    "id": 357,
+    "project_code": "BB-202307053",
+    "project_name": "宁波迪创-左心耳封堵器系统"
+  },
+  {
+    "id": 358,
+    "project_code": "202410021",
+    "project_name": "202410021-乐普-冠脉药球（小血管）"
+  },
+  {
+    "id": 359,
+    "project_code": "202410001",
+    "project_name": "杭州彼爱方好一项前瞻性、随机、双盲、假对照多中心临床研究，评估评估神经调控设备Nerivio Migra 1 用于偏头痛急性期治疗的安全性和有效性的随机、双盲、安慰剂对照临床研究（TCH003）"
+  },
+  {
+    "id": 371,
+    "project_code": "20241113001",
+    "project_name": "已完成项目-填工时"
+  },
+  {
+    "id": 374,
+    "project_code": "BB-202106013",
+    "project_name": "华润三九-溴甲纳曲酮注射液"
+  },
+  {
+    "id": 376,
+    "project_code": "202407018",
+    "project_name": "可吸收骨蜡用于神经外科骨创面止血-奥泰康-202407018"
+  },
+  {
+    "id": 377,
+    "project_code": "BB-202205007",
+    "project_name": "盛恩（北京）-纳秒脉冲肿瘤消融系统-甲状腺微小乳头状癌-BB202205007"
+  },
+  {
+    "id": 378,
+    "project_code": "BB-202403021",
+    "project_name": "先健科技-凹槽型主动脉弓三分支重建系统- BB202403021"
+  },
+  {
+    "id": 380,
+    "project_code": "BB-202101096",
+    "project_name": "河南真实-阿兹夫定治疗HIV"
+  },
+  {
+    "id": 381,
+    "project_code": "BB-202409003",
+    "project_name": "畅德医疗-外周药物洗脱支架治疗股腘动脉狭窄或闭塞病变-BB202405037"
+  },
+  {
+    "id": 382,
+    "project_code": "BB-202304034",
+    "project_name": "角膜塑形用硬性透气接触镜用于暂时矫正近视的有效性和安全性的多中心、前瞻性、随机、开放、阳性平行对照 临床试验"
+  },
+  {
+    "id": 383,
+    "project_code": "BBDE-DSI2020035",
+    "project_name": "上海恩盛-MIX静脉支架系统-髂股静脉阻塞-BBDE-DSI2020035"
+  },
+  {
+    "id": 384,
+    "project_code": "BB-202312007",
+    "project_name": "谱高医疗-颈动脉支架"
+  },
+  {
+    "id": 385,
+    "project_code": "BB-202206005（追加随访+分析）",
+    "project_name": "和妍-注射用聚左旋乳酸微球填充剂-BB-202208007"
+  },
+  {
+    "id": 387,
+    "project_code": "202407020",
+    "project_name": "北京瑞吉致诚-医用透明质酸钠凝胶（眼科粘弹剂）-202407020"
+  },
+  {
+    "id": 388,
+    "project_code": "BB_2018_066_DM_RWE",
+    "project_name": "肝癌真实世界"
+  },
+  {
+    "id": 390,
+    "project_code": "BB-202204051",
+    "project_name": "迈普-口腔膜"
+  },
+  {
+    "id": 391,
+    "project_code": "BB-202404010",
+    "project_name": "（已完结）浙江奥翔-注射用布罗佐喷钠-BB-202404010"
+  },
+  {
+    "id": 392,
+    "project_code": "202410022",
+    "project_name": "天津九安-持续葡萄糖监测系统-202410022"
+  },
+  {
+    "id": 395,
+    "project_code": "BS-2024-11-005",
+    "project_name": "药物高压分流球囊扩张导管临床试验"
+  },
+  {
+    "id": 398,
+    "project_code": "BS-2024-11-004",
+    "project_name": "评价冷冻消融仪、球囊型冷冻消融导管、一次性使用心内标测电极导管、可调控型导管鞘配合使用治疗阵发性房颤的安全性和有效性的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 399,
+    "project_code": "BS-2024-99-99",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 400,
+    "project_code": "BS-2024-11-003",
+    "project_name": "(随机)一项前瞻性、多中心、 随机、经皮跨瓣膜心室辅助系统高危 PCI 辅助治疗安全性和有效性的临床研究"
+  },
+  {
+    "id": 401,
+    "project_code": "BS-2024-11-001",
+    "project_name": "（单组）一项前瞻性、多中心、 单组目标值法设计的评价经皮跨瓣膜心室辅助系统 用于高危 PCI 辅助治疗安全性和有效性的临床研究"
+  },
+  {
+    "id": 402,
+    "project_code": "BB-202401057",
+    "project_name": "博迈-雷帕霉素药球-冠脉小血管-BB-202401057"
+  },
+  {
+    "id": 403,
+    "project_code": "BB-202212050",
+    "project_name": "厦门津研医药-君蓓力-肿瘤患者"
+  },
+  {
+    "id": 404,
+    "project_code": "BB-202309060",
+    "project_name": "山东吉威-冠脉刻痕球囊-冠状动脉狭窄"
+  },
+  {
+    "id": 405,
+    "project_code": "BB-202308064",
+    "project_name": "杭州矩正-冠状动脉血管重塑导管项目-BB202308064"
+  },
+  {
+    "id": 406,
+    "project_code": "BB-202403037",
+    "project_name": "（已完结）兴泰普乐-注射用透明质酸钠溶液-改善皮肤状态-BB-202403037"
+  },
+  {
+    "id": 407,
+    "project_code": "BB-202306022",
+    "project_name": "冠脉血管内冲击波导管及血管内冲击波能量系统-冠脉钙化病变"
+  },
+  {
+    "id": 408,
+    "project_code": "BB-202309065",
+    "project_name": "科睿驰-显影栓塞微球-肝癌经动脉"
+  },
+  {
+    "id": 409,
+    "project_code": "BB-202404013",
+    "project_name": "深瑞达医疗-血流导向涂层密网支架-BB-202404013"
+  },
+  {
+    "id": 410,
+    "project_code": "BB-202302006",
+    "project_name": "南京欣科-血管内冲击波球囊导管及血管内冲击波设备-外周血管狭窄病变-BB-202302006"
+  },
+  {
+    "id": 411,
+    "project_code": "202409009",
+    "project_name": "乐普-RDN一次性血管内超声消融导管-202409009"
+  },
+  {
+    "id": 412,
+    "project_code": "BB-202311006",
+    "project_name": "唯柯医疗-评价经导管主动脉瓣膜置换系统治疗主动脉瓣反流"
+  },
+  {
+    "id": 413,
+    "project_code": "BB-202104018",
+    "project_name": "卡迪泰-经导管三尖瓣修复系统-BB202104018"
+  },
+  {
+    "id": 414,
+    "project_code": "BBDE-DSI2020033",
+    "project_name": "山东吉威-药物涂层支架系统（雷帕霉素）- EXCROSSAL“心跃”-单组-BBDE-DSI2020033"
+  },
+  {
+    "id": 415,
+    "project_code": "BB-202306060",
+    "project_name": "外周动脉覆膜支架系统-髂动脉闭塞"
+  },
+  {
+    "id": 416,
+    "project_code": "BB-202305010",
+    "project_name": "上海加奇生物-颅内辅助支架-颅内动脉瘤-BB202305010"
+  },
+  {
+    "id": 418,
+    "project_code": "BB-202203014",
+    "project_name": "西安眼得乐-疏水性丙烯酸酯散光矫正型人工晶状体-合并角膜规则散光白内障-BB202203014 （发补项目）"
+  },
+  {
+    "id": 419,
+    "project_code": "BB-202212012",
+    "project_name": "零壹人工智能-手术导航系统-胸腹穿刺手"
+  },
+  {
+    "id": 421,
+    "project_code": "BB-202109007",
+    "project_name": "华熙生物-交联透明质酸钠隔离凝胶-前列腺癌-BB202109007"
+  },
+  {
+    "id": 422,
+    "project_code": "BB-202104007",
+    "project_name": "Neonova™经导管二尖瓣夹合器-输送系统"
+  },
+  {
+    "id": 425,
+    "project_code": "BB-202210018",
+    "project_name": "心玮-颈动脉支架-BB202210018"
+  },
+  {
+    "id": 426,
+    "project_code": "BB-202210027",
+    "project_name": "铥光纤激光治疗仪-口腔软组织汽化、碳化、凝固"
+  },
+  {
+    "id": 428,
+    "project_code": "BB-202311092（DM编号：BB-202401013）",
+    "project_name": "爱美客-摄入空间占据水凝胶胶囊-BB-202311092（DM编号：BB-202401013）"
+  },
+  {
+    "id": 430,
+    "project_code": "BB-202112013",
+    "project_name": "TIPS 静脉覆膜支架-门静脉高压"
+  },
+  {
+    "id": 431,
+    "project_code": "BBLZ-202112001",
+    "project_name": "济南格莱威-注射用透明质酸钠复合溶液-改善全面部皮肤外观-BBLZ-202112001"
+  },
+  {
+    "id": 432,
+    "project_code": "BB-202403015",
+    "project_name": "济南格莱威-聚己内酯-鼻唇部皱纹-BB202403015"
+  },
+  {
+    "id": 433,
+    "project_code": "BB-202401095",
+    "project_name": "医之邦-埃洛石止血敷料-外伤所致的严重出血及外科开放手术切口出血-BB202401095"
+  },
+  {
+    "id": 434,
+    "project_code": "BB-202109031（001）",
+    "project_name": "001-北京视达-人工虹膜-虹膜缺损"
+  },
+  {
+    "id": 435,
+    "project_code": "BB-202209011",
+    "project_name": "验证栓塞微球-肝癌经动脉化疗栓塞"
+  },
+  {
+    "id": 436,
+    "project_code": "BB-202305028",
+    "project_name": "聚甲基丙烯酸甲酯填充剂-鼻背和/或鼻根塑形"
+  },
+  {
+    "id": 437,
+    "project_code": "BB-202107021",
+    "project_name": "乐普-SinocrownTM经导管植入式主动脉瓣膜系统-主动脉瓣狭窄-BB-202107021"
+  },
+  {
+    "id": 438,
+    "project_code": "BB-202109031（002）",
+    "project_name": "002-北京视达-人工虹膜-虹膜缺损"
+  },
+  {
+    "id": 439,
+    "project_code": "BB-202212007",
+    "project_name": "氢氧气雾化机-慢性阻塞性肺疾病"
+  },
+  {
+    "id": 440,
+    "project_code": "BB-202312060",
+    "project_name": "杭州端佑-三尖瓣夹子-瓣膜修复-BB202312060"
+  },
+  {
+    "id": 441,
+    "project_code": "BBDE-D2018019",
+    "project_name": "康沣生物-Cryofocus 冷冻消融系统-冻消融导管"
+  },
+  {
+    "id": 442,
+    "project_code": "BB-202406011",
+    "project_name": "GP681干混悬剂-江西科睿药业-BB-202406011"
+  },
+  {
+    "id": 443,
+    "project_code": "BB-202212032",
+    "project_name": "可吸收明胶纤维止血膜-手术患者止血"
+  },
+  {
+    "id": 444,
+    "project_code": "BB-202304030",
+    "project_name": "北京微仙-MicroVention血流导向密网支架系统-颅内动脉瘤-BB202304030"
+  },
+  {
+    "id": 446,
+    "project_code": "BB-202306042",
+    "project_name": "华科精准（北京）-高级别胶质瘤复发的磁共振监测半导体激光治疗设备-BB-202306042"
+  },
+  {
+    "id": 447,
+    "project_code": "BB-202210050",
+    "project_name": "石药集团恩必普药业-注射用重组人TNK-急性非大血管闭塞-BB202210050"
+  },
+  {
+    "id": 449,
+    "project_code": "BB-202205004",
+    "project_name": "注射用复合组织材料填充剂-纠正鼻唇沟重力性皱纹"
+  },
+  {
+    "id": 451,
+    "project_code": "BB-202206052",
+    "project_name": "急性基底动脉闭塞-接触抽吸与支架取栓"
+  },
+  {
+    "id": 452,
+    "project_code": "xiupeng-01",
+    "project_name": "秀鹏测试项目。全量sop"
+  },
+  {
+    "id": 453,
+    "project_code": "xiupeng-01",
+    "project_name": "秀鹏测试项目。全量sop"
+  },
+  {
+    "id": 454,
+    "project_code": "BD2024Q4038",
+    "project_name": "BD2024Q4038-阿兹夫定治疗新冠-河南真实"
+  },
+  {
+    "id": 455,
+    "project_code": "BD2023Q1001",
+    "project_name": "BD2023Q1001-云南生物谷-PHPB"
+  },
+  {
+    "id": 456,
+    "project_code": "BD2023Q3009",
+    "project_name": "BD2023Q3009-北京汉氏干细胞科技有限公司-人胎盘间充质干细胞凝胶治疗糖尿病足溃疡"
+  },
+  {
+    "id": 457,
+    "project_code": "BD2023Q3011",
+    "project_name": "BD2023Q3011-宁波胜杰康-GERD"
+  },
+  {
+    "id": 458,
+    "project_code": "BD2023Q4003",
+    "project_name": "BD2023Q4003-微创神通Tubridge治疗中小型动脉瘤-paratmini"
+  },
+  {
+    "id": 459,
+    "project_code": "BD2023Q4012",
+    "project_name": "BD2023Q4012-血流导向支架-暖阳"
+  },
+  {
+    "id": 460,
+    "project_code": "BD2023Q4013",
+    "project_name": "天士力帝益药业-TSL-1502胶囊-II期"
+  },
+  {
+    "id": 461,
+    "project_code": "BD2024Q1004",
+    "project_name": "BD2024Q1004-微亚医疗科技-微亚造影机器人项目"
+  },
+  {
+    "id": 462,
+    "project_code": "BD2024Q1007",
+    "project_name": "BD2024Q1007-禾木项目-颅内支架项目-威海禾木吉瑞生物科技有限公司"
+  },
+  {
+    "id": 463,
+    "project_code": "BD2024Q1008",
+    "project_name": "BD2024Q1008--山东新时代-F520-006"
+  },
+  {
+    "id": 464,
+    "project_code": "BD2024Q1013",
+    "project_name": "BD2024Q1013-参天制药-0.1% STN1011403滴眼液治疗过敏性结膜炎的多中心随机评价者盲态阳性对照试验-III期、验证性试验"
+  },
+  {
+    "id": 465,
+    "project_code": "BD2024Q2020",
+    "project_name": "BD2024Q2020-爱美客-眶下凹陷"
+  },
+  {
+    "id": 466,
+    "project_code": "BD2024Q2023",
+    "project_name": "BD2024Q2023-华熙-口周纹"
+  },
+  {
+    "id": 467,
+    "project_code": "BD2024Q2025",
+    "project_name": "BD2024Q2025-杭州诺为-植入式闭环自响应-FIM"
+  },
+  {
+    "id": 468,
+    "project_code": "BD2024Q2026",
+    "project_name": "BD2024Q2026-浙江奥翔-布罗佐喷钠-Ⅰ期补充试验"
+  },
+  {
+    "id": 469,
+    "project_code": "BD2024Q3029",
+    "project_name": "BD2024Q3029-迈普-口腔膜"
+  },
+  {
+    "id": 470,
+    "project_code": "BD2024Q3030",
+    "project_name": "苏州恒瑞+艾瑞加"
+  },
+  {
+    "id": 471,
+    "project_code": "BD2024Q3031",
+    "project_name": "BD2024Q3031-东方美客-面部埋植线"
+  },
+  {
+    "id": 472,
+    "project_code": "BD2024Q3034",
+    "project_name": "BD2024Q3034-无锡贝恩-评价超声高频外科集成系统"
+  },
+  {
+    "id": 473,
+    "project_code": "BD2024Q3036",
+    "project_name": "BD2024Q3036-爱美客（IMK-2023-03）-透明质酸钠复合溶液"
+  },
+  {
+    "id": 474,
+    "project_code": "BD2024Q3037",
+    "project_name": "鲁南制药-盐酸西替利嗪"
+  },
+  {
+    "id": 475,
+    "project_code": "BD2024Q4039",
+    "project_name": "BD2024Q4039-北京大清-SIS组织修复材料"
+  },
+  {
+    "id": 476,
+    "project_code": "BD2024Q4040",
+    "project_name": "BD2024Q4040--深圳兰度-口腔修复材料"
+  },
+  {
+    "id": 477,
+    "project_code": "BS-2024-11-002",
+    "project_name": "爱博诺德非球面三焦散光矫正人工晶状体"
+  },
+  {
+    "id": 478,
+    "project_code": "202411004",
+    "project_name": "云南白药胶囊-踝部骨折后肿胀- 202411004"
+  },
+  {
+    "id": 479,
+    "project_code": "BD2024Q3035",
+    "project_name": "BD2024Q3035-TY-0201R-TOA-III期"
+  },
+  {
+    "id": 480,
+    "project_code": "321",
+    "project_name": "123"
+  },
+  {
+    "id": 481,
+    "project_code": "VISION",
+    "project_name": "海外临床数据注册递交- VISION"
+  },
+  {
+    "id": 482,
+    "project_code": "BB-202105016",
+    "project_name": "珠海通桥-血流导向-BB-202105016"
+  },
+  {
+    "id": 484,
+    "project_code": "BB-202108044",
+    "project_name": "（已完结）透明质酸钠凝胶纠正鼻唇部皱纹-BB-202108044"
+  },
+  {
+    "id": 485,
+    "project_code": "BB-202110030",
+    "project_name": "（已完结）评价聚乙烯醇栓塞微球用于经导管动脉化疗栓塞治疗-BB-202110030"
+  },
+  {
+    "id": 486,
+    "project_code": "BB-202111001",
+    "project_name": "脑转移瘤的磁共振引导激光消融治疗系统"
+  },
+  {
+    "id": 487,
+    "project_code": "BB-202112001",
+    "project_name": "（已完结）角膜塑形用硬性透气接触镜-1-BB-202112001"
+  },
+  {
+    "id": 488,
+    "project_code": "202407022",
+    "project_name": "（已完结）杭州德柯-海藻酸盐水凝胶-202407022"
+  },
+  {
+    "id": 489,
+    "project_code": "BB-202112008",
+    "project_name": "（已完结）颅内支架系统-BB-202112008"
+  },
+  {
+    "id": 490,
+    "project_code": "BB-202201040",
+    "project_name": "（已完结）上海腾复医疗科-血栓清除装置-BB-202201040"
+  },
+  {
+    "id": 491,
+    "project_code": "BB-202203060",
+    "project_name": "（已完结）常州朗合-支气管镜导航控制系统-BB-202203060"
+  },
+  {
+    "id": 492,
+    "project_code": "BB-202204012",
+    "project_name": "（已完结）北京夸克侠-痘苗（立再适）-BB-202204012"
+  },
+  {
+    "id": 493,
+    "project_code": "BD2024Q4042",
+    "project_name": "TOA-TY-0201R的Ⅰ期药代动力学试验"
+  },
+  {
+    "id": 494,
+    "project_code": "BB-202207013",
+    "project_name": "经导管主动脉膜瓣系统-BB-202207013"
+  },
+  {
+    "id": 495,
+    "project_code": "BB-202208009",
+    "project_name": "佰特微-肺动脉取栓系统"
+  },
+  {
+    "id": 496,
+    "project_code": "BB-202208015",
+    "project_name": "（已完结）肺动脉取栓-BB-202208015"
+  },
+  {
+    "id": 497,
+    "project_code": "BBLZ-202201002-1（第一次发补）",
+    "project_name": "（已完成）北京唯迈-介入手术辅助系统-55例发补分析（上海凌仕）-BB-202406008BC"
+  },
+  {
+    "id": 499,
+    "project_code": "BB-202208023（重复作废，可删除）",
+    "project_name": "输卵管栓塞系统（重复作废，可删除）"
+  },
+  {
+    "id": 500,
+    "project_code": "BB-202212038",
+    "project_name": "（已完结）磅客策-毛囊提取系统-BB-202212038"
+  },
+  {
+    "id": 501,
+    "project_code": "BB-202209022",
+    "project_name": "评价经皮介入二尖瓣修复系统用于治疗二尖瓣反流的安全性和有效性临床试验"
+  },
+  {
+    "id": 502,
+    "project_code": "202409011",
+    "project_name": "DMC-远大医药（康龙化成）-89锆标记的girentuximab（89Zr-TLX250）-202409011"
+  },
+  {
+    "id": 503,
+    "project_code": "BBLZ-202201002",
+    "project_name": "（已完结）上海凌仕-冠脉介入手术系统-BB-202410001BC-主合同/统计加急"
+  },
+  {
+    "id": 504,
+    "project_code": "BB-202306004",
+    "project_name": "洗脱支架系统（Bridge-MAX）"
+  },
+  {
+    "id": 505,
+    "project_code": "BBDE-DS2020080（三尖瓣合并分析）",
+    "project_name": "（已完结）上海汇禾医疗科技股份有限公司-导管三尖瓣合并分析-BBDE-DS2020080"
+  },
+  {
+    "id": 506,
+    "project_code": "BB-202405043（发补）",
+    "project_name": "（已完结）（发补）18F-AV-45-C01 北京欣翮 氟[18F]洛贝平注射液(Florbetapir(18F))正电子发射扫描（PET）图像视觉读片在中国阅片人间的一致性分析"
+  },
+  {
+    "id": 507,
+    "project_code": "202410015",
+    "project_name": "（已完结）三期-恩华-202410015"
+  },
+  {
+    "id": 508,
+    "project_code": "BB-202404049（FIM）",
+    "project_name": "深圳市纬康医疗-经颈动脉封堵转流系统-FIM-BB-202404049"
+  },
+  {
+    "id": 509,
+    "project_code": "BB-202208010",
+    "project_name": "上海形状记忆-生物可吸收卵圆孔未闭封堵器- BB-202208010"
+  },
+  {
+    "id": 510,
+    "project_code": "BB-202209023",
+    "project_name": "（已通知终止）BB-202209023-乐普（北京）医疗-尿道药物球囊导管"
+  },
+  {
+    "id": 512,
+    "project_code": "BB-202404016",
+    "project_name": "杭州唯强-模块内嵌主动脉弓三分支覆膜支架系统-暂停"
+  },
+  {
+    "id": 513,
+    "project_code": "BBDE-DS2019031",
+    "project_name": "（已完结）商略达-轻舟-药物洗脱球囊（ 已结束，涉及尾款）"
+  },
+  {
+    "id": 514,
+    "project_code": "BB-202402028",
+    "project_name": "山东新时代药业- LNF2008 -BB-202402028"
+  },
+  {
+    "id": 515,
+    "project_code": "2024-6-27002",
+    "project_name": "（已完结）2024-06-27002-弘美制药-胃铋镁联合三联疗法对幽门螺杆菌感染治疗"
+  },
+  {
+    "id": 516,
+    "project_code": "BB-202210014",
+    "project_name": "励楷科技-颅内血管支架与栓塞弹簧圈-BB-202210014"
+  },
+  {
+    "id": 517,
+    "project_code": "202408016",
+    "project_name": "异体内皮祖细胞（EPCs）注射液-呈诺再生（研究性质）-文章发表"
+  },
+  {
+    "id": 518,
+    "project_code": "BB-202401032",
+    "project_name": "上海益思妙-疏水性液体栓塞剂套件-治疗脑血管畸形-BB202401032"
+  },
+  {
+    "id": 519,
+    "project_code": "BBDE-DS2020036",
+    "project_name": "元心科技-可吸收药物洗脱外周支架系统- BBDE-DS2020036"
+  },
+  {
+    "id": 520,
+    "project_code": "BB-20210101（发补）",
+    "project_name": "JVLB复拓知达窗磁导航定位设备-发补（仅统计）-BB-20210101"
+  },
+  {
+    "id": 521,
+    "project_code": "BB-202401023",
+    "project_name": "浙江杭煜制药-肾癌-治疗肾癌-BB202401023"
+  },
+  {
+    "id": 522,
+    "project_code": "BBDE-S2019049",
+    "project_name": "（已完结）山东创微-弹簧圈-BBDE-S2019049"
+  },
+  {
+    "id": 523,
+    "project_code": "BB-202103003",
+    "project_name": "（已完结）北京管桥-颅内药物球囊扩张导管- BB-202103003"
+  },
+  {
+    "id": 524,
+    "project_code": "BB-202312064",
+    "project_name": "（暂停）外周斑块切除系统-BB-202312064"
+  },
+  {
+    "id": 525,
+    "project_code": "BBLZ-202205001",
+    "project_name": "（已完结）北京帝康医药-细胞外基质生物凝胶- BBLZ-202205001 14/50"
+  },
+  {
+    "id": 527,
+    "project_code": "BBLZ-202208001（确证）",
+    "project_name": "科凯（南通）-经导管主动脉瓣膜系统"
+  },
+  {
+    "id": 528,
+    "project_code": "BB-202104015",
+    "project_name": "Pul-Stent肺动脉支架"
+  },
+  {
+    "id": 529,
+    "project_code": "BB-202312037",
+    "project_name": "上海申淇-静脉覆膜支架-BB-202312037"
+  },
+  {
+    "id": 530,
+    "project_code": "BB-202302008（非青少年）",
+    "project_name": "（已通知终止）BB-202302008-佐冠医疗-近视弱视综合治疗仪（非青少年）"
+  },
+  {
+    "id": 531,
+    "project_code": "BBLZ-202208001（FIM）",
+    "project_name": "FIM-科凯（南通）-经导管主动脉瓣膜系统"
+  },
+  {
+    "id": 532,
+    "project_code": "BB-202311050",
+    "project_name": "DMC-参蓉颗粒治疗肌萎缩侧索硬化症-BB-202311050"
+  },
+  {
+    "id": 533,
+    "project_code": "BBLZ-202212001",
+    "project_name": "武汉律动-三维定位心内导引套件-BBLZ-202212001"
+  },
+  {
+    "id": 534,
+    "project_code": "BB-202309086",
+    "project_name": "（已完结）JMKX000623片与盐酸二甲双胍片-BB-202309086"
+  },
+  {
+    "id": 535,
+    "project_code": "BBLZ-202306001",
+    "project_name": "（已完结）科亚医疗-上市后FFR-BBLZ-202306001"
+  },
+  {
+    "id": 536,
+    "project_code": "BB-202211036",
+    "project_name": "BB-202211036-江苏省人民医院-重组人卵泡刺激素+重组促黄体生成素"
+  },
+  {
+    "id": 537,
+    "project_code": "BB-202307075",
+    "project_name": "窄北京管桥-颅内药球-颅内动脉粥样硬化性狭窄-BB202307075"
+  },
+  {
+    "id": 539,
+    "project_code": "BB-202306065",
+    "project_name": "（已完结）透明质酸钠凝胶（水光）-BB-202306065"
+  },
+  {
+    "id": 540,
+    "project_code": "BB-202211081（FIM）",
+    "project_name": "迪创-房间隔造孔支架系统-慢性心衰（FIM）-BB-202211081"
+  },
+  {
+    "id": 542,
+    "project_code": "BB-202212006",
+    "project_name": "BB-202212006-赛诺神畅-密网支架"
+  },
+  {
+    "id": 543,
+    "project_code": "BB-202303072",
+    "project_name": "（发补正在进行）兴泰普乐-注射用透明质酸钠复合溶液-BB-202303072"
+  },
+  {
+    "id": 544,
+    "project_code": "BB-202304038",
+    "project_name": "（已完结）深圳艾科赛龙-颅颌面修复体系统-BB-202304038"
+  },
+  {
+    "id": 545,
+    "project_code": "BB-202301018",
+    "project_name": "（已完结）BB-202301018-尼普洛贸易（上海）-血液透析滤过设备HD"
+  },
+  {
+    "id": 547,
+    "project_code": "BB-202301019",
+    "project_name": "（已完结）BB-202301019-涩谷工业株式会社-尼普洛"
+  },
+  {
+    "id": 548,
+    "project_code": "BB-202303027",
+    "project_name": "脑深部神经刺激系统-DBS（含发补）-BB-202303027"
+  },
+  {
+    "id": 549,
+    "project_code": "BB-202304027",
+    "project_name": "厦门君德医药-载药胃占容减重胶囊-超重/肥胖患者进行体重管理-BB202304027"
+  },
+  {
+    "id": 550,
+    "project_code": "BB-202211018（青少年）",
+    "project_name": "（已通知终止）BB-202211018-佐冠医疗-近视弱视综合治疗仪（青少年）"
+  },
+  {
+    "id": 551,
+    "project_code": "BB-202302017",
+    "project_name": "爱美客-注射用多重交联透明质酸钠凝胶-手部皮肤外观-BB202302017"
+  },
+  {
+    "id": 553,
+    "project_code": "BB-202403007",
+    "project_name": "山东吉威-BioFreedom Ultra 支架-BB-202403007"
+  },
+  {
+    "id": 554,
+    "project_code": "BB-202401009",
+    "project_name": "KJ103-上海宝济- DMC"
+  },
+  {
+    "id": 555,
+    "project_code": "BB-202112006",
+    "project_name": "（已完结）北京泺绎-血管缝合器-BB-202112006"
+  },
+  {
+    "id": 556,
+    "project_code": "202411018",
+    "project_name": "青岛华仁-硬度测量仪"
+  },
+  {
+    "id": 557,
+    "project_code": "BB-202308010",
+    "project_name": "注射用替奈普酶（TNK-tPA）-江苏丰华"
+  },
+  {
+    "id": 558,
+    "project_code": "BB-202303068",
+    "project_name": "北京精诚通- DE-127 滴眼液"
+  },
+  {
+    "id": 559,
+    "project_code": "202408008",
+    "project_name": "景途医疗器械-冠脉冲击波-202408008"
+  },
+  {
+    "id": 560,
+    "project_code": "202408009",
+    "project_name": "景途医疗器械-外周冲击波-202408009"
+  },
+  {
+    "id": 561,
+    "project_code": "BD2024Q3032",
+    "project_name": "BD2024Q3032-沈阳兴齐-SQ-22031滴眼液治疗NKⅠ期临床试验方案"
+  },
+  {
+    "id": 562,
+    "project_code": "202411007",
+    "project_name": "（已完结）归创通桥-境外数据处理MAPPING-VISION Trial-202411007"
+  },
+  {
+    "id": 563,
+    "project_code": "BD2024Q1012",
+    "project_name": "BD2024Q1012-微创神通-PARAT PLUS"
+  },
+  {
+    "id": 564,
+    "project_code": "202411002",
+    "project_name": "202411002-一项在成年健康受试者中评价 HB0034 的安全性、耐受性和药代动力学的随机、双盲、安慰剂对照、单/多次给药剂量递增 I 期研究"
+  },
+  {
+    "id": 565,
+    "project_code": "202411015",
+    "project_name": "202411015-sbk002片与硫酸氢氯吡格雷片（波立维®）在稳定性冠心病患者中的随机、双盲、双模拟、交叉设计的Ib期临床研究"
+  },
+  {
+    "id": 566,
+    "project_code": "BB-202306023",
+    "project_name": "广州富士托匹制药DSUR撰写-BB-202306023"
+  },
+  {
+    "id": 568,
+    "project_code": "202407023",
+    "project_name": "（已完结）方案撰写-山东华安-生物可吸收冠脉雷帕霉素洗脱支架-202407023"
+  },
+  {
+    "id": 569,
+    "project_code": "BB-202401067-1",
+    "project_name": "注射用 GD-11 治疗急性缺血性卒中 III 期临床试验--多中心、随机、双盲、平行、安慰剂对照 III 期临床研究"
+  },
+  {
+    "id": 570,
+    "project_code": "BB-202311012",
+    "project_name": "豪森-阿美替尼-DMC"
+  },
+  {
+    "id": 572,
+    "project_code": "BB-202401078-1",
+    "project_name": "注射用Y-3治疗急性缺血性卒中III期临床试验——多中心、随机、双盲、平行、安慰剂对照III期临床研究-DSUR撰写报告追加"
+  },
+  {
+    "id": 573,
+    "project_code": "YM-202310001",
+    "project_name": "安徽智飞龙科马生-卡介苗-DMC"
+  },
+  {
+    "id": 574,
+    "project_code": "BB-202406009",
+    "project_name": "广州富士托匹制药DSUR撰写"
+  },
+  {
+    "id": 575,
+    "project_code": "BB-202404003",
+    "project_name": "一项在健康成年受试者中评估单次给药CX2101A片和肠溶片的相对生物利用度及单次、多次给药CX2101A片的药代动力学研究"
+  },
+  {
+    "id": 576,
+    "project_code": "BB-202403025",
+    "project_name": "一项评价注射用QP-6211单次给药在健康志愿者的安全性、耐受性、药代动力学特征和药效动力学特征的单中心、随机、双盲、阳性药和安慰剂平行对照、剂量爬坡的I期研究"
+  },
+  {
+    "id": 577,
+    "project_code": "BB-202104002",
+    "project_name": "上海申淇-评估经导管二尖瓣夹-BB-202104002"
+  },
+  {
+    "id": 578,
+    "project_code": "BB-202401078-2",
+    "project_name": "注射用Y-3治疗急性缺血性卒中III期临床试验——多中心、随机、双盲、平行、安慰剂对照III期临床研究-（英文版SUSAR及DSUR服务）"
+  },
+  {
+    "id": 579,
+    "project_code": "BB-202104009（补充分析）",
+    "project_name": "（已完结）畅医达-血流导向装置-补充分析（BB-202406002BC）"
+  },
+  {
+    "id": 580,
+    "project_code": "BB-202211040（补充分析）",
+    "project_name": "（已完结）超目-眼部肌肉神经刺激器-确证-补充分析（BB-202406006BC）"
+  },
+  {
+    "id": 581,
+    "project_code": "BB-202107058（发补）",
+    "project_name": "（已完结）科奕顿-髂静脉支架-补充分析-BB-202107058"
+  },
+  {
+    "id": 582,
+    "project_code": "1130",
+    "project_name": "测试项目1130"
+  },
+  {
+    "id": 583,
+    "project_code": "BB-202109024",
+    "project_name": "上海形状记忆-二尖瓣-BB-202109024"
+  },
+  {
+    "id": 584,
+    "project_code": "202411001",
+    "project_name": "爱美客-含利多卡因胶原蛋白植入剂-矫正眶下凹陷（胶原泪沟）-202411001"
+  },
+  {
+    "id": 585,
+    "project_code": "120101",
+    "project_name": "方案知识库项目（演示）"
+  },
+  {
+    "id": 587,
+    "project_code": "BB-202105049（发补）",
+    "project_name": "（已完结）瑞维特-冠脉药物洗脱球囊扩张导管治疗冠状动脉分叉病变-补充分析"
+  },
+  {
+    "id": 588,
+    "project_code": "BD2023Q1016",
+    "project_name": "BD2023Q1016-微创心通-主动脉瓣膜"
+  },
+  {
+    "id": 589,
+    "project_code": "BD2024Q1006",
+    "project_name": "北京大清生物-北京迪外迪（CRO）-生物硬脑（脊）膜"
+  },
+  {
+    "id": 590,
+    "project_code": "BD2024Q2017",
+    "project_name": "爱美客-医用交联透明质酸钠-颞部凹陷-BD2024Q2017"
+  },
+  {
+    "id": 591,
+    "project_code": "202407005",
+    "project_name": "科立科创-注射用胶原基质-眶下凹陷-202407005"
+  },
+  {
+    "id": 592,
+    "project_code": "202407006",
+    "project_name": "创立科创-注射用胶原基质-颞部凹陷-202407006"
+  },
+  {
+    "id": 594,
+    "project_code": "BB-202204042（延长随访）",
+    "project_name": "乐普（北京）-聚乳酸真皮注射填充剂-矫正中-重度鼻唇沟皱纹-BB-202204042（延长随访）"
+  },
+  {
+    "id": 595,
+    "project_code": "BB-202210022（发补）",
+    "project_name": "南京纽诺英特-颅内取栓支架-CRO盛恩-发补-BB-202210022"
+  },
+  {
+    "id": 596,
+    "project_code": "202411017",
+    "project_name": "颅内药球-杭州励楷-202411017"
+  },
+  {
+    "id": 598,
+    "project_code": "BBDE-D2019073",
+    "project_name": "长春圣博玛-可吸收带线锚钉"
+  },
+  {
+    "id": 607,
+    "project_code": "LSG-202412025",
+    "project_name": "评价吻合口加固生物补片用于胃肠吻/缝合部位加固止血的有效性及安全性的前瞻性、多中心、随机对照、 非劣效性临床试验"
+  },
+  {
+    "id": 611,
+    "project_code": "BD2024Q2022",
+    "project_name": "BD2024Q2022-鲁南-立他司特滴眼液"
+  },
+  {
+    "id": 613,
+    "project_code": "BB-202212009",
+    "project_name": "（已完结）乐普-持续葡萄糖监测系统-发补-BB-202212009"
+  },
+  {
+    "id": 614,
+    "project_code": "BB-202204056",
+    "project_name": "南京圣德-主动脉瓣（北京奥泰康）-BB-202204056（发补）"
+  },
+  {
+    "id": 615,
+    "project_code": "1206",
+    "project_name": "方案知识库-测试项目"
+  },
+  {
+    "id": 617,
+    "project_code": "100101",
+    "project_name": "秀鹏测试项目"
+  },
+  {
+    "id": 618,
+    "project_code": "121001",
+    "project_name": "医学部SD验收测试"
+  },
+  {
+    "id": 619,
+    "project_code": "BB-202205016（补充分析）",
+    "project_name": "（已完成）深圳半岛-超声治疗仪-下面部和颏下皮肤松弛-补充分析-BB-202205016"
+  },
+  {
+    "id": 620,
+    "project_code": "BB-202405040",
+    "project_name": "苏州即通-击波血管穿通系统- BB202405040"
+  },
+  {
+    "id": 623,
+    "project_code": "202410002",
+    "project_name": "北京领创医谷-无线植入式脊髓刺激系统-202410002"
+  },
+  {
+    "id": 624,
+    "project_code": "1210",
+    "project_name": "医学部-SD验收（12-10）"
+  },
+  {
+    "id": 627,
+    "project_code": "kjdqb",
+    "project_name": "上传嗯嗯呢"
+  },
+  {
+    "id": 628,
+    "project_code": "HJKK001",
+    "project_name": "测试附件版本-项目"
+  },
+  {
+    "id": 629,
+    "project_code": "202411021",
+    "project_name": "评价妇科射频治疗仪用于轻中度压力性尿失禁治疗的安全性和有效性的前瞻性、多中心、随机对照、优效性设计临床试验"
+  },
+  {
+    "id": 630,
+    "project_code": "ASD1112",
+    "project_name": "测试A1"
+  },
+  {
+    "id": 631,
+    "project_code": "A2A2",
+    "project_name": "测试A2"
+  },
+  {
+    "id": 633,
+    "project_code": "2024-07-03002（BB-202503025）",
+    "project_name": "普惠生物-经导管主动脉瓣膜-重度主动脉瓣狭窄-2024-07-03002（BB-202503025）"
+  },
+  {
+    "id": 636,
+    "project_code": "444444",
+    "project_name": "永辉测试A1-后端4"
+  },
+  {
+    "id": 637,
+    "project_code": "aaabbdda",
+    "project_name": "永辉测试A1-后端5"
+  },
+  {
+    "id": 639,
+    "project_code": "BB-202211009",
+    "project_name": "爱博诺德（北京）-隐形眼镜护理液临床试验方案-BB202211009（补充分析）"
+  },
+  {
+    "id": 640,
+    "project_code": "BB-202209007",
+    "project_name": "四川兴泰普乐-交联透明质酸钠凝胶-鼻唇沟皱纹-BB202209007（补充分析）"
+  },
+  {
+    "id": 641,
+    "project_code": "202411010",
+    "project_name": "人工晶状体-爱博诺德-202411010"
+  },
+  {
+    "id": 642,
+    "project_code": "202412001",
+    "project_name": "心脏脉冲电场消融仪-北京化药科创-202412001"
+  },
+  {
+    "id": 643,
+    "project_code": "BB-202412002",
+    "project_name": "脉冲电场消融-洲瓴-202411016"
+  },
+  {
+    "id": 644,
+    "project_code": "202412007",
+    "project_name": "生物补片-百奥派格-202412007"
+  },
+  {
+    "id": 645,
+    "project_code": "BB-202305008",
+    "project_name": "乐普-输尿管药物球囊导管系统-BB-202305008"
+  },
+  {
+    "id": 646,
+    "project_code": "BBLZ-202209001（发补）",
+    "project_name": "（已完结）杭州神络-FAHZSL202201-植入式脊髓刺激系统- CRO奥泰康-发补"
+  },
+  {
+    "id": 647,
+    "project_code": "BB-202310040",
+    "project_name": "BB-202310040-沙砾-GT101注射液-复发或转移性宫颈癌"
+  },
+  {
+    "id": 649,
+    "project_code": "BB-202402013",
+    "project_name": "（已完结）北京华通集智-外周动脉慢性完全闭塞再通系统-BB-202402013（旧编号：BB-202109025）"
+  },
+  {
+    "id": 650,
+    "project_code": "fdfdf",
+    "project_name": "df"
+  },
+  {
+    "id": 652,
+    "project_code": "BB-202311094",
+    "project_name": "BB-202311094-爱博诺德-非球面扩景深-人工晶状体"
+  },
+  {
+    "id": 654,
+    "project_code": "202412011",
+    "project_name": "颅内药物球囊-南京友德邦-202412011"
+  },
+  {
+    "id": 656,
+    "project_code": "公共建设",
+    "project_name": "公共建设"
+  },
+  {
+    "id": 657,
+    "project_code": "等保",
+    "project_name": "等保"
+  },
+  {
+    "id": 658,
+    "project_code": "STF",
+    "project_name": "STF"
+  },
+  {
+    "id": 660,
+    "project_code": "202412009",
+    "project_name": "NeuroStellar颅内支架-上海加奇-202412009"
+  },
+  {
+    "id": 661,
+    "project_code": "122301",
+    "project_name": "统计部SD验收（SAP）-测试项目"
+  },
+  {
+    "id": 662,
+    "project_code": "PV",
+    "project_name": "PV"
+  },
+  {
+    "id": 663,
+    "project_code": "IWRS2.0",
+    "project_name": "IWRS2.0"
+  },
+  {
+    "id": 664,
+    "project_code": "EDC2.0",
+    "project_name": "EDC2.0"
+  },
+  {
+    "id": 665,
+    "project_code": "CTMS",
+    "project_name": "CTMS"
+  },
+  {
+    "id": 666,
+    "project_code": "122401",
+    "project_name": "PV部门-SD测试验收"
+  },
+  {
+    "id": 667,
+    "project_code": "BB-202405052（注册）",
+    "project_name": "（注册）上海蓝帆博元-冠脉血管内冲击波导管和冠脉血管内冲击波治疗设备-BB-202405052"
+  },
+  {
+    "id": 668,
+    "project_code": "202412002",
+    "project_name": "破口封堵器-上海形状记忆-202412002"
+  },
+  {
+    "id": 669,
+    "project_code": "202412010",
+    "project_name": "儿童近视防控框架镜单光镜-日本HOYA-202412010"
+  },
+  {
+    "id": 670,
+    "project_code": "LSG-202412014",
+    "project_name": "经导管左心耳结扎套装和可调弯输送鞘用于非瓣膜性心房颤动患者左心耳闭合的探索性临床研究"
+  },
+  {
+    "id": 671,
+    "project_code": "BB-202103006（确证）",
+    "project_name": "上海以心-MitraFix® 经导管人工二尖瓣系统-重度二尖瓣反流-BB202103006 - 确证"
+  },
+  {
+    "id": 672,
+    "project_code": "BB-202103006（FIM）",
+    "project_name": "上海以心-MitraFix® 经导管人工二尖瓣系统-重度二尖瓣反流-BB202103006 - FIM"
+  },
+  {
+    "id": 673,
+    "project_code": "BX-XSL-01",
+    "project_name": "一项评估“欣速霖”在糖尿病患者中使用的安全性、营养充足性和临床效果的随机、开放、对照临床试验"
+  },
+  {
+    "id": 674,
+    "project_code": "BBDE-DI2020022",
+    "project_name": "杭州唯强-单内嵌分支覆膜支架-左锁骨下动脉的Stanford B型夹层-BBDE-DI2020022"
+  },
+  {
+    "id": 675,
+    "project_code": "BB-202203056",
+    "project_name": "苏州杰成- J-Valve 经血管主动脉瓣膜系统-主动脉瓣狭窄-BB202203056"
+  },
+  {
+    "id": 676,
+    "project_code": "BX-CNS2301",
+    "project_name": "一项评价经皮心肌内室间隔消融系统治疗梗阻性肥厚型心肌病的有效性、安全性的前瞻性、单中心、单组临床研究"
+  },
+  {
+    "id": 677,
+    "project_code": "BB-202202022",
+    "project_name": "凯德诺-APERTO紫杉醇-高压分流球囊扩张导管-BB202202022"
+  },
+  {
+    "id": 678,
+    "project_code": "BB-202405030",
+    "project_name": "申淇- 经导管二尖瓣-二尖瓣反流（FMR）-BB-202405030"
+  },
+  {
+    "id": 679,
+    "project_code": "BB-202110007",
+    "project_name": "药物涂层支架与内科药物治疗预防颅内动脉粥样硬化狭窄卒中复发研究"
+  },
+  {
+    "id": 680,
+    "project_code": "BX-002",
+    "project_name": "晶状体内晚期糖基化终末产物(AGEs)在糖尿病及并发肾病的应用研究"
+  },
+  {
+    "id": 681,
+    "project_code": "BB-202110011",
+    "project_name": "上海睿刀（上海诺生 ）-复合陡脉冲治疗设备-BB-202110011"
+  },
+  {
+    "id": 682,
+    "project_code": "BBDE-DS2020037",
+    "project_name": "元心科技-铁基可吸收支架系统-肺动脉狭窄疾病安全性-BBDE-DS2020037"
+  },
+  {
+    "id": 683,
+    "project_code": "BB-202203011",
+    "project_name": "北京博辉瑞进-不同疝补片用于腹腔镜下食道裂孔疝修补-BB-202203011"
+  },
+  {
+    "id": 684,
+    "project_code": "BBDE-D2018069",
+    "project_name": "武汉大学人民医院-左心耳封堵器系统真实世界-BBDE-D2018069"
+  },
+  {
+    "id": 685,
+    "project_code": "BB-202306056",
+    "project_name": "四川兴泰普乐-透明质酸钠凝胶（二代童颜针）-矫正中面部容量缺失和/或中面部轮廓缺陷-BB-202306056"
+  },
+  {
+    "id": 686,
+    "project_code": "BB-202308058",
+    "project_name": "成都米戈思-青光眼引流管-BB-202308058"
+  },
+  {
+    "id": 688,
+    "project_code": "BBDG-DSI2019054",
+    "project_name": "北京卓越未来-参附注射液对急性ST段抬高心肌梗死患者直接PCI术后再灌注损伤-BBDG-DSI2019054"
+  },
+  {
+    "id": 692,
+    "project_code": "202412012",
+    "project_name": "超声造影注射系统-无忧跳动-202412012"
+  },
+  {
+    "id": 694,
+    "project_code": "BB-202309010",
+    "project_name": "润辉生物-透明质酸钠复合溶液-BB-202309010"
+  },
+  {
+    "id": 695,
+    "project_code": "202412020",
+    "project_name": "颈动脉支架系统单组-苏州中天-202412020"
+  },
+  {
+    "id": 696,
+    "project_code": "202412013",
+    "project_name": "胶原蛋白注射液水光针-深圳迈捷-202412013"
+  },
+  {
+    "id": 697,
+    "project_code": "202412023",
+    "project_name": "介入人工生物心脏瓣膜-苏州杰成-202412023"
+  },
+  {
+    "id": 698,
+    "project_code": "202412017",
+    "project_name": "心电分析软件-麦迪克斯-202412017"
+  },
+  {
+    "id": 700,
+    "project_code": "BB-202307013",
+    "project_name": "（已完结）健民药业-牛黄小儿退热贴治-BB-202307013"
+  },
+  {
+    "id": 701,
+    "project_code": "BB-202205052（发补）",
+    "project_name": "评价沙美特罗替卡松粉-（补充分析）BB202205052"
+  },
+  {
+    "id": 702,
+    "project_code": "202411008",
+    "project_name": "（已完结）归创通桥-境外数据处理MAPPING-CONNECTII-202411008"
+  },
+  {
+    "id": 703,
+    "project_code": "BBLZ-202201002-1（第二次发补）",
+    "project_name": "（已完成）（第二次发补）上海凌仕-介入手术系统辅助系统-经皮冠状动脉介入-BB-202501002BC"
+  },
+  {
+    "id": 704,
+    "project_code": "202412026",
+    "project_name": "VC005片-江苏威凯尔-202412026"
+  },
+  {
+    "id": 706,
+    "project_code": "BD2024Q4043",
+    "project_name": "BD2024Q4043-BRAVO-小檗碱"
+  },
+  {
+    "id": 708,
+    "project_code": "BD2024Q4041",
+    "project_name": "BD2024Q4041-绿叶制药-盐酸托鲁地文拉法辛缓释片"
+  },
+  {
+    "id": 709,
+    "project_code": "HJJ001",
+    "project_name": "1月7日-复测"
+  },
+  {
+    "id": 710,
+    "project_code": "202412004",
+    "project_name": "（已通知终止）胶原蛋白冻干纤维口周纹-爱美客-202412004"
+  },
+  {
+    "id": 711,
+    "project_code": "LSG-202501002",
+    "project_name": "FAD脱细胞真皮基质"
+  },
+  {
+    "id": 712,
+    "project_code": "LSG-202501001",
+    "project_name": "PFO 卵圆孔未闭"
+  },
+  {
+    "id": 713,
+    "project_code": "BD2024Q2021",
+    "project_name": "BD2024Q2021-先健科技-胸腹主动脉项目（发补）"
+  },
+  {
+    "id": 718,
+    "project_code": "0112",
+    "project_name": "本维莫德乳膏治疗轻中度寻常型银屑病有效性与安全性： 再次治疗、多中心、随机、双盲、安慰剂对照临床研究"
+  },
+  {
+    "id": 719,
+    "project_code": "202410017",
+    "project_name": "苏州瑞济诺-评价可吸收疝修补生物补片-202410017"
+  },
+  {
+    "id": 721,
+    "project_code": "0114",
+    "project_name": "医疗器械临床试验"
+  },
+  {
+    "id": 722,
+    "project_code": "011402",
+    "project_name": "医疗器械/体外诊断试剂临床试验"
+  },
+  {
+    "id": 723,
+    "project_code": "BB-202501021（旧项目号202501001）",
+    "project_name": "注射用羟基磷酸钙透明质酸钠-上海摩漾-202501001"
+  },
+  {
+    "id": 725,
+    "project_code": "BB-202110004（发补）",
+    "project_name": "（已完结）发补-乐普-验证药物涂层外周球囊导管-腘下动脉狭窄-BB202110004"
+  },
+  {
+    "id": 726,
+    "project_code": "LPCCM-2023",
+    "project_name": "CCM项目"
+  },
+  {
+    "id": 727,
+    "project_code": "202501004",
+    "project_name": "INR101注射液前列腺癌初治-云核医药-202501004"
+  },
+  {
+    "id": 728,
+    "project_code": "202501003",
+    "project_name": "INR101注射液前列腺癌复发-云核医药-202501003"
+  },
+  {
+    "id": 730,
+    "project_code": "BB-202501010",
+    "project_name": "液态栓塞系统-艾柯医疗-BB-202501010"
+  },
+  {
+    "id": 731,
+    "project_code": "202412003",
+    "project_name": "聚对二氧环己酮（木偶纹）-东方美客-202412003"
+  },
+  {
+    "id": 732,
+    "project_code": "1",
+    "project_name": "多中心、随机对照、非劣效研究评价经导管卵圆孔未闭缝合器系统 的安全性和有效性临床试验"
+  },
+  {
+    "id": 733,
+    "project_code": "012001",
+    "project_name": "催款节点测试"
+  },
+  {
+    "id": 735,
+    "project_code": "BB-202205059",
+    "project_name": "（已完结）补充分析-济南格莱威-含利多卡因注射用透明质酸钠溶液-改善全面部皮肤状态-BB-202205059"
+  },
+  {
+    "id": 741,
+    "project_code": "PUSH-dmvc",
+    "project_name": "PulveClip TM经导管二尖瓣夹及输送系统用于治疗中重度、重度退行性二尖瓣反流（DMR）的前瞻性、多中心、单组目标值临床研究"
+  },
+  {
+    "id": 742,
+    "project_code": "202408004",
+    "project_name": "武汉微新坦-微创心肌切除系统-202408004"
+  },
+  {
+    "id": 745,
+    "project_code": "202412022",
+    "project_name": "来瑞特韦片RWS-广东众生睿创-202412022"
+  },
+  {
+    "id": 746,
+    "project_code": "BB-202501014",
+    "project_name": "胶原蛋白冻干纤维-爱美客- BB-202501014"
+  },
+  {
+    "id": 747,
+    "project_code": "012201",
+    "project_name": "监查"
+  },
+  {
+    "id": 748,
+    "project_code": "0122011",
+    "project_name": "测试012201"
+  },
+  {
+    "id": 758,
+    "project_code": "BB-202501005",
+    "project_name": "经尿道扩张药物球囊导管系统-青岛博泰- BB-202501005"
+  },
+  {
+    "id": 759,
+    "project_code": "BB-202401108",
+    "project_name": "武汉联影-（胸腔）腹腔镜机器人15例- BB202401108"
+  },
+  {
+    "id": 760,
+    "project_code": "哈哈",
+    "project_name": "2月7日项目"
+  },
+  {
+    "id": 761,
+    "project_code": "BD2024Q1010",
+    "project_name": "BD2024Q1010-杭州中美华东-他克莫司（补充分析）"
+  },
+  {
+    "id": 764,
+    "project_code": "YM-202501001",
+    "project_name": "C-Wave血管内冲击波系统-苏州中荟-YM-202501001"
+  },
+  {
+    "id": 765,
+    "project_code": "BB-202502005",
+    "project_name": "左旋乳酸鱼尾纹-爱美客-BB-202502005"
+  },
+  {
+    "id": 766,
+    "project_code": "BB-202506029",
+    "project_name": "亚精胺交联透明质酸钠凝胶-爱美客-BB-202506029"
+  },
+  {
+    "id": 768,
+    "project_code": "202410004",
+    "project_name": "上海神玑-神经外科手术磁导航系统 - 202410004"
+  },
+  {
+    "id": 769,
+    "project_code": "202411009",
+    "project_name": "归创通桥-境外数据处理MAPPING-INSIGHT-202411009"
+  },
+  {
+    "id": 770,
+    "project_code": "BD2025Q1045",
+    "project_name": "赛克赛斯-明胶海绵颗粒栓塞剂"
+  },
+  {
+    "id": 772,
+    "project_code": "BB-202405052（随访）",
+    "project_name": "（随访）上海蓝帆博元-冠脉血管内冲击波导管和冠脉血管内冲击波治疗设备-BB-202405052"
+  },
+  {
+    "id": 774,
+    "project_code": "0218",
+    "project_name": "帕母医疗临床稽查"
+  },
+  {
+    "id": 775,
+    "project_code": "20230101",
+    "project_name": "评价可吸收明胶纤维止血膜用于手术患者止血的有效性和安全性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 776,
+    "project_code": "20250219001",
+    "project_name": "合同SD测试项目"
+  },
+  {
+    "id": 779,
+    "project_code": "BB-202502018",
+    "project_name": "评价硬性透气角膜接触镜配戴者使用接触镜润滑液有效性及安全性的前瞻性、多中心、开放、随机对照、非劣效临床研究"
+  },
+  {
+    "id": 782,
+    "project_code": "BB-202504008（颏下脂肪评分量表）",
+    "project_name": "（已完结）去氧胆酸一期-北京诺博特-BB-202504008（颏下脂肪评分量表）"
+  },
+  {
+    "id": 783,
+    "project_code": "BB-202504008",
+    "project_name": "去氧胆酸一期-北京诺博特-BB-202504008"
+  },
+  {
+    "id": 784,
+    "project_code": "BB-202504010",
+    "project_name": "重组人透明质酸酶注射液-北京诺博特-BB-202504010"
+  },
+  {
+    "id": 785,
+    "project_code": "BB-202504009",
+    "project_name": "司美格鲁肽注射液-北京诺博特-BB-202504009"
+  },
+  {
+    "id": 786,
+    "project_code": "BD2023Q3007",
+    "project_name": "BD2023Q3007-西安眼得乐-交联聚烯烃非球面人工晶状体"
+  },
+  {
+    "id": 793,
+    "project_code": "BB-202502003",
+    "project_name": "便携式彩色超声诊断仪-深圳睿心-BB-202502003"
+  },
+  {
+    "id": 794,
+    "project_code": "BB-202502020",
+    "project_name": "JT1801-华北制药-BB-202502020"
+  },
+  {
+    "id": 796,
+    "project_code": "11111",
+    "project_name": "111"
+  },
+  {
+    "id": 797,
+    "project_code": "BB-202502002",
+    "project_name": "F182112-山东新时代-BB-202502002"
+  },
+  {
+    "id": 798,
+    "project_code": "BB-202501020",
+    "project_name": "明胶海绵栓塞微球-杰诺医学-BB-202501020"
+  },
+  {
+    "id": 799,
+    "project_code": "BB-202502019",
+    "project_name": "注射用细胞外基质-创立科创-BB-202502019（暂停中）"
+  },
+  {
+    "id": 802,
+    "project_code": "BD2025Q1044",
+    "project_name": "BD2025Q1044-鲁南-立他司特滴眼液-3期"
+  },
+  {
+    "id": 804,
+    "project_code": "BB-202110005、BB-202110006",
+    "project_name": "盛恩（北京）-验证复合羊膜凝胶-慢性创面-BB202110005"
+  },
+  {
+    "id": 805,
+    "project_code": "BB-202502023",
+    "project_name": "洗脱支架系统-山东华安生物-BB-202502023"
+  },
+  {
+    "id": 812,
+    "project_code": "BB-202502026",
+    "project_name": "注射用细胞外基质眶下凹陷-创立科创-BB-202502026（暂停中）"
+  },
+  {
+    "id": 815,
+    "project_code": "BB-202502017",
+    "project_name": "ms-RDN 上市后真实世界研究-苏州信迈-BB-202502017"
+  },
+  {
+    "id": 816,
+    "project_code": "BB-202502015",
+    "project_name": "主动脉覆膜支架-昌明生物-BB-202502015"
+  },
+  {
+    "id": 817,
+    "project_code": "BB-202502008",
+    "project_name": "HAIC肝癌回顾-卫材- BB-202502008"
+  },
+  {
+    "id": 818,
+    "project_code": "BB-202502028",
+    "project_name": "Xinsorb生物可吸收支架-山东华安-BB-202502028"
+  },
+  {
+    "id": 825,
+    "project_code": "EB/PMCF(CN)-AM2UH-01",
+    "project_name": "非球面衍射型多焦人工晶状体用于成年白内障患者视力矫正的有效性和安全性评价"
+  },
+  {
+    "id": 827,
+    "project_code": "202412030",
+    "project_name": "杭州心畅-MuguetATM经导管主动脉瓣膜治疗-重度主动脉瓣狭窄-BB202205045 （补充协议：经导管主动脉瓣膜-杭州心畅-BB-202412028）"
+  },
+  {
+    "id": 829,
+    "project_code": "[新]001",
+    "project_name": "[新]非项目工时"
+  },
+  {
+    "id": 832,
+    "project_code": "BD2024Q1002",
+    "project_name": "BD2024Q1002-石药-丁苯酞软胶囊III期"
+  },
+  {
+    "id": 834,
+    "project_code": "BB-202201046（BB-202201048-确认SA）",
+    "project_name": "宁波健世-JensClip 经导管瓣膜夹-二尖瓣反流-BB-202201048（确证SA）"
+  },
+  {
+    "id": 838,
+    "project_code": "SJ-202406068（暂无商务单）",
+    "project_name": "卡介苗-安徽智飞-BB-202502032（暂无商务单）"
+  },
+  {
+    "id": 840,
+    "project_code": "[新]BBLC-202503002",
+    "project_name": "[新]验证抗栓塞脑保护装置、抗栓塞脑保护装置输送系统、一次性使用 调弯器联合用于介入手术过程中容纳和移除栓塞物质的安全性和 有效性的前瞻性、多中心、随机、对照临床试验"
+  },
+  {
+    "id": 841,
+    "project_code": "[新]BBLC-2024011",
+    "project_name": "[新] [177Lu]Lu-PSMA-137 在转移性去势抵抗前列腺癌患者的药代动力学、安全性、耐受性和 有效性临床研究"
+  },
+  {
+    "id": 842,
+    "project_code": "[新]LC2024007",
+    "project_name": "[新]高敏肌钙蛋白T检测试剂盒(电化学发光法)临床试验"
+  },
+  {
+    "id": 843,
+    "project_code": "[新]BBLC-202503003",
+    "project_name": "[新]评价一次性血管内超声消融导管及超声消融仪治疗原发性高血压的安全性和有效性的前瞻性、多中心、盲法、随机对照临床试验"
+  },
+  {
+    "id": 844,
+    "project_code": "[新]BBLC-202502002",
+    "project_name": "[新]评价三焦非球面丙烯酸酯人工晶状体 (Triva-aA88550)用于年龄相关性 白内障摘除联合后房型人工晶状体植入术的安全性和有效性的前瞻性、多 中心、随机、开放、阳性对照、非劣效临床试验"
+  },
+  {
+    "id": 845,
+    "project_code": "[新]LC2024001",
+    "project_name": "[新]评价经导管主动脉瓣膜置换系统治疗主动脉瓣反流安全性和有效性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 846,
+    "project_code": "[新LC2025002",
+    "project_name": "[新]航天长峰ECMO系统用于提供体外心肺支持辅助的安全性和有效性的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 847,
+    "project_code": "[新]BBLC-2025002",
+    "project_name": "[新]一项前瞻性、多中心、非随机、开放、自身对照、配对设计的临床 试验，评价无创血糖仪相对于实验检测系统在糖尿病患者中测定血 糖的有效性及安全性"
+  },
+  {
+    "id": 848,
+    "project_code": "[新]LC2025007",
+    "project_name": "[新]经导管主动脉瓣膜系统(Venus-PowerX)治疗重度主动脉瓣狭窄的关键性临床研究(PREVAILS研究"
+  },
+  {
+    "id": 849,
+    "project_code": "[新]青岛博泰-BBLC-202501003",
+    "project_name": "[新]一次性使用无菌经尿道扩张药物球囊导管系统用于良性前列腺增生症手术治疗时的有效性及安全性临床试验"
+  },
+  {
+    "id": 850,
+    "project_code": "[新]LC2025006",
+    "project_name": "[新]评价血管内冲击波治疗设备联合冠脉冲击波球囊导管用于预处理冠脉钙化病变的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 851,
+    "project_code": "[新]LC2025005",
+    "project_name": "[新]心脏脉冲电场消融仪、一次性使用磁定位压力监测脉冲电场消融导管配合使用治疗室性心律失常的安全性和有效性的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 852,
+    "project_code": "BB-202502004",
+    "project_name": "胃内占位球囊-杭州糖吉-BB-202502004"
+  },
+  {
+    "id": 853,
+    "project_code": "[新]暂无",
+    "project_name": "[新]脊髓电刺激治疗糖尿病足的有效性和安全性临床试验"
+  },
+  {
+    "id": 854,
+    "project_code": "[新]BBLC-2025001",
+    "project_name": "[新]\"北脑一号\"智能脑机系统:基于ECoG的柔性全植入式脑机接口系统用于运动和交流重建"
+  },
+  {
+    "id": 855,
+    "project_code": "[新]LC2025008",
+    "project_name": "[新]前瞻性、多中心、单组目标值法评价Myval经导管心脏辦膜系统在症状性的重度主动脉瓣狭窄患者中的安全性和有效性临床研究(Mval中国研究)"
+  },
+  {
+    "id": 856,
+    "project_code": "[新]BBLC-2024003",
+    "project_name": "[新]非球面衍射型多焦人工晶状体用于成年白内障患者视力矫正的有效性和安全性评价"
+  },
+  {
+    "id": 857,
+    "project_code": "[新]LC2024003",
+    "project_name": "[新]评价可吸收明胶纤维止血膜用于手术患者止血的有效性和安全性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 858,
+    "project_code": "[新]BBLC-2024013",
+    "project_name": "[新]渐变焦设计软性亲水接触镜用于儿童青少年视力矫正和近视防控的安全性、有效性、适应性研究"
+  },
+  {
+    "id": 859,
+    "project_code": "[新]BBLC-2024015",
+    "project_name": "[新]评价一次性可降解钉痔上黏膜切除装置用于齿状线上黏膜选择性切除的有效性和安全性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 860,
+    "project_code": "[新]LC2024008",
+    "project_name": "[新]PuiveClip TM经导管二尖辨夹及输送系统用于治疗中重度、重度退行性二尖辦反流(DMR)的前瞻性、多中心、单组目标值临床研究"
+  },
+  {
+    "id": 862,
+    "project_code": "[新]LC2024002",
+    "project_name": "[新]评价Neoblazar 经导管三尖辦夹合器及输送系统治疗重度功能性二尖辦反流的安全性和有效性的前瞻性、多中心、随机对照设计的临床试验"
+  },
+  {
+    "id": 863,
+    "project_code": "[新]LC2024006",
+    "project_name": "[新]沛嘉-HighLife二尖瓣-23CSP001"
+  },
+  {
+    "id": 864,
+    "project_code": "[新]NA",
+    "project_name": "[新]比较VAG和VA方案治疗老年急性系白血病的多中心、前瞻性、随机对照临床研究"
+  },
+  {
+    "id": 865,
+    "project_code": "[新]LC2024009",
+    "project_name": "[新]急性缺血性脑卒中静脉溶栓后早期抗血小板治疗"
+  },
+  {
+    "id": 866,
+    "project_code": "[新]LC2024009.",
+    "project_name": "[新]机械取栓联合远隔缺血适应治疗急性缺血性卒中的安全性和有效性研究:前瞻性、多中心、随机对照、开放标签、终点盲法的临床研究"
+  },
+  {
+    "id": 867,
+    "project_code": "[新]Lung- AI3D-002",
+    "project_name": "[新]人工智能三维虚拟成像在胸外科诊疗实践中的应用效果评价:一项前瞻性，多中心，多阅片者多病例(MRMC)，配对设计临床研究"
+  },
+  {
+    "id": 868,
+    "project_code": "[新]LC2025001",
+    "project_name": "[新]北三I期-维亚臻项目-VSA012-1001"
+  },
+  {
+    "id": 869,
+    "project_code": "[新]BBLC-2024009",
+    "project_name": "[新]上海先博-SNC109注射液-SNC-109-102"
+  },
+  {
+    "id": 870,
+    "project_code": "[新]BBLC-2024001+002",
+    "project_name": "[新]广东中昊-本维莫德乳膏特应性皮炎-TJ-BWMD-2021"
+  },
+  {
+    "id": 871,
+    "project_code": "[新]LC2024004",
+    "project_name": "[新]健世-经静脉三尖瓣-CP-TVS02-C2401"
+  },
+  {
+    "id": 872,
+    "project_code": "[新]BBLC-2024006",
+    "project_name": "[新]阿普米司特片（欧泰乐）治疗中国银屑病患者疗效及安全性在真实世界中的多中心、前瞻性、观察性研究"
+  },
+  {
+    "id": 873,
+    "project_code": "[新]LC2025004",
+    "project_name": "[新]北三I期-昆药KPC000154片-KPC000154-C101"
+  },
+  {
+    "id": 874,
+    "project_code": "[新]LC2024010",
+    "project_name": "[新]北三I期-HTD1801-HTD1801.PCT108"
+  },
+  {
+    "id": 875,
+    "project_code": "[新]STSP-0902-01-001",
+    "project_name": "[新]北三I期- 舒泰神STSP-0902注射液-STSP-0902-01-001"
+  },
+  {
+    "id": 876,
+    "project_code": "[新]SYH2053-001",
+    "project_name": "[新]北三I期-石药 SYH2053 注射液-SYH2053-001"
+  },
+  {
+    "id": 877,
+    "project_code": "[新] BBLC-202503007",
+    "project_name": "[新]注射用IMM2510联合化疗一线治疗非小细胞肺癌或三阴性乳腺癌- IMM2510-003"
+  },
+  {
+    "id": 878,
+    "project_code": "[新]BBLC-2024016",
+    "project_name": "[新]宣肺败毒颗粒治疗流感的有效性和安全性的前瞻性、多中心、随机 对照临床研究-XFBD-JL-001"
+  },
+  {
+    "id": 879,
+    "project_code": "[新]000000",
+    "project_name": "[新]-非项目工时填报-王宇组"
+  },
+  {
+    "id": 880,
+    "project_code": "[新]BBLC-2024004",
+    "project_name": "[新]北三I期-HS-1051项目-HS-10511-101"
+  },
+  {
+    "id": 881,
+    "project_code": "[新]BBLC-2024005",
+    "project_name": "[新]北三I期-JMKX001899片项目-JY-JM1899-106"
+  },
+  {
+    "id": 882,
+    "project_code": "[新]LC2024005",
+    "project_name": "[新]健世-经导管人工三尖瓣项目-LT-2019-01"
+  },
+  {
+    "id": 883,
+    "project_code": "BB-202206039",
+    "project_name": "北京创立科创-注射用透明质酸钠溶液-改善皮肤状态-BB202206047"
+  },
+  {
+    "id": 886,
+    "project_code": "LSG-202503001",
+    "project_name": "注射用透明质酸钠复合溶液用于纠正颈部中重度皱纹有效性和安全性的多中心、随机、平行对照临床试验"
+  },
+  {
+    "id": 887,
+    "project_code": "BB-202309025",
+    "project_name": "LNF1802-山东新时代-BB-202309025"
+  },
+  {
+    "id": 890,
+    "project_code": "BB-202209004",
+    "project_name": "（已完结）珠海溪谷-双氧护理液-触镜配-BB-202209004"
+  },
+  {
+    "id": 891,
+    "project_code": "BB-202203046（发补）",
+    "project_name": "（发补）无锡蕾明视康-角膜塑形用硬性透气接触镜-矫正近视性屈光不正-BB202203046"
+  },
+  {
+    "id": 892,
+    "project_code": "202412029",
+    "project_name": "左旋乳酸乙二醇-改善额部-爱美客-202412029"
+  },
+  {
+    "id": 893,
+    "project_code": "202411013",
+    "project_name": "XZ157-山东新时代-202411013"
+  },
+  {
+    "id": 894,
+    "project_code": "030701",
+    "project_name": "030701"
+  },
+  {
+    "id": 895,
+    "project_code": "BB-202503007",
+    "project_name": "颅内支架系统-利兰生物-BB-202503007"
+  },
+  {
+    "id": 896,
+    "project_code": "1898941886740054016",
+    "project_name": "【售前】1898941886740054017"
+  },
+  {
+    "id": 897,
+    "project_code": "1898944403611860992",
+    "project_name": "【售前】1898944403611860993"
+  },
+  {
+    "id": 898,
+    "project_code": "BB-202503011（从BB-202503003变更为BB-202503011）",
+    "project_name": "flowsaver同品种CER-即通医疗-BB-202503011"
+  },
+  {
+    "id": 899,
+    "project_code": "1898958242923429888",
+    "project_name": "【售前】1898958242923429889"
+  },
+  {
+    "id": 900,
+    "project_code": "BB-202208023",
+    "project_name": "输卵管栓塞系统-齐育-BB-202208023"
+  },
+  {
+    "id": 901,
+    "project_code": "BB-202502031",
+    "project_name": "透明质酸额部皱纹-亦度正康-BB-202502031"
+  },
+  {
+    "id": 903,
+    "project_code": "fdfNO",
+    "project_name": "小爱"
+  },
+  {
+    "id": 904,
+    "project_code": "BX-202503001",
+    "project_name": "明胶海绵颗粒栓塞剂用于恶性肿瘤经动脉化疗栓塞治疗的随机、对照、单盲、多中心临床试验"
+  },
+  {
+    "id": 906,
+    "project_code": "1899342025195536384",
+    "project_name": "【售前】1899342025195536385"
+  },
+  {
+    "id": 907,
+    "project_code": "1899343279934160896",
+    "project_name": "【售前】1899343279934160897"
+  },
+  {
+    "id": 908,
+    "project_code": "1899350831010955264",
+    "project_name": "【售前】1899350831010955265"
+  },
+  {
+    "id": 912,
+    "project_code": "1899660371237552128",
+    "project_name": "【售前】1899660371237552129"
+  },
+  {
+    "id": 913,
+    "project_code": "1899696860960931840",
+    "project_name": "【售前】1899696860960931841"
+  },
+  {
+    "id": 914,
+    "project_code": "1899988784418668544",
+    "project_name": "【售前】1899988784418668545"
+  },
+  {
+    "id": 915,
+    "project_code": "1900002624606846976",
+    "project_name": "【售前】1900002624606846977"
+  },
+  {
+    "id": 917,
+    "project_code": "BB-202503006",
+    "project_name": "胸腹部脏器穿刺路径规划系统-海杰亚-BB-202503006"
+  },
+  {
+    "id": 919,
+    "project_code": "BB-202205059/202403017（暂无合同）",
+    "project_name": "（已完结）济南格莱威-利多卡因-合并分析（暂无合同）"
+  },
+  {
+    "id": 924,
+    "project_code": "BB-202404049",
+    "project_name": "深圳市纬康医疗-经颈动脉封堵转流系统-确证-BB202404049"
+  },
+  {
+    "id": 926,
+    "project_code": "BB-202503008",
+    "project_name": "颅内动脉瘤辅助评估软件-强联智创-BB-202503008"
+  },
+  {
+    "id": 927,
+    "project_code": "1900755082887065600",
+    "project_name": "【售前】1900755082887065601"
+  },
+  {
+    "id": 929,
+    "project_code": "202411020",
+    "project_name": "心房分流器-合源医疗-202411020"
+  },
+  {
+    "id": 930,
+    "project_code": "BB-202503004",
+    "project_name": "冠脉的冲击波球囊-广州博迈-BB-202503004"
+  },
+  {
+    "id": 931,
+    "project_code": "1901820858603696128",
+    "project_name": "【售前】1901820858603696129"
+  },
+  {
+    "id": 932,
+    "project_code": "1901828405297442816",
+    "project_name": "【售前】1901828405297442817"
+  },
+  {
+    "id": 934,
+    "project_code": "BB-202203047（单组）",
+    "project_name": "无锡蕾明视康-后房型屈光晶状体-单组"
+  },
+  {
+    "id": 936,
+    "project_code": "BB-202504014",
+    "project_name": "前瞻性、多中心、单组目标值法评价主动脉弓单分支覆膜支架系统治疗累及主动脉弓部主动脉夹层安全性和有效性的临床研究"
+  },
+  {
+    "id": 937,
+    "project_code": "BB-202503005",
+    "project_name": "⼈⼯晶状体-郑州耐视-BB-202503005"
+  },
+  {
+    "id": 941,
+    "project_code": "BB-202503015",
+    "project_name": "陶瓷牙种植体系统-北京瑞瓷-BB-202503015"
+  },
+  {
+    "id": 942,
+    "project_code": "BB-202502025",
+    "project_name": "氢氧机治疗仪-北京协和-BB-202503029"
+  },
+  {
+    "id": 943,
+    "project_code": "[新]LC2025009",
+    "project_name": "[新]YH01注射液膀胱灌注用于卡介苗（BCG）灌注治疗无效或失 败的中高危非肌层浸润性膀胱癌（NMIBC）患者的多中心的 Ⅱ 期临床试验"
+  },
+  {
+    "id": 944,
+    "project_code": "[新]BBLC-202502001",
+    "project_name": "[新]一项在重度嗜酸性粒细胞性哮喘受试者中评估口服 dexpramipexole 治疗 52 周的有效性、安全性和耐受性的随 机、双盲、安慰剂对照、平行组研究"
+  },
+  {
+    "id": 947,
+    "project_code": "[新]-乐普-冠脉灌注系统-LPCDIS-2022",
+    "project_name": "[新]评价冠状动脉雷帕霉素药物灌注系统治疗冠状动脉狭窄的安全性和有效性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 948,
+    "project_code": "BB-202503019",
+    "project_name": "聚左旋乳酸面部填充剂-四川迈可隆-BB-202503019"
+  },
+  {
+    "id": 949,
+    "project_code": "BB-202503014",
+    "project_name": "肺结节CT影像辅助检测软件-科亚医疗-BB-202503014"
+  },
+  {
+    "id": 950,
+    "project_code": "BB-202308012",
+    "project_name": "北京精诚-重组人神经生长因子（ZX1305）注射液-青光眼-BB202308012"
+  },
+  {
+    "id": 951,
+    "project_code": "BD2025Q1048",
+    "project_name": "BD2025Q1048-华科精准-转移瘤"
+  },
+  {
+    "id": 953,
+    "project_code": "BD2025Q1049",
+    "project_name": "BD2025Q1049-神遁医疗-栓塞弹簧圈（DMC）"
+  },
+  {
+    "id": 954,
+    "project_code": "BB-202503020",
+    "project_name": "乳腺结节超声辅助诊断软件-奥泰康-BB-202503020"
+  },
+  {
+    "id": 955,
+    "project_code": "BB-202503022",
+    "project_name": "妇科术后屏障凝胶-常州百瑞吉-BB-202503022"
+  },
+  {
+    "id": 956,
+    "project_code": "XSL-01",
+    "project_name": "一项评估“欣速霖”在糖尿病患者中使用的安全性、营养充足性和临床效果的随机、开放、对照临床试验"
+  },
+  {
+    "id": 957,
+    "project_code": "20250330-001",
+    "project_name": "回归-20250330"
+  },
+  {
+    "id": 958,
+    "project_code": "fdf",
+    "project_name": "0330"
+  },
+  {
+    "id": 959,
+    "project_code": "222",
+    "project_name": "pp测试项目"
+  },
+  {
+    "id": 966,
+    "project_code": "fdf001",
+    "project_name": "复测"
+  },
+  {
+    "id": 969,
+    "project_code": "20250331001",
+    "project_name": "回归-20250331"
+  },
+  {
+    "id": 970,
+    "project_code": "YTDS/JS-QD-LC",
+    "project_name": "胶原蛋白植入剂纠正中重度鼻唇沟皱纹有效性及安全性的多中心、随机、盲法评价、 阳性对照、非劣效性临床研究"
+  },
+  {
+    "id": 974,
+    "project_code": "BB-202503023",
+    "project_name": "支气管内活瓣-北京卡迪泰-BB-202503023"
+  },
+  {
+    "id": 975,
+    "project_code": "202412016（IIa显性白蛋白尿）",
+    "project_name": "玉蚕颗粒（IIa+IIb）两项目-武汉人福-202412016（IIa显性白蛋白尿）"
+  },
+  {
+    "id": 976,
+    "project_code": "202412016（IIb微量白蛋白尿）",
+    "project_name": "玉蚕颗粒（IIa+IIb）两项目-武汉人福-202412016（IIb微量白蛋白尿）"
+  },
+  {
+    "id": 977,
+    "project_code": "BB-202503027",
+    "project_name": "神经外科电疗仪-广州析芒-BB-202503027"
+  },
+  {
+    "id": 978,
+    "project_code": "BB-202304035",
+    "project_name": "广州美央-微射流治疗系统-眼周皱纹-BB-202304035"
+  },
+  {
+    "id": 979,
+    "project_code": "LSG-202502001",
+    "project_name": "评价一次性使用温控微波消融导管用于治疗下肢静脉曲张的安全性和有效性的前瞻性、单中心、探索性临床试验"
+  },
+  {
+    "id": 980,
+    "project_code": "fd",
+    "project_name": "复测0402"
+  },
+  {
+    "id": 981,
+    "project_code": "[新]STSP-0902-01-002",
+    "project_name": "[新]北三I期-多剂量STSP-0902注射液-STSP-0902-01-002"
+  },
+  {
+    "id": 982,
+    "project_code": "BD2025Q2050",
+    "project_name": "BD2025Q2050-爱美客-硬脑（脊）膜补片"
+  },
+  {
+    "id": 983,
+    "project_code": "BB-202503012",
+    "project_name": "F182112-山东新时代-BB-202503012"
+  },
+  {
+    "id": 984,
+    "project_code": "BB-202112008（发补）",
+    "project_name": "（已完结）江苏畅医达-颅内支架系统-颅内动脉瘤-BB202112008（发补）"
+  },
+  {
+    "id": 985,
+    "project_code": "测试-202412022",
+    "project_name": "测试-来瑞特韦片RWS-广东众生睿创"
+  },
+  {
+    "id": 988,
+    "project_code": "BB-202503013",
+    "project_name": "佐米曲普坦片空腹等效性-山东新时代-BB-202503013"
+  },
+  {
+    "id": 990,
+    "project_code": "BB-202503010",
+    "project_name": "美阿沙坦钾片-山东新时代-BB-202503010"
+  },
+  {
+    "id": 993,
+    "project_code": "BB-202307058",
+    "project_name": "山东新时代-LNF1901-BB-202307058"
+  },
+  {
+    "id": 995,
+    "project_code": "BB-202504011",
+    "project_name": "术中支架-江苏百优达-BB-202504011"
+  },
+  {
+    "id": 997,
+    "project_code": "BB-202203032（随访）",
+    "project_name": "爱美客-纤维素凝胶-颞部凹陷-BB-202203032（随访）"
+  },
+  {
+    "id": 998,
+    "project_code": "BLSS202403",
+    "project_name": "[新]评价可吸收止血凝胶用于术中辅助止血安全性和有效性的前瞻性、多中心、随机、平行对照、非劣效性临床研究"
+  },
+  {
+    "id": 1002,
+    "project_code": "[新]BBLC-202502003",
+    "project_name": "[新]评价云南白药胶囊联合常规疗法治疗溃疡性结肠炎的有效性及安全性的随 机对照研究"
+  },
+  {
+    "id": 1004,
+    "project_code": "BB-202503024",
+    "project_name": "欣可丽额头项目-泰格捷通-BB-202503024"
+  },
+  {
+    "id": 1005,
+    "project_code": "[新]BBLC-202502004",
+    "project_name": "[新]评价宫血宁胶囊联合抗生素治疗慢性盆腔炎的有效性与安全性的随机对照研究"
+  },
+  {
+    "id": 1006,
+    "project_code": "[新]BBLC-202503006",
+    "project_name": "[新]前瞻性、多中心、随机对照评价超声波发生器和超声溶栓导管及支架系统治疗急性肺栓塞的安全性和有效性的非劣效性临床试验"
+  },
+  {
+    "id": 1018,
+    "project_code": "BB-202211047",
+    "project_name": "南京思元-评估注射用透明质酸钠溶液-改善全面部皮肤状态-BB202211047"
+  },
+  {
+    "id": 1019,
+    "project_code": "20250409001",
+    "project_name": "回归-20250409"
+  },
+  {
+    "id": 1020,
+    "project_code": "20250429001",
+    "project_name": "回归-20250429"
+  },
+  {
+    "id": 1021,
+    "project_code": "0409",
+    "project_name": "pp回归"
+  },
+  {
+    "id": 1022,
+    "project_code": "sdf",
+    "project_name": "4月小九"
+  },
+  {
+    "id": 1026,
+    "project_code": "TestProject001",
+    "project_name": "TestProject001"
+  },
+  {
+    "id": 1028,
+    "project_code": "TestProject002",
+    "project_name": "TestProject002"
+  },
+  {
+    "id": 1029,
+    "project_code": "SH202401",
+    "project_name": "[新]一项评价注射用丝素蛋白透明质酸酸钠溶液符合用于面部皮肤改善的有效性和安全性的前瞻性、多中心、随机、无治疗对照、评价者设盲优效性临床试验"
+  },
+  {
+    "id": 1030,
+    "project_code": "BB-202504019",
+    "project_name": "左心耳封堵器-先健科技-BB-202504019"
+  },
+  {
+    "id": 1033,
+    "project_code": "BB-202309067（发补CSR）",
+    "project_name": "宁波胜杰康-抗胃食管反流系统-CSR更新-BB202309067"
+  },
+  {
+    "id": 1034,
+    "project_code": "BB-202504018",
+    "project_name": "腰椎管狭窄微创术减压套件-苏州新云-BB-202504018-预试验"
+  },
+  {
+    "id": 1035,
+    "project_code": "BB-202504015",
+    "project_name": "eShunt系统-FIM-上海联迈德-BB-202504015（Hold）"
+  },
+  {
+    "id": 1036,
+    "project_code": "041701",
+    "project_name": "0417项目"
+  },
+  {
+    "id": 1041,
+    "project_code": "LSG-202504003",
+    "project_name": "评价皮秒激光治疗仪治疗良性表皮色素增加性疾病的有效性和安全性的多中心、随机、配对、评估者设盲的非劣效临床试验"
+  },
+  {
+    "id": 1043,
+    "project_code": "BB-202504017",
+    "project_name": "自粘生物膜片-博辉瑞进-BB-202504017"
+  },
+  {
+    "id": 1045,
+    "project_code": "BB-202206051",
+    "project_name": "核心医疗-EDC服务- BB-202206051"
+  },
+  {
+    "id": 1052,
+    "project_code": "BB-202405019",
+    "project_name": "山东新时代-LNF2007 单药治疗晚期实体瘤患者-BB202405019"
+  },
+  {
+    "id": 1053,
+    "project_code": "BB-202404022",
+    "project_name": "山东新时代-XZ116-BB202404022"
+  },
+  {
+    "id": 1054,
+    "project_code": "BB-202109016",
+    "project_name": "杭州唯强医疗-Fusmart可调弯导管-血管介入手术中与固定弯导管-BB202109016"
+  },
+  {
+    "id": 1056,
+    "project_code": "BB-202211078",
+    "project_name": "天新福-人工神经鞘管植入治疗-BB-202211078（暂停）"
+  },
+  {
+    "id": 1057,
+    "project_code": "BB-202401021",
+    "project_name": "武汉人福-宝心艾维西木口服液-异常脾液质型心悸-BB202401021"
+  },
+  {
+    "id": 1058,
+    "project_code": "BB-202105009",
+    "project_name": "强联智创（北京）-CT 图像缺血性脑卒中辅助诊断软件-急性缺血性脑卒中-BB202105009"
+  },
+  {
+    "id": 1059,
+    "project_code": "[新]魅丽纬叶-真实性-MLWY-S240801",
+    "project_name": "[新]魅丽纬叶-真实性-Netrod-.RDN肾动脉射频消融系统治疗高血压的真实世界研究"
+  },
+  {
+    "id": 1061,
+    "project_code": "[新]-魅丽纬叶-注册-MLWY-S20250109",
+    "project_name": "[新]-魅丽纬叶-注册-评价肾动脉射频消融仪及一次性使用网状肾动脉射频消融导管用于未被控制的高血压合并慢性肾脏病患者肾去交感神经治疗的有效性和安全性的前瞻性、多中心、随机、平行对照、优效性临床试验"
+  },
+  {
+    "id": 1062,
+    "project_code": "BB-202504022",
+    "project_name": "血液透析器-禾璞医疗-BB-202504022"
+  },
+  {
+    "id": 1083,
+    "project_code": "BB-202405050",
+    "project_name": "人工膀胱-武汉硅基生命- BB202405050"
+  },
+  {
+    "id": 1084,
+    "project_code": "BB-202405041",
+    "project_name": "南京纽诺英特-颅内支架用于辅助弹簧圈栓塞-颅内动脉瘤- BB202405041（IRC）"
+  },
+  {
+    "id": 1107,
+    "project_code": "BB-202308030",
+    "project_name": "盐酸西替利嗪注射液-山东新时代- BB-202308030"
+  },
+  {
+    "id": 1108,
+    "project_code": "LSG-202504002",
+    "project_name": "评价血管封堵器用于股动脉穿刺止血的安全性和有效性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 1109,
+    "project_code": "BB-202205060",
+    "project_name": "济南格莱威-透明质酸钠凝胶项目纠正额部皱纹-BB-202205060"
+  },
+  {
+    "id": 1112,
+    "project_code": "BB-202503021",
+    "project_name": "珮金上市后-复星医药-BB-202503021"
+  },
+  {
+    "id": 1113,
+    "project_code": "TEST001",
+    "project_name": "TEST001在KRAS G12C突变的局部晚期或转移性非小细胞肺癌受试者的Ib期临床试验"
+  },
+  {
+    "id": 1114,
+    "project_code": "R-TEST",
+    "project_name": "生成随机表-测试项目"
+  },
+  {
+    "id": 1115,
+    "project_code": "BB-202504016",
+    "project_name": "血管内冲击波治疗设备-上海蓝帆-BB-202504016"
+  },
+  {
+    "id": 1117,
+    "project_code": "BB-202311018（除皱）",
+    "project_name": "武汉奇致-皮秒激光治疗仪-除皱"
+  },
+  {
+    "id": 1118,
+    "project_code": "BB-202311018（雀斑）",
+    "project_name": "武汉奇致-皮秒激光治疗仪-雀斑"
+  },
+  {
+    "id": 1119,
+    "project_code": "BB-202504025",
+    "project_name": "手术系统FIM试验-瑞龙诺赋-BB-202504025"
+  },
+  {
+    "id": 1125,
+    "project_code": "BB-202504004",
+    "project_name": "⻜秒激光⻆膜屈光⼿术设备-昆拓信诚-BB-202504004  飞光视觉项目"
+  },
+  {
+    "id": 1133,
+    "project_code": "BB-202212023",
+    "project_name": "北京维斯迈-颅内大血管闭塞-rhTNK-tPA动脉溶栓-BB202212023-DMC"
+  },
+  {
+    "id": 1134,
+    "project_code": "BB-202504021",
+    "project_name": "前向冲击波导管-谱创-BB-202504021"
+  },
+  {
+    "id": 1135,
+    "project_code": "BB-202304027（发补项目）",
+    "project_name": "评价胃内占容胶囊用于超重/肥胖受试者减重治疗的有效性和安全性的前瞻性、多中心、随机、双盲、平行对照、优效试验 （发补项目）"
+  },
+  {
+    "id": 1138,
+    "project_code": "BB-202504026",
+    "project_name": "1606-脉冲电场消融治疗房颤-洲瓴-BB-202504026"
+  },
+  {
+    "id": 1139,
+    "project_code": "YFCSCS",
+    "project_name": "测试用评价血管封堵器用于股动脉穿刺止血的安全性和有效性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 1147,
+    "project_code": "BB-202502028（调整后）",
+    "project_name": "Xinsorb生物可吸收支架-山东华安-BB-202502028（调整后DM服务）"
+  },
+  {
+    "id": 1150,
+    "project_code": "LPCDIS-2022",
+    "project_name": "[废]评价冠状动脉雷帕霉素药物灌注系统治疗冠状动脉狭窄的安全性和有效 性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 1151,
+    "project_code": "BB-202504024",
+    "project_name": "手术系统确证试验-瑞龙诺赋-BB-202504024"
+  },
+  {
+    "id": 1154,
+    "project_code": "050601",
+    "project_name": "回归0506"
+  },
+  {
+    "id": 1155,
+    "project_code": "BB-202309049",
+    "project_name": "苏州瑞博-A540乙肝II期-DSMB-BB202309049-DMC"
+  },
+  {
+    "id": 1156,
+    "project_code": "202407015",
+    "project_name": "异体内皮祖细胞（EPCs）注射液-呈诺再生医学-202407015（DMC）"
+  },
+  {
+    "id": 1157,
+    "project_code": "BB-202206025",
+    "project_name": "北京希而欧-TY-0201R在中国原发性高血压患者-富马酸比索洛尔口服制-BB202206025"
+  },
+  {
+    "id": 1183,
+    "project_code": "BB-202505001",
+    "project_name": "RDN-迈得诺-BB-202505001"
+  },
+  {
+    "id": 1184,
+    "project_code": "BBLC-2025008",
+    "project_name": "[新]妇科红金丹胶囊治疗盆腔炎性疾病后遗症(湿热瘀阻证)慢性盆腔痛有效性和安全性的多中心、随机、双盲、安慰剂平行对照 Ⅲ期临床试验"
+  },
+  {
+    "id": 1185,
+    "project_code": "BB-202504031",
+    "project_name": "清宣止咳颗粒-苏中药业-BB-202504031"
+  },
+  {
+    "id": 1187,
+    "project_code": "BB-202505006",
+    "project_name": "可视化幕上血肿抽吸导管-万洁微创-BB-202505006"
+  },
+  {
+    "id": 1188,
+    "project_code": "BB-202505002",
+    "project_name": "植入式脑部采集刺激系统-博睿康-BB-202505002"
+  },
+  {
+    "id": 1190,
+    "project_code": "N015",
+    "project_name": "5月14日项目"
+  },
+  {
+    "id": 1191,
+    "project_code": "BB-202503028",
+    "project_name": "HX009+ IN10018联合或不联合标准化疗治疗晚期黑色素瘤患者的IIa期研究"
+  },
+  {
+    "id": 1193,
+    "project_code": "BB-202505008",
+    "project_name": "植入式骶神经刺激-乐普-BB-202505008"
+  },
+  {
+    "id": 1194,
+    "project_code": "BB-202505007",
+    "project_name": "外周IVUS-西安华峰-BB-202505007"
+  },
+  {
+    "id": 1195,
+    "project_code": "非项目工时填报",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 1196,
+    "project_code": "BD2025Q1047",
+    "project_name": "BD2025Q1047-山东新时代-NTP-F520-103-非鳞非小细胞肺癌"
+  },
+  {
+    "id": 1197,
+    "project_code": "BD2025Q1046",
+    "project_name": "BD2025Q1046-上海其胜-JLLMA大阴唇注射"
+  },
+  {
+    "id": 1198,
+    "project_code": "BD2025Q2051",
+    "project_name": "BD2025Q2051-纽创-颅内药球-期中分析- CRO君岳"
+  },
+  {
+    "id": 1199,
+    "project_code": "BD2025Q2052",
+    "project_name": "BD2025Q2052-爱美客-乙二醇共聚物微球-纠正鼻唇沟皱纹"
+  },
+  {
+    "id": 1200,
+    "project_code": "BB-202505012",
+    "project_name": "探索外科植入式人工聚合物心脏瓣膜前瞻性早期可行性的临床研究"
+  },
+  {
+    "id": 1201,
+    "project_code": "BB-202505010",
+    "project_name": "腔镜内手术机器人辅助超声刀-敏捷医疗-BB-202505010"
+  },
+  {
+    "id": 1202,
+    "project_code": "BB-202505011",
+    "project_name": "SynSeal血管缝合器系统-丰凯利-BB-202505011"
+  },
+  {
+    "id": 1204,
+    "project_code": "赛生OBU-ABC-RWS-01-晚期乳腺癌-RWS项目",
+    "project_name": "赛生OBU-ABC-RWS-01-晚期乳腺癌-RWS项目"
+  },
+  {
+    "id": 1205,
+    "project_code": "BB-202505013",
+    "project_name": "壳聚糖复合凝胶-重庆大清-BB-202505013"
+  },
+  {
+    "id": 1206,
+    "project_code": "赛生OBU-ABC-RWS-02-晚期乳腺癌-RWS项目",
+    "project_name": "赛生OBU-ABC-RWS-02-晚期乳腺癌-RWS项目"
+  },
+  {
+    "id": 1207,
+    "project_code": "正大天晴-TQB2825-I-01-CD20阳性血液肿瘤-I期",
+    "project_name": "正大天晴-TQB2825-I-01-CD20阳性血液肿瘤-I期"
+  },
+  {
+    "id": 1208,
+    "project_code": "赛生CO-ONN203-神经母细胞瘤-IIT项目",
+    "project_name": "赛生CO-ONN203-神经母细胞瘤-IIT项目"
+  },
+  {
+    "id": 1209,
+    "project_code": "赛生IBU-RWS-CRC-001-肠癌-RWS项目",
+    "project_name": "赛生IBU-RWS-CRC-001-肠癌-RWS项目"
+  },
+  {
+    "id": 1210,
+    "project_code": "赛生医学-ZDX+PD-1-LARC-中低位直肠癌-IIT项目",
+    "project_name": "赛生医学-ZDX+PD-1-LARC-中低位直肠癌-IIT项目"
+  },
+  {
+    "id": 1211,
+    "project_code": "赛生医学-早期非小肺癌术后-IIT项目",
+    "project_name": "赛生医学-早期非小肺癌术后-IIT项目"
+  },
+  {
+    "id": 1212,
+    "project_code": "赛生OBU-早期乳腺癌-IIT项目",
+    "project_name": "赛生OBU-早期乳腺癌-IIT项目"
+  },
+  {
+    "id": 1213,
+    "project_code": "赛生医学-晚期肠癌-IIT项目",
+    "project_name": "赛生医学-晚期肠癌-IIT项目"
+  },
+  {
+    "id": 1214,
+    "project_code": "赛生CO-RRx-001-小细胞肺癌-III期项目",
+    "project_name": "赛生CO-RRx-001-小细胞肺癌-III期项目"
+  },
+  {
+    "id": 1215,
+    "project_code": "BB-202505015",
+    "project_name": "主动脉根部扩大补片-北京佰仁-BB-202505015"
+  },
+  {
+    "id": 1216,
+    "project_code": "赛生医学-胰腺癌（瑞金医院）-IIT项目",
+    "project_name": "赛生医学-胰腺癌（瑞金医院）-IIT项目"
+  },
+  {
+    "id": 1217,
+    "project_code": "联影-88002474-QCN-CTP CT检查-器械项目",
+    "project_name": "联影-88002474-QCN-CTP CT检查-器械项目"
+  },
+  {
+    "id": 1218,
+    "project_code": "赛生医学-布拉格方案-晚期实体瘤-IIT项目",
+    "project_name": "赛生医学-布拉格方案-晚期实体瘤-IIT项目"
+  },
+  {
+    "id": 1219,
+    "project_code": "赛生-江苏省人民-LC_陈亮-早期非小细胞肺癌-IIT项目",
+    "project_name": "赛生-江苏省人民-LC_陈亮-早期非小细胞肺癌-IIT项目"
+  },
+  {
+    "id": 1220,
+    "project_code": "赛生医学-胃癌新辅助研究-IIT项目",
+    "project_name": "赛生医学-胃癌新辅助研究-IIT项目"
+  },
+  {
+    "id": 1221,
+    "project_code": "轩竹-XZP-3621-3001-晚期非小细胞肺癌 III期项目",
+    "project_name": "轩竹-XZP-3621-3001-晚期非小细胞肺癌 III期项目"
+  },
+  {
+    "id": 1222,
+    "project_code": "隆耀-LY007C1101-淋巴瘤I期项目",
+    "project_name": "隆耀-LY007C1101-淋巴瘤I期项目"
+  },
+  {
+    "id": 1223,
+    "project_code": "德琪-BENCH骨髓瘤III期项目",
+    "project_name": "德琪-BENCH骨髓瘤III期项目"
+  },
+  {
+    "id": 1224,
+    "project_code": "首药-CT-707-II-01-非小细胞肺癌II期项目",
+    "project_name": "首药-CT-707-II-01-非小细胞肺癌II期项目"
+  },
+  {
+    "id": 1225,
+    "project_code": "翰森-HS-10296-03-01-非小细胞肺癌III期项目",
+    "project_name": "翰森-HS-10296-03-01-非小细胞肺癌III期项目"
+  },
+  {
+    "id": 1226,
+    "project_code": "礼新-LM302-03-101胃癌III期项目",
+    "project_name": "礼新-LM302-03-101胃癌III期项目"
+  },
+  {
+    "id": 1227,
+    "project_code": "赛生IBU-RWS-HCC-肝癌-RWS项目",
+    "project_name": "赛生IBU-RWS-HCC-肝癌-RWS项目"
+  },
+  {
+    "id": 1228,
+    "project_code": "安达生物-PCNAT-01-胰腺癌-I期-兆汇转包",
+    "project_name": "安达生物-PCNAT-01-胰腺癌-I期-兆汇转包"
+  },
+  {
+    "id": 1229,
+    "project_code": "BB-202505014",
+    "project_name": "PNS-江苏畅医达-BB-202505014"
+  },
+  {
+    "id": 1232,
+    "project_code": "思路康瑞药-KN035-CN-012-晚期实体瘤-II期",
+    "project_name": "思路康瑞药-KN035-CN-012-晚期实体瘤-II期"
+  },
+  {
+    "id": 1233,
+    "project_code": "赛生医学-胸腺法新肺癌新辅助-IIT项目",
+    "project_name": "赛生医学-胸腺法新肺癌新辅助-IIT项目"
+  },
+  {
+    "id": 1235,
+    "project_code": "LSG-202504001",
+    "project_name": "前瞻性、多中心、单盲、随机对照研究评价辉擎医疗一次性使用取石水凝胶用于泌尿诊疗内窥镜下取出结石的有效性和安全性研究"
+  },
+  {
+    "id": 1236,
+    "project_code": "赛生医学-免疫检查点抑制剂的中重度免疫不良事件-IIT项目",
+    "project_name": "赛生医学-免疫检查点抑制剂的中重度免疫不良事件-IIT项目"
+  },
+  {
+    "id": 1237,
+    "project_code": "BB-202505004",
+    "project_name": "注射用Y-3对瑞格列奈片、华法林钠片和奥美拉唑肠溶胶囊在健康参与者中的药代动力学影响研究"
+  },
+  {
+    "id": 1238,
+    "project_code": "赛生医学-神母细胞瘤-RWS项目",
+    "project_name": "赛生医学-神母细胞瘤-RWS项目"
+  },
+  {
+    "id": 1239,
+    "project_code": "BB-202106008",
+    "project_name": "深圳市慧康-HK.SWT-007冲击波-治疗股骨头坏死引起的髋关节疼痛-BB-202106008（暂停）"
+  },
+  {
+    "id": 1240,
+    "project_code": "BB-202209020",
+    "project_name": "深圳市慧康-P100型盆腔冲击波-治疗前列腺盆腔综合征-BB-202209020（暂停）"
+  },
+  {
+    "id": 1241,
+    "project_code": "BB-202203038",
+    "project_name": "深圳市鼎新-1 型人源化胶原蛋白-膝关节骨性关节炎-BB202203038"
+  },
+  {
+    "id": 1242,
+    "project_code": "BOJI2024044LQW",
+    "project_name": "[新]评估YFQLXB-UC01注射液治疗中、重度急性呼吸窘迫综合征患者的安全性、耐受性及初步有效性的多中心、随机、双盲、安慰剂对照临床试验"
+  },
+  {
+    "id": 1243,
+    "project_code": "BD2025Q2053",
+    "project_name": "爱美客-注射用透明质酸钠复合溶液"
+  },
+  {
+    "id": 1244,
+    "project_code": "赛生医学-ZDX_PD1-晚期胃癌-IIT项目",
+    "project_name": "赛生医学-ZDX_PD1-晚期胃癌-IIT项目"
+  },
+  {
+    "id": 1246,
+    "project_code": "AI",
+    "project_name": "AI项目"
+  },
+  {
+    "id": 1247,
+    "project_code": "BB-202310063",
+    "project_name": "BB-202310063-主动脉弓覆膜支架系统治疗主动脉弓病变患者安全性和有效性"
+  },
+  {
+    "id": 1249,
+    "project_code": "20250529001",
+    "project_name": "回归0529"
+  },
+  {
+    "id": 1250,
+    "project_code": "非项目工时填报",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 1256,
+    "project_code": "BB-202505026",
+    "project_name": "脉冲消融系统-融和医疗-BB-202505026"
+  },
+  {
+    "id": 1257,
+    "project_code": "20250603",
+    "project_name": "EDC2.0（创建）"
+  },
+  {
+    "id": 1258,
+    "project_code": "灵识-GB3010胰腺癌-IIT项目",
+    "project_name": "灵识-GB3010胰腺癌-IIT项目"
+  },
+  {
+    "id": 1259,
+    "project_code": "非项目工时填报",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 1260,
+    "project_code": "BB-202505024",
+    "project_name": "NH600001乳状注射液-上海联认-BB-202505024"
+  },
+  {
+    "id": 1261,
+    "project_code": "BB-202506003",
+    "project_name": "冠脉血管内冲击波导管-杭州脉波-BB-202506003"
+  },
+  {
+    "id": 1262,
+    "project_code": "艾拉司群赠药",
+    "project_name": "艾拉司群赠药"
+  },
+  {
+    "id": 1263,
+    "project_code": "机构维护",
+    "project_name": "机构维护"
+  },
+  {
+    "id": 1264,
+    "project_code": "624001",
+    "project_name": "624"
+  },
+  {
+    "id": 1265,
+    "project_code": "TEST003",
+    "project_name": "新SSU-SOP&文件归档测试项目"
+  },
+  {
+    "id": 1266,
+    "project_code": "BB-202505022",
+    "project_name": "ECMO-北京清瀚-BB-202505022"
+  },
+  {
+    "id": 1267,
+    "project_code": "普多-线上测试",
+    "project_name": "普多-线上测试"
+  },
+  {
+    "id": 1268,
+    "project_code": "非项目工时填报",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 1269,
+    "project_code": "BB-202506002",
+    "project_name": "LNF2102-山东新时代-BB-202506002"
+  },
+  {
+    "id": 1270,
+    "project_code": "BB-202202020（发补）",
+    "project_name": "苏州中天医疗器械-颈动脉支架系统-颈动脉狭窄-BB202202020（发补）"
+  },
+  {
+    "id": 1271,
+    "project_code": "BB-202506007",
+    "project_name": "铜64Cu氧奥曲肽注射液-先通国际-BB-202506007"
+  },
+  {
+    "id": 1272,
+    "project_code": "BB-202506006",
+    "project_name": "PFA二代-上海安钛克-BB-202506006"
+  },
+  {
+    "id": 1273,
+    "project_code": "BB-202505025",
+    "project_name": "Corheart 6植入式左心室辅助系统-深圳核心-BB-202505025"
+  },
+  {
+    "id": 1274,
+    "project_code": "BB-202506011",
+    "project_name": "卵圆孔未闭关闭器-无忧跳动-BB-202506011"
+  },
+  {
+    "id": 1275,
+    "project_code": "BB-202504028",
+    "project_name": "225Ac注射液肺癌-先通国际-BB-202504028"
+  },
+  {
+    "id": 1276,
+    "project_code": "BB-202506005",
+    "project_name": "封堵血管穿刺口的封堵止血器/导管鞘注册发补-康蒂思-BB-202506005"
+  },
+  {
+    "id": 1277,
+    "project_code": "HETEST001",
+    "project_name": "EDC2.0测试项目"
+  },
+  {
+    "id": 1278,
+    "project_code": "LSG-202506001",
+    "project_name": "评价植入式脑部采集刺激系统用于四肢瘫痪患者的安全性和有效性的前瞻性、多中心 临床试验"
+  },
+  {
+    "id": 1279,
+    "project_code": "BB-202505017",
+    "project_name": "切割球囊-北京禾璞-BB-202505017"
+  },
+  {
+    "id": 1281,
+    "project_code": "BB-202506013",
+    "project_name": "AXDW001肝癌三期-华润三九-BB-202506013"
+  },
+  {
+    "id": 1282,
+    "project_code": "BB-202203047（长期随访）",
+    "project_name": "无锡蕾明视康-后房型屈光晶状体-长期随访"
+  },
+  {
+    "id": 1283,
+    "project_code": "BB-202205033（PK）",
+    "project_name": "深圳善康-评价纳曲酮植入-BB-202210041"
+  },
+  {
+    "id": 1284,
+    "project_code": "再鼎-2301&2309-甲状腺眼病-III期-津石转包",
+    "project_name": "再鼎-2301&2309-甲状腺眼病-III期-津石转包"
+  },
+  {
+    "id": 1285,
+    "project_code": "BB-202506018",
+    "project_name": "XLF055-核力欣健-BB-202506018"
+  },
+  {
+    "id": 1286,
+    "project_code": "HRS-1167-201-A",
+    "project_name": "[新]HRS-1167 联合醋酸阿比特龙片（Ⅱ）及泼尼松（AA-P） 治疗转移性前列腺癌的开放、多中心Ⅰb/Ⅱ期临床研究"
+  },
+  {
+    "id": 1287,
+    "project_code": "SHR20004-302",
+    "project_name": "[新]一项在接受二甲双胍联合或不联合另一种口服降糖药治疗血糖控制不佳的2 型糖尿病患者中，评价诺利糖肽注射液的有效性和安全性研究—多中心、随机、双盲、 安慰 剂 平 行 对 照 的 III 期临床试验"
+  },
+  {
+    "id": 1288,
+    "project_code": "BB-202312015",
+    "project_name": "华融科创-可降解镁合金接骨螺钉- BB-202312015"
+  },
+  {
+    "id": 1289,
+    "project_code": "061901",
+    "project_name": "测试0619"
+  },
+  {
+    "id": 1290,
+    "project_code": "JK-C266-CN",
+    "project_name": "一项评价 JK1033 片在中国健康成年受试者中的安全性、耐受性和 药代动力学特征的随机、双盲、安慰剂对照、单/多次给药剂量递 增及食物影响的 I 期临床研究"
+  },
+  {
+    "id": 1291,
+    "project_code": "BB-202506017",
+    "project_name": "评价清达颗粒治疗高血压（肝阳上亢型）的有效性和安全性的 多中心、随机、双盲、安慰剂平行对照II期临床试验"
+  },
+  {
+    "id": 1292,
+    "project_code": "BB-202505003",
+    "project_name": "评价注射用Y-3在肝功能不全患者和健康受试者中的药代动力学和安全性"
+  },
+  {
+    "id": 1293,
+    "project_code": "BB-202505023",
+    "project_name": "脑深部神经刺激系统-江苏畅医达-BB-202505023"
+  },
+  {
+    "id": 1294,
+    "project_code": "NX-MFNT-2022-001",
+    "project_name": "一项评价盐酸美氟尼酮片治疗 2 型糖尿病肾病的有效性和安全性的多中心、随机、双盲、安慰剂平行对照研究"
+  },
+  {
+    "id": 1295,
+    "project_code": "BB-202506012",
+    "project_name": "后房型屈光晶状体用于矫正/降低近视-上海晶伟尔-BB-202506012"
+  },
+  {
+    "id": 1296,
+    "project_code": "BB-202506030",
+    "project_name": "肺动脉切割球囊扩张导管-上海腾复-BB-202506030"
+  },
+  {
+    "id": 1297,
+    "project_code": "BB-202506028",
+    "project_name": "球扩覆膜支架-江苏百优达-BB-202506028"
+  },
+  {
+    "id": 1300,
+    "project_code": "BB-202506027",
+    "project_name": "QJ-19-0002片-鼎泰南京-BB-202506027"
+  },
+  {
+    "id": 1301,
+    "project_code": "BB-202506031",
+    "project_name": "VC005 片-江苏威凯尔-BB-202506031"
+  },
+  {
+    "id": 1302,
+    "project_code": "赛生OBU-ABC-RWS-03-晚期乳腺癌-RWS项目",
+    "project_name": "赛生OBU-ABC-RWS-03-晚期乳腺癌-RWS项目"
+  },
+  {
+    "id": 1303,
+    "project_code": "RSA202204",
+    "project_name": "[新]植入式迷走神经刺激系统用于治疗难治性抑郁症的有效性和安全性的前瞻性、多中心、盲法、随机对照临床试验"
+  },
+  {
+    "id": 1304,
+    "project_code": "BB-202111016",
+    "project_name": "华熙-手部-发补"
+  },
+  {
+    "id": 1305,
+    "project_code": "BB-202504001",
+    "project_name": "美阿沙坦钾片餐后-山东新时代-BB-202504001"
+  },
+  {
+    "id": 1306,
+    "project_code": "BB-202505021",
+    "project_name": "Y-6舌下片治疗急性缺血性卒中的III期临床试验——多中心、随机、双盲、安慰剂平行对照试验"
+  },
+  {
+    "id": 1307,
+    "project_code": "BB-202506025",
+    "project_name": "神经刺激系统-景昱医疗-BB-202506025"
+  },
+  {
+    "id": 1308,
+    "project_code": "BB-202507004",
+    "project_name": "可吸收组织密封生物膜-水木东方-BB-202507004"
+  },
+  {
+    "id": 1309,
+    "project_code": "FTE+福建省肿瘤",
+    "project_name": "FTE+福建省肿瘤"
+  },
+  {
+    "id": 1310,
+    "project_code": "BB-202506010",
+    "project_name": "颈动脉支架系统-苏州中天-BB-202506010"
+  },
+  {
+    "id": 1311,
+    "project_code": "BB-202506019",
+    "project_name": "脉冲电场消融系统-恒瑞宏远-BB-202506019"
+  },
+  {
+    "id": 1312,
+    "project_code": "BB-202506020",
+    "project_name": "介入式人工心脏导管泵-恒瑞宏远-BB-202506020"
+  },
+  {
+    "id": 1313,
+    "project_code": "10908",
+    "project_name": "CESHI 需要删除"
+  },
+  {
+    "id": 1314,
+    "project_code": "BD2025Q3056",
+    "project_name": "华熙生物-透明质酸钠凝胶- 水光-276例"
+  },
+  {
+    "id": 1315,
+    "project_code": "NO001",
+    "project_name": "测试时间计划的权限问题"
+  },
+  {
+    "id": 1316,
+    "project_code": "BB-202507005",
+    "project_name": "琥珀八氢氨吖啶片-上海联认-BB-202507005"
+  },
+  {
+    "id": 1317,
+    "project_code": "BB20221029",
+    "project_name": "自凝固可降解复合骨填充材料-中鼎凯瑞-BB20221029"
+  },
+  {
+    "id": 1318,
+    "project_code": "BD2025Q3057",
+    "project_name": "CDD-2103 中药复方"
+  },
+  {
+    "id": 1319,
+    "project_code": "BB-202507009",
+    "project_name": "氢氧气机-肺结节-上海潓美-BB-202507009"
+  },
+  {
+    "id": 1320,
+    "project_code": "BB-202507008",
+    "project_name": "氢氧气机-失眠-上海潓美-BB-202507008"
+  },
+  {
+    "id": 1321,
+    "project_code": "BB-202411001",
+    "project_name": "君岳医药-眼科手术辅助设备-202408015"
+  },
+  {
+    "id": 1322,
+    "project_code": "BB-202507007（注册）",
+    "project_name": "热蒸汽治疗系统-乐普-BB-202507007（注册）"
+  },
+  {
+    "id": 1323,
+    "project_code": "BB-202507012",
+    "project_name": "可降解镁合金颌面接骨板钉系统-华融科创-BB-202507012"
+  },
+  {
+    "id": 1324,
+    "project_code": "BB-202507002",
+    "project_name": "可吸收结扎夹-赛克赛斯-BB-202507002"
+  },
+  {
+    "id": 1325,
+    "project_code": "再鼎-ZL-1109-002-甲状腺眼病-III期-津石转包",
+    "project_name": "再鼎-ZL-1109-002-甲状腺眼病-III期-津石转包"
+  },
+  {
+    "id": 1326,
+    "project_code": "武田-TAK-675-4013-法布雷-RWS-兆汇报转包",
+    "project_name": "武田-TAK-675-4013-法布雷-RWS-兆汇报转包"
+  },
+  {
+    "id": 1327,
+    "project_code": "WHBBT0115",
+    "project_name": "[新]评价妇科射频治疗仪用于轻中度压力性尿失禁治疗的安全性和有效性的 前瞻性、多中心、随机对照、优效性设计临床试验方案"
+  },
+  {
+    "id": 1329,
+    "project_code": "BB-202506014",
+    "project_name": "组织填充材料确证试验-北京瑞健高科-BB-202506014"
+  },
+  {
+    "id": 1331,
+    "project_code": "BB-202507013",
+    "project_name": "18F-LNC1007-烟台蓝纳成-BB-202507013"
+  },
+  {
+    "id": 1332,
+    "project_code": "2025-06",
+    "project_name": "[新]吡仑帕奈口服混悬液治疗低龄儿童癫痫的多中心前瞻性观察性研究"
+  },
+  {
+    "id": 1333,
+    "project_code": "BB-202502001",
+    "project_name": "ALKS 2680-202 II期-ActiGraph-BB-202502001"
+  },
+  {
+    "id": 1334,
+    "project_code": "BBDE-DS2019065",
+    "project_name": "吻合器-奥泰康-BBDE-DS2019065"
+  },
+  {
+    "id": 1335,
+    "project_code": "BB-202507014",
+    "project_name": "蒸汽射频-宁波威沣-BB-202507014"
+  },
+  {
+    "id": 1336,
+    "project_code": "BB-202503023（补充CEC）",
+    "project_name": "支气管内活瓣-北京卡迪泰-BB-202503023-CEC"
+  },
+  {
+    "id": 1337,
+    "project_code": "0723",
+    "project_name": "非项目工时填报"
+  },
+  {
+    "id": 1338,
+    "project_code": "联影-88001217-QCN-CTP-KT CT检查-器械项目",
+    "project_name": "联影-88001217-QCN-CTP-KT CT检查-器械项目"
+  },
+  {
+    "id": 1339,
+    "project_code": "BB-202306013（补充24个月随访）",
+    "project_name": "上海腾复-静脉闭合系统-BB-202306013（补充24个月随访）"
+  },
+  {
+    "id": 1340,
+    "project_code": "0730",
+    "project_name": "测试演示0730"
+  },
+  {
+    "id": 1341,
+    "project_code": "HRS-1893-205",
+    "project_name": "[新]HRS-1893 治疗肥厚型心肌病的多中心、开放标签、长期 安全性及耐受性的临床试验"
+  },
+  {
+    "id": 1342,
+    "project_code": "陕西省人民医院数据梳理项目",
+    "project_name": "陕西省人民医院数据梳理项目"
+  },
+  {
+    "id": 1343,
+    "project_code": "老年Sepsis患者出院后日达仙治疗",
+    "project_name": "老年Sepsis患者出院后日达仙治疗"
+  },
+  {
+    "id": 1344,
+    "project_code": "1几个都",
+    "project_name": "pp计划外访视"
+  },
+  {
+    "id": 1345,
+    "project_code": "20250801",
+    "project_name": "LY动态访视"
+  },
+  {
+    "id": 1347,
+    "project_code": "BB-202507026",
+    "project_name": "止血材料-重庆大清-BB-202507026"
+  },
+  {
+    "id": 1348,
+    "project_code": "BB-202207006",
+    "project_name": "EyeYon Medica-人工内皮植片EndoArt-BB-202207006"
+  },
+  {
+    "id": 1350,
+    "project_code": "BB-202507024",
+    "project_name": "SCS-北京领创医谷-BB-202507024（FIM）"
+  },
+  {
+    "id": 1351,
+    "project_code": "2024-06-25002 （发补）",
+    "project_name": "远大医药-钇[90Y]树脂微球-2024-06-25002（补充分析）"
+  },
+  {
+    "id": 1352,
+    "project_code": "BB-202507024（确证）",
+    "project_name": "SCS-广州析芒-BB-202507024（确证）"
+  },
+  {
+    "id": 1353,
+    "project_code": "LSG-202507002",
+    "project_name": "评价有晶体眼人工晶状体用于矫正或降低近视的有效性和安全性的前瞻性、多中心、随机、单盲、阳性对照临床试验"
+  },
+  {
+    "id": 1354,
+    "project_code": "LSG-202507001",
+    "project_name": "ITDS与普通球囊回顾研究"
+  },
+  {
+    "id": 1355,
+    "project_code": "LSG-202508001",
+    "project_name": "评价内窥镜荧光摄像系统用于术中雾化吸入吲哚菁绿 在胸腔镜肺切除术后检测漏气中安全有效性的临床试验"
+  },
+  {
+    "id": 1356,
+    "project_code": "BB-202508002",
+    "project_name": "XJ101-星济生物-BB-202508002"
+  },
+  {
+    "id": 1357,
+    "project_code": "BB-202508005-FIM",
+    "project_name": "可降解内镜下密封凝胶-上海益思妙-BB-202508005-FIM"
+  },
+  {
+    "id": 1358,
+    "project_code": "YM-202506002",
+    "project_name": "多组学指标的2型糖尿病-北京市科学技术研究院-YM-202506002"
+  },
+  {
+    "id": 1359,
+    "project_code": "BB-202508006",
+    "project_name": "盐酸普拉格雷-天津凯诺-BB-202508006"
+  },
+  {
+    "id": 1360,
+    "project_code": "BB-202508007",
+    "project_name": "LQ036单域抗体雾化液-康龙化成-BB-202508007"
+  },
+  {
+    "id": 1361,
+    "project_code": "409",
+    "project_name": "绿叶制药-盐酸托鲁地文拉法辛缓释片【409】-BD2025Q3058"
+  },
+  {
+    "id": 1362,
+    "project_code": "BB-202507001",
+    "project_name": "封堵止血系统-上海博脉安-BB-202507001"
+  },
+  {
+    "id": 1363,
+    "project_code": "BB-202507018",
+    "project_name": "单孔机器人-北京禾璞-BB-202507018"
+  },
+  {
+    "id": 1364,
+    "project_code": "BB-202507019",
+    "project_name": "可降解PFO-上海瓴思-BB-202507019"
+  },
+  {
+    "id": 1365,
+    "project_code": "BB-202506009",
+    "project_name": "DuoCor 2 植入式心室辅助系统-深圳核心-BB-202506009"
+  },
+  {
+    "id": 1366,
+    "project_code": "BB-202506032",
+    "project_name": "Early European Evaluation of the Safety and Efficacy of SIKELIA® Transcatheter Aortic Valve System in the Treatment of Symptomatic Severe Aortic stenosis"
+  },
+  {
+    "id": 1367,
+    "project_code": "BB-202505025-新库",
+    "project_name": "Corheart 6植入式左心室辅助系统治疗终末期难治性左心衰患者的双向性队列临床试验"
+  },
+  {
+    "id": 1368,
+    "project_code": "BB-202508009",
+    "project_name": "法维拉韦-辉正医药-BB-202508009"
+  },
+  {
+    "id": 1369,
+    "project_code": "BB-202507020",
+    "project_name": "⽀⽓管镜引导下冷冻消融系统-宁波胜杰康-BB-202507020"
+  },
+  {
+    "id": 1370,
+    "project_code": "BB-202507007（长期随访）",
+    "project_name": "热蒸汽治疗系统-乐普-BB-202507007（长期随访）"
+  },
+  {
+    "id": 1371,
+    "project_code": "BB-202508010",
+    "project_name": "丘脑底核高频电刺激-景昱医疗-BB-202508010"
+  },
+  {
+    "id": 1372,
+    "project_code": "BB-202508013",
+    "project_name": "交联胶原蛋白植入剂鼻唇沟-哈尔滨沛奇隆-BB-202508013"
+  },
+  {
+    "id": 1373,
+    "project_code": "BB-202508011",
+    "project_name": "胸部手术后补片器械（上市后）-昆拓信诚-BB-202508011"
+  },
+  {
+    "id": 1374,
+    "project_code": "BB-202508016",
+    "project_name": "人工颅骨修复材料-武汉亚洲-BB-202508016"
+  },
+  {
+    "id": 1375,
+    "project_code": "BB-202508012",
+    "project_name": "全降解封堵器-上海形状记忆-BB-202508012"
+  },
+  {
+    "id": 1376,
+    "project_code": "BB-202507025",
+    "project_name": "马来酸氟诺替尼片-合肥科颖-BB-202507025"
+  },
+  {
+    "id": 1377,
+    "project_code": "20250815",
+    "project_name": "稽查日志V2.1_优化迭代"
+  },
+  {
+    "id": 1378,
+    "project_code": "BB-202508014",
+    "project_name": "胶原蛋白植入剂鱼尾纹-哈尔滨沛奇隆-BB-202508014"
+  },
+  {
+    "id": 1379,
+    "project_code": "YM-202509001",
+    "project_name": "经肛阻断式球囊导管预防直肠吻合口漏的前瞻性、多中心、随机、开放、平行对照临床研究（PALARC-02）"
+  },
+  {
+    "id": 1380,
+    "project_code": "BB-202508018",
+    "project_name": "主动脉腔内血管补片-杭州唯强-BB-202508018"
+  },
+  {
+    "id": 1381,
+    "project_code": "BB-202506015",
+    "project_name": "人工角膜-募山有路-BB-202506015"
+  },
+  {
+    "id": 1382,
+    "project_code": "BB-202508022",
+    "project_name": "ZIPPERTM主动脉弓覆膜支架-唯强医疗-BB-202508022"
+  },
+  {
+    "id": 1383,
+    "project_code": "BB-202508019",
+    "project_name": "艾立布林+吉西他滨-卫材-BB-202508019"
+  },
+  {
+    "id": 1384,
+    "project_code": "med-250821-001",
+    "project_name": "培训演示项目-0821-001"
+  },
+  {
+    "id": 1385,
+    "project_code": "BB-202508021",
+    "project_name": "IIT-XTR021-2-01-先通国际-BB-202508021"
+  },
+  {
+    "id": 1386,
+    "project_code": "赛生IBU-MSPAC-胰腺癌-RWS",
+    "project_name": "赛生IBU-MSPAC-胰腺癌-RWS"
+  },
+  {
+    "id": 1387,
+    "project_code": "赛生医学-胰腺癌（江苏省人民）-IIT项目",
+    "project_name": "赛生医学-胰腺癌（江苏省人民）-IIT项目"
+  },
+  {
+    "id": 1389,
+    "project_code": "BB-202508024",
+    "project_name": "新型连续血糖监测系统临床有效性评估-深圳硅基-BB-202508024"
+  },
+  {
+    "id": 1390,
+    "project_code": "BD2025Q3060",
+    "project_name": "杭州唯强-WeFlow-JAAATM腹主动脉覆膜支架系统"
+  },
+  {
+    "id": 1391,
+    "project_code": "BB-202508017",
+    "project_name": "丁苯酞轻型卒中-石药恩必普-BB-202508017"
+  },
+  {
+    "id": 1392,
+    "project_code": "BD-001",
+    "project_name": "商务支持专用项目"
+  },
+  {
+    "id": 1393,
+    "project_code": "BB-202508029",
+    "project_name": "药物涂层球囊扩张导管膝下适应症-普利瑞-BB-202508029"
+  },
+  {
+    "id": 1394,
+    "project_code": "BB-202508031",
+    "project_name": "药物涂层球囊扩张导管动静脉瘘适应症-普利瑞-BB-202508031"
+  },
+  {
+    "id": 1395,
+    "project_code": "软性亲水接触镜用于延缓儿童近视进展研究",
+    "project_name": "软性亲水接触镜用于延缓儿童近视进展研究"
+  },
+  {
+    "id": 1397,
+    "project_code": "BB-202508032",
+    "project_name": "DCB上市后回顾性研究-鼎科医疗-BB-202508032"
+  },
+  {
+    "id": 1398,
+    "project_code": "BB-202508023",
+    "project_name": "方案摘要设计-卫材-BB-202508023"
+  },
+  {
+    "id": 1399,
+    "project_code": "BB-202509001",
+    "project_name": "磷酸盐血滤置换液-成都青山利康-BB-202509001"
+  },
+  {
+    "id": 1400,
+    "project_code": "BB-202212032(发补）",
+    "project_name": "BB-202212032-中科润德-止血膜项目（发补）"
+  },
+  {
+    "id": 1401,
+    "project_code": "BB-202412024",
+    "project_name": "来瑞特韦片RWS-广东众生睿创"
+  },
+  {
+    "id": 1402,
+    "project_code": "BB-202509003",
+    "project_name": "血管介入手术控制系统-水木东方-BB-202509003"
+  },
+  {
+    "id": 1403,
+    "project_code": "BB-202508026",
+    "project_name": "RK-4注射液-福州宁丹榕康-BB-202508026"
+  },
+  {
+    "id": 1404,
+    "project_code": "基续康-CTONG2501-非小细胞肺癌-RWS项目",
+    "project_name": "基续康-CTONG2501-非小细胞肺癌-RWS项目"
+  },
+  {
+    "id": 1405,
+    "project_code": "SHOW-123456",
+    "project_name": "质量体系管理"
+  },
+  {
+    "id": 1407,
+    "project_code": "BB-202509002",
+    "project_name": "主动脉瓣膜冲击波治疗系统-江苏瑞诺兹-BB-202509002"
+  },
+  {
+    "id": 1408,
+    "project_code": "BB-202509004",
+    "project_name": "药物洗脱球囊导管-辽宁垠艺-BB-202509004"
+  },
+  {
+    "id": 1409,
+    "project_code": "BB-202509007",
+    "project_name": "超声造影注射装置-上海形状记忆-BB-202509007"
+  },
+  {
+    "id": 1410,
+    "project_code": "BB-202509006",
+    "project_name": "聚对二氧环己酮面部埋植线-东方美客-BB-202509006（P线长期随访）"
+  },
+  {
+    "id": 1411,
+    "project_code": "IVL-001",
+    "project_name": "[新]评估冠状动脉血管内冲击波导管系统用于冠状动脉钙化病变预处理安全性和有 效性的前瞻性、多中心临床试验"
+  },
+  {
+    "id": 1412,
+    "project_code": "2025-01",
+    "project_name": "[新]肾神经标测/选择性消融（msRDN）系统上市后真实世界研究"
+  },
+  {
+    "id": 1413,
+    "project_code": "BB-202509010",
+    "project_name": "球囊导引导管-湖南瑞康通-BB-202509010"
+  },
+  {
+    "id": 1414,
+    "project_code": "BB-202509009",
+    "project_name": "左布比羟利溴铵注射液-山东新时代-BB-202509009"
+  },
+  {
+    "id": 1415,
+    "project_code": "BD2025Q3062",
+    "project_name": "北京诺博特-司美格鲁肽注射液"
+  },
+  {
+    "id": 1416,
+    "project_code": "123",
+    "project_name": "123"
+  },
+  {
+    "id": 1417,
+    "project_code": "MI-202509001",
+    "project_name": "一项评价177Lu-REX003注射液在前列腺特异性膜抗原（PSMA） 阳性的转移性去势抵抗前列腺癌（mCRPC)患者中的安全性、 耐受性、辐射剂量学和初步疗效的临床试验"
+  },
+  {
+    "id": 1419,
+    "project_code": "BB-202509011",
+    "project_name": "聚焦超声系统-南京广慈-BB-202509011"
+  },
+  {
+    "id": 1420,
+    "project_code": "V2.0/20250605",
+    "project_name": "[新]自体脂肪基质成分注射改善卵巢功能减退的安全性和有效性研究"
+  },
+  {
+    "id": 1421,
+    "project_code": "BD2025Q3059",
+    "project_name": "浙江奥翔-布罗佐喷钠-（ADAM的mapping 、TFL）"
+  },
+  {
+    "id": 1422,
+    "project_code": "BB-202509013",
+    "project_name": "脑外科手术导航设备-上海神玑-BB-202509013"
+  },
+  {
+    "id": 1423,
+    "project_code": "坦蒂-CND106-109-甲状腺眼病-Ib期",
+    "project_name": "坦蒂-CND106-109-甲状腺眼病-Ib期"
+  },
+  {
+    "id": 1424,
+    "project_code": "BB-202509012",
+    "project_name": "Corheart 6 植入式左心室辅助系统真实世界研究-深圳核心-BB-202509012"
+  },
+  {
+    "id": 1425,
+    "project_code": "0915",
+    "project_name": "0915项目"
+  },
+  {
+    "id": 1426,
+    "project_code": "BB-202508005-确证",
+    "project_name": "可降解内镜下密封凝胶-上海益思妙-BB-202508005-确证"
+  },
+  {
+    "id": 1427,
+    "project_code": "BB-202508027",
+    "project_name": "IVL上市后-蓝帆博元-BB-202508027"
+  },
+  {
+    "id": 1429,
+    "project_code": "DKD",
+    "project_name": "糖尿病肾病DKD"
+  },
+  {
+    "id": 1430,
+    "project_code": "VA",
+    "project_name": "血管衰老VA"
+  },
+  {
+    "id": 1431,
+    "project_code": "0922",
+    "project_name": "0922项目"
+  },
+  {
+    "id": 1432,
+    "project_code": "092201",
+    "project_name": "092201"
+  },
+  {
+    "id": 1433,
+    "project_code": "abab",
+    "project_name": "abab"
+  },
+  {
+    "id": 1434,
+    "project_code": "asdf",
+    "project_name": "asdf"
+  },
+  {
+    "id": 1436,
+    "project_code": "ABABC",
+    "project_name": "ABABC"
+  },
+  {
+    "id": 1437,
+    "project_code": "A3",
+    "project_name": "A3"
+  },
+  {
+    "id": 1441,
+    "project_code": "回归101201",
+    "project_name": "回归101201"
+  },
+  {
+    "id": 1442,
+    "project_code": "回归101201-a",
+    "project_name": "回归101201-a"
+  },
+  {
+    "id": 1443,
+    "project_code": "回归101201-b",
+    "project_name": "回归101201-b"
+  },
+  {
+    "id": 1444,
+    "project_code": "092301",
+    "project_name": "092301"
+  },
+  {
+    "id": 1445,
+    "project_code": "BB-202311091（补充12个月指标）",
+    "project_name": "无忧跳动-可降解PFO-BB-202311091（补充12个月指标）"
+  },
+  {
+    "id": 1447,
+    "project_code": "BBL-FXM-10001",
+    "project_name": "蓝气球质量体系文件"
+  },
+  {
+    "id": 1448,
+    "project_code": "20250925",
+    "project_name": "演示项目0925"
+  },
+  {
+    "id": 1449,
+    "project_code": "0925",
+    "project_name": "0925测试项目2"
+  },
+  {
+    "id": 1450,
+    "project_code": "BB-202509016",
+    "project_name": " 胸腹腔内窥镜手术系统-瑞龙诺赋-BB-202509016"
+  },
+  {
+    "id": 1451,
+    "project_code": "BB-202509018",
+    "project_name": "颈动脉支架-上海心玮-BB-202509018"
+  },
+  {
+    "id": 1452,
+    "project_code": "暂无",
+    "project_name": "[新]Bachmann束起搏对病态窦房结综合征患者术后房颤发生率的影响：一项多中心、随机对照临床试验"
+  },
+  {
+    "id": 1453,
+    "project_code": "HYYL-01SSHYJ",
+    "project_name": "[新]二尖瓣夹系统上市后观察真实世界治疗原发性及混合性二尖瓣反流患者的有效性和安全性的临床研究"
+  },
+  {
+    "id": 1454,
+    "project_code": "HYYL2022-02ZC-01",
+    "project_name": "[新]多中心、前瞻性、单组目标值法评价经皮二尖瓣夹合器及输送系统ValveClasp®在中重度及以上二尖瓣反流治疗中的安全性和有效性的临床试验"
+  },
+  {
+    "id": 1455,
+    "project_code": "QLS1410-101",
+    "project_name": "[新]一项在中国成年健康和轻度原发性高血压参与者中评价 QLS1410 片单次和多次给药剂量递增的安全性、耐受性、药代动力学、药效学特征及食物影响的I期临床研究"
+  },
+  {
+    "id": 1456,
+    "project_code": "BB-202509017",
+    "project_name": "安贞医院-Bachmann束起搏"
+  },
+  {
+    "id": 1457,
+    "project_code": "BB-202504018（正式试验）",
+    "project_name": "腰椎管狭窄微创术减压套件-苏州新云-BB-202504018（正式试验）"
+  },
+  {
+    "id": 1458,
+    "project_code": "BB-202509020",
+    "project_name": "紫杉醇涂层球囊扩张导管-归创通桥-BB-202509020"
+  },
+  {
+    "id": 1459,
+    "project_code": "BB-202412024-数据上传",
+    "project_name": "来瑞特韦RWS-广东众生睿创-数据上传"
+  },
+  {
+    "id": 1460,
+    "project_code": "SXDTH-YYTS-20240320",
+    "project_name": "[新]评价（注射用）重组XVII型人源化胶原蛋白冻干纤维用于改善牙龈乳头退缩的安全性和有效性的前瞻性、多中心、随机、无治疗对照临床试验"
+  },
+  {
+    "id": 1461,
+    "project_code": "YM-202509002",
+    "project_name": "腹腔镜直肠癌经回肠置管造口术预防吻合口漏的多中心、随机对照临床研究"
+  },
+  {
+    "id": 1462,
+    "project_code": "BB-202509021",
+    "project_name": "腹主动脉覆膜支架-先健-BB-202509021"
+  },
+  {
+    "id": 1463,
+    "project_code": "BB-202510001",
+    "project_name": "CT3 CGM-苏州希毅-BB-202510001"
+  },
+  {
+    "id": 1464,
+    "project_code": "BB-202508033",
+    "project_name": "慢性RRI血证-山西省中医院-BB-202508033"
+  },
+  {
+    "id": 1465,
+    "project_code": "YM20251011",
+    "project_name": "测试项目-模板"
+  },
+  {
+    "id": 1466,
+    "project_code": "pro-001",
+    "project_name": "人员交接-简化版"
+  },
+  {
+    "id": 1467,
+    "project_code": "EDC2.0-2",
+    "project_name": "EDC2.0-实验室管理"
+  },
+  {
+    "id": 1468,
+    "project_code": "RDMP-4",
+    "project_name": "工时管理-移动端"
+  },
+  {
+    "id": 1469,
+    "project_code": "pro-004",
+    "project_name": "报价管理"
+  },
+  {
+    "id": 1470,
+    "project_code": "pro-005",
+    "project_name": "随机系统"
+  },
+  {
+    "id": 1471,
+    "project_code": "pro-006",
+    "project_name": "保驾护航"
+  },
+  {
+    "id": 1472,
+    "project_code": "BB-202510002（确证）",
+    "project_name": "瓣膜震波球囊-智维心医疗-BB-202510002（确证）"
+  },
+  {
+    "id": 1473,
+    "project_code": "BB-202303072（发补）",
+    "project_name": "BB-202303072（四川兴泰普乐-复合溶液-细纹评价发补）"
+  },
+  {
+    "id": 1474,
+    "project_code": "BB-202510005",
+    "project_name": "文章发表统计分析-卫材-BB-202510005"
+  },
+  {
+    "id": 1475,
+    "project_code": "EDC2.0-3",
+    "project_name": "EDC2.0-模板库构建"
+  },
+  {
+    "id": 1476,
+    "project_code": "EDC2.0-8",
+    "project_name": "EDC2.0-AI辅助数据采集"
+  },
+  {
+    "id": 1477,
+    "project_code": "RDMP-8",
+    "project_name": "inSight-EDC项目进度看板"
+  },
+  {
+    "id": 1478,
+    "project_code": "EDC2.0-4",
+    "project_name": "EDC2.0-效率提升-逻辑规则函数扩充及易用性迭代"
+  },
+  {
+    "id": 1479,
+    "project_code": "RDMP-9",
+    "project_name": "inSight-风险看板-吻合口漏"
+  },
+  {
+    "id": 1480,
+    "project_code": "RDMP-10",
+    "project_name": "inSight-风险看板-白药demo"
+  },
+  {
+    "id": 1481,
+    "project_code": "RDMP-11",
+    "project_name": "inSight-风险看板-标准化看板配置"
+  },
+  {
+    "id": 1482,
+    "project_code": "BB-202510006",
+    "project_name": "FY25凯诗诺PFMD-参天制药-BB-202510006"
+  },
+  {
+    "id": 1484,
+    "project_code": "vvvv1",
+    "project_name": "vvvv1"
+  },
+  {
+    "id": 1485,
+    "project_code": "vv2",
+    "project_name": "vv2"
+  },
+  {
+    "id": 1486,
+    "project_code": "BB-202311056",
+    "project_name": "注射用葡聚糖凝胶-东点- BB-202311056"
+  },
+  {
+    "id": 1487,
+    "project_code": "BB-202412002-12个月",
+    "project_name": "脉冲电场消融-洲瓴-202411016-12个月"
+  },
+  {
+    "id": 1488,
+    "project_code": "vv3",
+    "project_name": "vv3"
+  },
+  {
+    "id": 1489,
+    "project_code": "YM-202510002",
+    "project_name": "斯鲁利单抗在广泛期小细胞肺癌的应用示范项目"
+  },
+  {
+    "id": 1490,
+    "project_code": "V1.0/20250916",
+    "project_name": "中频电疗仪治疗儿童不完全性损伤后下肢功能障碍的有效性及安全性临床试验"
+  },
+  {
+    "id": 1491,
+    "project_code": "BB-202510016",
+    "project_name": "聚乳酸面部填充剂-海南亦度-BB-202510016"
+  },
+  {
+    "id": 1492,
+    "project_code": "医墨-非项目文件管理",
+    "project_name": "医墨质量体系文件"
+  },
+  {
+    "id": 1493,
+    "project_code": "BB-202510013",
+    "project_name": "羟基磷灰石微球填充剂-迈瑞生-BB-202510013"
+  },
+  {
+    "id": 1495,
+    "project_code": "RDMP-12",
+    "project_name": "inSight-风险看板-铂生"
+  },
+  {
+    "id": 1496,
+    "project_code": "EDC2.0-9",
+    "project_name": "EDC2.0-EDC 数仓管理功能"
+  },
+  {
+    "id": 1497,
+    "project_code": "RDMP-inSight1",
+    "project_name": "人福-项目洞察-一期进度"
+  },
+  {
+    "id": 1498,
+    "project_code": "RDMP-15",
+    "project_name": "inSight-工时看板"
+  },
+  {
+    "id": 1499,
+    "project_code": "ZKHT-TCF-01",
+    "project_name": "[新]评价血管介入手术控制系统辅助完成经皮冠状动脉介入治疗手术的安全性和有效性的前瞻性、多中心、随机对 照临床试验"
+  },
+  {
+    "id": 1500,
+    "project_code": "ZS-SCRM-23-10",
+    "project_name": "[新]脊髓修复材料（脊髓重建管+神经再生载体）治疗脊髓损伤患者安全性和有效性的临床试验"
+  },
+  {
+    "id": 1501,
+    "project_code": "20251027",
+    "project_name": "回归项目-1027"
+  },
+  {
+    "id": 1502,
+    "project_code": "1027",
+    "project_name": "测试1027"
+  },
+  {
+    "id": 1503,
+    "project_code": "BB-202510017",
+    "project_name": "洛奈利单抗-山东新时代-BB-202510017"
+  },
+  {
+    "id": 1504,
+    "project_code": "HRS-9563-201",
+    "project_name": "[新]评价轻至中度高血压患者使用HRS-9563 的有效性和安全性的多中心、随机、双盲、安慰剂对照 II 期临床研究"
+  },
+  {
+    "id": 1505,
+    "project_code": "赛生医学-疗广泛期小细胞肺癌-IIT项目",
+    "project_name": "赛生医学-广泛期小细胞肺癌-IIT项目"
+  },
+  {
+    "id": 1506,
+    "project_code": "BD2024Q2018",
+    "project_name": "北京佰仁-消化外科补片"
+  },
+  {
+    "id": 1507,
+    "project_code": "RDMP-46",
+    "project_name": "人福sandbox-任务文件看板"
+  },
+  {
+    "id": 1508,
+    "project_code": "BB-202510011",
+    "project_name": "肺结节切取系统-上海复拓-BB-202510011"
+  },
+  {
+    "id": 1511,
+    "project_code": "BB-202510018",
+    "project_name": "OK镜-上海艾康特-BB-202510018"
+  },
+  {
+    "id": 1512,
+    "project_code": "赛生IBU-MGA-PC-101-晚期胰腺癌-IIT项目",
+    "project_name": "赛生IBU-MGA-PC-101-晚期胰腺癌-IIT项目"
+  },
+  {
+    "id": 1513,
+    "project_code": "qqqq",
+    "project_name": "qqqq"
+  },
+  {
+    "id": 1514,
+    "project_code": "BB-202510012",
+    "project_name": "Leon 355激光治疗仪-深圳微量-BB-202510012"
+  },
+  {
+    "id": 1515,
+    "project_code": "BB-202510015",
+    "project_name": "二尖瓣RCT-杭州德晋-BB-202510015"
+  },
+  {
+    "id": 1516,
+    "project_code": "RDMP-人福01",
+    "project_name": "人福sandbox-项目基本信息&PD&eTMF审批"
+  },
+  {
+    "id": 1517,
+    "project_code": "RDMP-0",
+    "project_name": "RDMP-工时管理"
+  },
+  {
+    "id": 1518,
+    "project_code": "BB-202510014",
+    "project_name": "DMR-1-杭州德晋-BB-202510014"
+  },
+  {
+    "id": 1519,
+    "project_code": "BB-202509008",
+    "project_name": "注射 RK-4 注射液-福州宁丹-BB-202509008"
+  },
+  {
+    "id": 1520,
+    "project_code": "人福sandbox项目",
+    "project_name": "人福sandbox项目"
+  },
+  {
+    "id": 1521,
+    "project_code": "CEC",
+    "project_name": "CEC"
+  },
+  {
+    "id": 1522,
+    "project_code": "OldProduct",
+    "project_name": "老系统维护项目"
+  },
+  {
+    "id": 1523,
+    "project_code": "受试者访视管理（一期）",
+    "project_name": "受试者访视管理（一期）"
+  },
+  {
+    "id": 1524,
+    "project_code": "数据导出（补充实验室&检查项）",
+    "project_name": "数据导出（补充实验室&检查项）"
+  },
+  {
+    "id": 1525,
+    "project_code": "pp10-31",
+    "project_name": "pp10-31"
+  },
+  {
+    "id": 1526,
+    "project_code": "ABC",
+    "project_name": "ABC"
+  },
+  {
+    "id": 1527,
+    "project_code": "labdemo001",
+    "project_name": "实验室培训项目"
+  },
+  {
+    "id": 1528,
+    "project_code": "HN0037-201",
+    "project_name": "[新]在复发性生殖器疱疹参与者中初步评估 HN0037 片的有效性和安全性：一项 IIa 期、随机、双盲、平行入组、安慰剂对照、 剂量探索的多中心临床试验"
+  },
+  {
+    "id": 1529,
+    "project_code": "slowdowntest",
+    "project_name": "卡顿专项测试项目"
+  },
+  {
+    "id": 1530,
+    "project_code": "asdfsadfadf",
+    "project_name": "永辉测试1"
+  },
+  {
+    "id": 1531,
+    "project_code": "BB-202510009",
+    "project_name": "电子内窥镜上市后临床研究-科思明德-BB-202510009"
+  },
+  {
+    "id": 1532,
+    "project_code": "123123",
+    "project_name": "测试项目"
+  },
+  {
+    "id": 1533,
+    "project_code": "BB-202510020",
+    "project_name": "脊髓电刺激慢性疼痛-乐普医学-BB-202510020"
+  },
+  {
+    "id": 1534,
+    "project_code": "LSG-202510001",
+    "project_name": "评价穿刺手术导航定位系统用于肺及腹部占位灶穿刺定位的安全性和有效性的临床试验"
+  },
+  {
+    "id": 1535,
+    "project_code": "BB-202511005",
+    "project_name": "益母妇炎颗粒治疗盆腔炎-健民药业-BB-202511005"
+  },
+  {
+    "id": 1536,
+    "project_code": "HHGH001",
+    "project_name": "摸底"
+  },
+  {
+    "id": 1537,
+    "project_code": "serviceModify001",
+    "project_name": "服务范围变更test"
+  },
+  {
+    "id": 1538,
+    "project_code": "HKK001",
+    "project_name": "服务范围变更-线上回测"
+  },
+  {
+    "id": 1539,
+    "project_code": "派兰-HCM-23-001-肥厚型心肌病-关中心项目",
+    "project_name": "派兰-HCM-23-001-肥厚型心肌病-关中心项目"
+  },
+  {
+    "id": 1540,
+    "project_code": "BB-202511012",
+    "project_name": "人参总次苷片-上海联认-BB-202511012"
+  },
+  {
+    "id": 1541,
+    "project_code": "BB-202512008",
+    "project_name": "人工血管-上海畅迪-BB-202512008（确证性）"
+  },
+  {
+    "id": 1542,
+    "project_code": "BB-202511017",
+    "project_name": "窦直线型人工血管-江苏百优达-BB-202511017"
+  },
+  {
+    "id": 1543,
+    "project_code": "BB-202412002（Fim）",
+    "project_name": "破口封堵器（FIM）-上海形状记忆-BB202412002"
+  },
+  {
+    "id": 1544,
+    "project_code": "BB-202511014",
+    "project_name": "CLDN18.2 (SP455) 抗体检测试剂-罗氏诊断-BB-202511014"
+  },
+  {
+    "id": 1545,
+    "project_code": "BB202412011",
+    "project_name": "蓝纳成-氟[18F]纤抑素II 期-BB202412011"
+  },
+  {
+    "id": 1546,
+    "project_code": "BB-202303074",
+    "project_name": "苏州信迈-肾动脉交感神经射频消融-原发性高血压-BB202303074"
+  },
+  {
+    "id": 1547,
+    "project_code": "试验参与者访视管理",
+    "project_name": "试验参与者访视管理"
+  },
+  {
+    "id": 1548,
+    "project_code": "LSG-202512001-1",
+    "project_name": "基于抗血小板治疗的冠脉血运重建质控指标优化和验证研究：基于双联抗血 小板治疗的冠心病血运重建质控标准体系的建立研究"
+  },
+  {
+    "id": 1549,
+    "project_code": "BB-202401080",
+    "project_name": "混合闭环胰岛素泵-武汉联影智融-BB-202401080"
+  },
+  {
+    "id": 1550,
+    "project_code": "BB-202511003（量表IIT）",
+    "project_name": "童颜针妊娠纹-四川兴泰普乐-BB-202511003"
+  },
+  {
+    "id": 1552,
+    "project_code": "BB-202511006",
+    "project_name": "PRECISION Toric CER-爱尔康-BB-202511006"
+  },
+  {
+    "id": 1553,
+    "project_code": "BB-202511007",
+    "project_name": "Clareon Vivity Autonome CER-爱尔康-BB-202511007"
+  },
+  {
+    "id": 1554,
+    "project_code": "BB-202511008",
+    "project_name": "Clareon Vivity Toric Autonome CER-爱尔康-BB-202511008"
+  },
+  {
+    "id": 1555,
+    "project_code": "BD2025Q4063",
+    "project_name": "BD2025Q4063-爱美客-改善手部衰老"
+  },
+  {
+    "id": 1556,
+    "project_code": "BB-202511023",
+    "project_name": "Clareon Vivity Toric XP T2&T7-T9-爱尔康-BB-202511023"
+  },
+  {
+    "id": 1557,
+    "project_code": "BB-202511001",
+    "project_name": "可充电植入式脊髓刺激系统-杭州神络-BB-202511001"
+  },
+  {
+    "id": 1558,
+    "project_code": "2342342342",
+    "project_name": "测试项目42341"
+  },
+  {
+    "id": 1559,
+    "project_code": "BD2025Q4064",
+    "project_name": "BD2025Q4064-北京泛生子基因-人6基因甲基化和甲胎蛋白联合检测试剂盒"
+  },
+  {
+    "id": 1560,
+    "project_code": "BB-202511025",
+    "project_name": "三尖瓣随机对照-北京卡迪泰-BB-202511025"
+  },
+  {
+    "id": 1561,
+    "project_code": "BB-202511021",
+    "project_name": "Nerivio (TCH-004)-彼爱方好-BB-202511021"
+  },
+  {
+    "id": 1562,
+    "project_code": "BB-202511022",
+    "project_name": "Nerivio (TCH-008)-彼爱方好-BB-202511022"
+  },
+  {
+    "id": 1563,
+    "project_code": "RDMP-6",
+    "project_name": "RDMP列表页加载卡顿优化"
+  },
+  {
+    "id": 1564,
+    "project_code": "RDMP-20",
+    "project_name": "工时管理-补填工时时限配置补充"
+  },
+  {
+    "id": 1565,
+    "project_code": "BB-202511029",
+    "project_name": "Siege Vascular Plug血管塞-麦瑞通-BB-202511029"
+  },
+  {
+    "id": 1566,
+    "project_code": "BB-202511028",
+    "project_name": "177Lu-NYM032 注射液-无锡诺宇-BB-202511028"
+  },
+  {
+    "id": 1567,
+    "project_code": "BD2024Q2024",
+    "project_name": "BD2024Q2024-景昱医疗-植入式神经刺激系统-增加补充分析（用于论文发表）"
+  },
+  {
+    "id": 1568,
+    "project_code": "11401",
+    "project_name": "没有多中心"
+  },
+  {
+    "id": 1569,
+    "project_code": "BB-202511016",
+    "project_name": "颅内取栓支架-浙江乾合畅脉-BB-202511016"
+  },
+  {
+    "id": 1570,
+    "project_code": "BB-202511024",
+    "project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）"
+  },
+  {
+    "id": 1571,
+    "project_code": "EDC",
+    "project_name": "EDC具体项目工时"
+  },
+  {
+    "id": 1572,
+    "project_code": "BB-202511024（与FIM 同一个商务单）",
+    "project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024（正式）"
+  },
+  {
+    "id": 1574,
+    "project_code": "BB-202511033（单组）",
+    "project_name": "经导管三尖瓣夹治疗三尖瓣反流单组试验-上海汇禾-BB-202511033"
+  },
+  {
+    "id": 1575,
+    "project_code": "BB-202511033",
+    "project_name": "经导管三尖瓣夹治疗三尖瓣反流随机试验-上海汇禾-BB-202511033"
+  },
+  {
+    "id": 1576,
+    "project_code": "BB-202511010",
+    "project_name": "Lu-177注射液-南宁米度-BB-202511010"
+  },
+  {
+    "id": 1577,
+    "project_code": "BB-202510002（FIM）",
+    "project_name": "瓣膜震波球囊-智维心医疗-BB-202510002（FIM）"
+  },
+  {
+    "id": 1578,
+    "project_code": "BB-202511027",
+    "project_name": "血管缝合器CER-北京泺绎-BB-202511027"
+  },
+  {
+    "id": 1579,
+    "project_code": "20251219001",
+    "project_name": "回归标准看板配置"
+  },
+  {
+    "id": 1580,
+    "project_code": "力擎-FM-P5-2025100901膝关节炎干细胞IIT项目",
+    "project_name": "力擎-FM-P5-2025100901膝关节炎干细胞IIT项目"
+  },
+  {
+    "id": 1581,
+    "project_code": "BB-202511019",
+    "project_name": "艾立布林真研-卫材-BB-202511019"
+  },
+  {
+    "id": 1582,
+    "project_code": "test",
+    "project_name": "test121"
+  },
+  {
+    "id": 1583,
+    "project_code": "BB-202511037",
+    "project_name": "压力射频脉冲双能量消融导管-剑虎医疗-BB-202511037"
+  },
+  {
+    "id": 1584,
+    "project_code": "1111111",
+    "project_name": "1111111"
+  },
+  {
+    "id": 1585,
+    "project_code": "BB-202511030",
+    "project_name": "棘突球囊导管-辽宁垠艺-BB-202511030"
+  },
+  {
+    "id": 1586,
+    "project_code": "LP-VAD-2025-EXT",
+    "project_name": "[新]经尿道前列腺热蒸汽治疗仪以及一次性使用前列腺 热蒸汽治疗器械用于治疗良性前列腺增生的安全性 及有效性长期随访临床试验"
+  },
+  {
+    "id": 1587,
+    "project_code": "BB-202511041",
+    "project_name": "注射用重组A型肉毒毒素-河北封章-BB-202511041"
+  },
+  {
+    "id": 1588,
+    "project_code": "RDMP-inSight5",
+    "project_name": "人福-项目配置需求优化"
+  },
+  {
+    "id": 1589,
+    "project_code": "BB-202511035",
+    "project_name": "STN1011402乳膏I期-北京精诚通-BB-202511035"
+  },
+  {
+    "id": 1590,
+    "project_code": "BB-202203010",
+    "project_name": "北京博辉瑞进生物-可吸收生物膜-牙周和牙槽骨软硬组织修复-BB202203010"
+  },
+  {
+    "id": 1591,
+    "project_code": "BB-202211025",
+    "project_name": "尼普洛-血液透析滤过设备（型号：MFX-17M eco）-BB-202211025"
+  },
+  {
+    "id": 1592,
+    "project_code": "BB-202511036",
+    "project_name": "STN1011402乳膏III期-北京精诚通-BB-202511036"
+  },
+  {
+    "id": 1593,
+    "project_code": "CA-ED-202512",
+    "project_name": "Client Audit (Edwards)"
+  },
+  {
+    "id": 1594,
+    "project_code": "BB-202512001",
+    "project_name": "HB0043PV-上海华奥泰-BB-202512001"
+  },
+  {
+    "id": 1595,
+    "project_code": "RDMP-57",
+    "project_name": "「PD」模块新增"
+  },
+  {
+    "id": 1597,
+    "project_code": "120401",
+    "project_name": "测试1204"
+  },
+  {
+    "id": 1599,
+    "project_code": "BB-202511038",
+    "project_name": "估右美沙芬安非他酮缓释片-上海联认-BB-202511038"
+  },
+  {
+    "id": 1600,
+    "project_code": "BB-202511034",
+    "project_name": "胶原蛋白与羟基磷灰石复合植入剂-深圳迈捷-BB-202511034"
+  },
+  {
+    "id": 1601,
+    "project_code": "1205",
+    "project_name": "1205"
+  },
+  {
+    "id": 1602,
+    "project_code": "mo-test001",
+    "project_name": "测试监查"
+  },
+  {
+    "id": 1603,
+    "project_code": "BB-202512004",
+    "project_name": "经皮肺动脉去神经术-无锡帕母-BB-202512004"
+  },
+  {
+    "id": 1604,
+    "project_code": "mo-test002",
+    "project_name": "测试首次间隔大于5天的监查"
+  },
+  {
+    "id": 1606,
+    "project_code": "test-1206-001",
+    "project_name": "测试中心级监查策略配置"
+  },
+  {
+    "id": 1607,
+    "project_code": "BB-202511042",
+    "project_name": "冠脉激光-南京文皓-BB-202511042"
+  },
+  {
+    "id": 1608,
+    "project_code": "UII001",
+    "project_name": "复测9490"
+  },
+  {
+    "id": 1609,
+    "project_code": "9490001",
+    "project_name": "再次复测9490"
+  },
+  {
+    "id": 1610,
+    "project_code": "bjhh test001",
+    "project_name": "保驾护航测试 - 分层因素"
+  },
+  {
+    "id": 1612,
+    "project_code": "BB-202512006",
+    "project_name": "颅内给药导管-健达九州-BB-202512006"
+  },
+  {
+    "id": 1613,
+    "project_code": "BB-202512003",
+    "project_name": "经心尖心脏不停跳室间隔心肌切除术-武汉微新坦-BB-202512003"
+  },
+  {
+    "id": 1614,
+    "project_code": "BBDE-DI2019029（发补）",
+    "project_name": "SIS妇科补片-大清生物-BBDE-DI2019029（发补）"
+  },
+  {
+    "id": 1615,
+    "project_code": "251209001",
+    "project_name": "保驾护航-251209"
+  },
+  {
+    "id": 1616,
+    "project_code": "ICP-CL-00607",
+    "project_name": "[新]一项评价 ICP-332 在非节段型白癜风受试者中有效性和 安全性的随机、双盲、安慰剂平行对照的 II/III 期适应性设计多中心临床试验"
+  },
+  {
+    "id": 1617,
+    "project_code": "SSME-CT2025-1",
+    "project_name": "[新]基于 NAEOTOM Alpha.Pro 光子计数CT的前瞻性、单中心、诊断有效性及安全性验证临床试验"
+  },
+  {
+    "id": 1618,
+    "project_code": "暂无",
+    "project_name": "糖尿病患者外科手术后重症监护病房中的持续血糖监测技术辅助下血糖控制的有效性及安全性研究"
+  },
+  {
+    "id": 1619,
+    "project_code": "1210",
+    "project_name": "1210"
+  },
+  {
+    "id": 1620,
+    "project_code": "RDMP-inSight2",
+    "project_name": "人福-项目洞察-二期质量"
+  },
+  {
+    "id": 1621,
+    "project_code": "RDMP-inSight3",
+    "project_name": "人福-项目洞察-三期文件"
+  },
+  {
+    "id": 1622,
+    "project_code": "RDMP-inSIght4",
+    "project_name": "人福-其他模块优化"
+  },
+  {
+    "id": 1623,
+    "project_code": "BB-202404050",
+    "project_name": "穿刺导航手术系统-上海卓昕-BB202404050"
+  },
+  {
+    "id": 1624,
+    "project_code": "BB-202308005",
+    "project_name": "上海卓昕-前列腺手术导航定位系统-BB202308005"
+  },
+  {
+    "id": 1625,
+    "project_code": "RDMP-监查",
+    "project_name": "「监查」功能迭代"
+  },
+  {
+    "id": 1626,
+    "project_code": "123321",
+    "project_name": "123321"
+  },
+  {
+    "id": 1627,
+    "project_code": "11-02",
+    "project_name": "国际化线上测试"
+  },
+  {
+    "id": 1628,
+    "project_code": "BB-202512011",
+    "project_name": "ModifEYE Soft Tip Backflush Handles DSP-BB-202512011"
+  },
+  {
+    "id": 1629,
+    "project_code": "234234",
+    "project_name": "测试数据采集相关逻辑"
+  },
+  {
+    "id": 1630,
+    "project_code": "202411003",
+    "project_name": "注射用聚己内酯-北京诺康达-202411003"
+  },
+  {
+    "id": 1631,
+    "project_code": "BB202312022",
+    "project_name": "长春圣博玛-聚左旋乳酸面部填充剂-改善面部肤质-BB202312022"
+  },
+  {
+    "id": 1632,
+    "project_code": "202411006",
+    "project_name": "聚乳酸面部填充剂面部缺陷-北京奥泰康-202411006"
+  },
+  {
+    "id": 1633,
+    "project_code": "202411005",
+    "project_name": "聚乳酸面部填充剂颞部-北京奥泰康-202411005"
+  },
+  {
+    "id": 1635,
+    "project_code": "BB-202510010（肺部）",
+    "project_name": "参黄颗粒肺部&腹腔-龙华医院-BB-202510010（肺部）"
+  },
+  {
+    "id": 1636,
+    "project_code": "BB-202510010（腹腔）",
+    "project_name": "参黄颗粒肺部&腹腔-龙华医院-BB-202510010（腹腔）"
+  },
+  {
+    "id": 1637,
+    "project_code": "BB-202510021",
+    "project_name": "血必净腹腔-新华医院-BB-202510021"
+  },
+  {
+    "id": 1638,
+    "project_code": "BB-202510022",
+    "project_name": "血必净肺部-龙华医院-BB-202510022"
+  },
+  {
+    "id": 1641,
+    "project_code": "逻辑规则提升 001",
+    "project_name": "逻辑规则提升"
+  },
+  {
+    "id": 1642,
+    "project_code": "etmf",
+    "project_name": "etmf"
+  },
+  {
+    "id": 1643,
+    "project_code": "BB-202512013",
+    "project_name": "脉冲电场消融系统-上海澍能-BB-202512013"
+  },
+  {
+    "id": 1644,
+    "project_code": "BBM-QA-02",
+    "project_name": "02-资质和组织架构"
+  },
+  {
+    "id": 1645,
+    "project_code": "BB-202512021",
+    "project_name": "APN-1607-南宁米度-BB-202512021"
+  },
+  {
+    "id": 1646,
+    "project_code": "BB-202512008（FIM）",
+    "project_name": "人工血管-上海畅迪-BB-202512008（FIM）"
+  },
+  {
+    "id": 1647,
+    "project_code": "北京双鹤润创-SHRC-CRDC05-01-01 实体瘤I期-兆汇转包项目",
+    "project_name": "北京双鹤润创-SHRC-CRDC05-01-01 实体瘤I期-兆汇转包项目"
+  },
+  {
+    "id": 1648,
+    "project_code": "20251223001",
+    "project_name": "中心服务"
+  },
+  {
+    "id": 1649,
+    "project_code": "BBM-QA-04",
+    "project_name": "04-内部审核"
+  },
+  {
+    "id": 1650,
+    "project_code": "BBM-QA-XX",
+    "project_name": "XX-既往资料归档"
+  },
+  {
+    "id": 1651,
+    "project_code": "BBDE-D2017026",
+    "project_name": "生物肤基创面辅料-瑞健高科-BBDE-D2017026"
+  },
+  {
+    "id": 1652,
+    "project_code": "BB-202512023",
+    "project_name": "多聚脱氧核糖核苷酸-爱美客-BB-202512023（爱美客-颈纹）"
+  },
+  {
+    "id": 1653,
+    "project_code": "BBDE-D2018041",
+    "project_name": "BBDE-D2018041-连心医疗-放射治疗计划系统软件"
+  },
+  {
+    "id": 1654,
+    "project_code": "BB-202512012",
+    "project_name": "ICL晶体-熹微生物-BB-202512012"
+  },
+  {
+    "id": 1655,
+    "project_code": "BBDE-DS2018008",
+    "project_name": "生物补片-上海欣吉特-BBDE-DS2018008（发补）"
+  },
+  {
+    "id": 1656,
+    "project_code": "BB-202512014",
+    "project_name": "DCB-sICAS Meta分析-贝朗医疗-BB-202512014"
+  },
+  {
+    "id": 1657,
+    "project_code": "BB-202512029",
+    "project_name": "肝、肾同消去交感神经术-安通医疗-BB-202512029"
+  },
+  {
+    "id": 1658,
+    "project_code": "BB-202606022",
+    "project_name": "1754-血栓抽吸装置-景途医疗-BB-202606022"
+  },
+  {
+    "id": 1659,
+    "project_code": "BB-202512028",
+    "project_name": "急性或亚急性髂股静脉血栓-迈得诺-BB-202512028"
+  },
+  {
+    "id": 1660,
+    "project_code": "BB-202512027",
+    "project_name": "人工韧带-百奥派格-BB-202512027"
+  },
+  {
+    "id": 1661,
+    "project_code": "BB-202512002",
+    "project_name": "Y-4片II期-南京宁丹-BB-202512002"
+  },
+  {
+    "id": 1664,
+    "project_code": "BB-202512030",
+    "project_name": "BM001 A101CN-改善面颊部平滑度-蕙景妍华"
+  },
+  {
+    "id": 1667,
+    "project_code": "etmftest2",
+    "project_name": "eTMF-文件夹测试2"
+  },
+  {
+    "id": 1668,
+    "project_code": "EDC2.0-10",
+    "project_name": "EDC2.0 效率提升-质控功能补全 | EDC数据报表"
+  },
+  {
+    "id": 1669,
+    "project_code": "EDC2.0-11",
+    "project_name": "EDC2.0 效率提升-逻辑规则运行优化"
+  },
+  {
+    "id": 1670,
+    "project_code": "xFORM v1.0.0",
+    "project_name": "xFORM"
+  },
+  {
+    "id": 1671,
+    "project_code": "EDC2.0 -12",
+    "project_name": "EDC2.0 稽查日志专题优化"
+  },
+  {
+    "id": 1672,
+    "project_code": "xFORM V1.1.0",
+    "project_name": "xFORM V1.1.0"
+  },
+  {
+    "id": 1673,
+    "project_code": "SYredesign",
+    "project_name": "首页（工作台）改版设计"
+  },
+  {
+    "id": 1675,
+    "project_code": "RDMP-22",
+    "project_name": "项目基本信息迭代"
+  },
+  {
+    "id": 1676,
+    "project_code": "RDMP-23",
+    "project_name": "实体组织迭代（底层xFlow迭代）"
+  },
+  {
+    "id": 1677,
+    "project_code": "RDMP-24",
+    "project_name": "「issue&PD」项目功能入口"
+  },
+  {
+    "id": 1678,
+    "project_code": "翰森-HS-20110-102-晚期结直肠癌 Ib/II期-普蕊斯转包项目",
+    "project_name": "翰森-HS-20110-102-晚期结直肠癌 Ib/II期-普蕊斯转包项目"
+  },
+  {
+    "id": 1680,
+    "project_code": "YHGT-ASN-8639-AST-101",
+    "project_name": "一项评价 ASN-8639 在 FGFR2/3 驱动的晚期实体瘤患者中的安全性、 耐受性、药代动力学和抗肿瘤活性的 I 期临床研究"
+  },
+  {
+    "id": 1682,
+    "project_code": "BB-202512032",
+    "project_name": "无菌胶原凝胶注射剂-无锡贝迪-BB-202512032"
+  },
+  {
+    "id": 1683,
+    "project_code": "202409009（长期随访）",
+    "project_name": "乐普（北京）医疗器械-一次性血管内超声消融导管-202409009-长期随访"
+  },
+  {
+    "id": 1684,
+    "project_code": "LSG-202512001-2",
+    "project_name": "基于抗血小板治疗的冠脉血运重建质控指标优化和验证研究：中高危缺血风 险、高出血风险的 ACS 患者中使用 BioFreedomTM药物涂层冠状动脉支架术 后双联抗血小板药物降阶治疗的安全性和有效性"
+  },
+  {
+    "id": 1685,
+    "project_code": "RDMP-25",
+    "project_name": "权限管理迭代"
+  },
+  {
+    "id": 1686,
+    "project_code": "BB-202601001",
+    "project_name": "基因测序仪-上海芯像-BB-202601001"
+  },
+  {
+    "id": 1688,
+    "project_code": "LSG-202601001",
+    "project_name": "评估含聚左旋乳酸微球的交联透明质酸钠凝胶用于矫正中面部容量缺失和/或中面部轮廓缺陷有效性及安全性的多中心、随机、评价研究者设盲、阳性对照临床试验 研究方案"
+  },
+  {
+    "id": 1689,
+    "project_code": "YM-202601001",
+    "project_name": "咯血病项目"
+  },
+  {
+    "id": 1690,
+    "project_code": "testmonitor",
+    "project_name": "测试监查逻辑"
+  },
+  {
+    "id": 1691,
+    "project_code": "BB-202601002",
+    "project_name": "人工血管-海迈医疗-BB-202601002"
+  },
+  {
+    "id": 1692,
+    "project_code": "010801",
+    "project_name": "测试010801"
+  },
+  {
+    "id": 1693,
+    "project_code": "BB-202601003",
+    "project_name": "人脂肪干细胞外泌体-上海思德克索-BB-202601003"
+  },
+  {
+    "id": 1694,
+    "project_code": "20260108001",
+    "project_name": "任务审批标签-驳回"
+  },
+  {
+    "id": 1695,
+    "project_code": "keke001",
+    "project_name": "可可项目"
+  },
+  {
+    "id": 1696,
+    "project_code": "QLS32015-301",
+    "project_name": "一项在复发/难治性多发性骨髓瘤(RRMM)受试者中评估注射用QLS32015单药对比研究者选择的方案的有效性和安全性的随机、对照、多中心、开放的Ⅲ期研究"
+  },
+  {
+    "id": 1699,
+    "project_code": "WZRD-142",
+    "project_name": "紫杉醇涂层前列腺球囊扩张导管系统用于治疗良性 前列腺增生时的安全性及有效性临床试验方案"
+  },
+  {
+    "id": 1701,
+    "project_code": "BB-202512016",
+    "project_name": "北脑一号-芯智达-BB-202512016"
+  },
+  {
+    "id": 1702,
+    "project_code": "jjj",
+    "project_name": "jjj"
+  },
+  {
+    "id": 1703,
+    "project_code": "RDMP-inSIght6",
+    "project_name": "人福-项目洞察-四期工作台"
+  },
+  {
+    "id": 1704,
+    "project_code": "RDMP-inSight7",
+    "project_name": "人福需求产品验收"
+  },
+  {
+    "id": 1705,
+    "project_code": "RDMP-inSight8",
+    "project_name": "RBQM调研"
+  },
+  {
+    "id": 1706,
+    "project_code": "BB-202207012",
+    "project_name": "北京久事神康-颅内药物涂层球囊扩张导管-症状性颅内动脉粥样硬化-BB202207012"
+  },
+  {
+    "id": 1711,
+    "project_code": "eTMF",
+    "project_name": "人福eTMF功能优化"
+  },
+  {
+    "id": 1712,
+    "project_code": "BB-202601017",
+    "project_name": "演示项目-BB-202601017"
+  },
+  {
+    "id": 1714,
+    "project_code": "HJqqJ001",
+    "project_name": "发发"
+  },
+  {
+    "id": 1715,
+    "project_code": "fdfdf001",
+    "project_name": "达达"
+  },
+  {
+    "id": 1716,
+    "project_code": "012601",
+    "project_name": "123123"
+  },
+  {
+    "id": 1717,
+    "project_code": "test1.26",
+    "project_name": "test1.26"
+  },
+  {
+    "id": 1718,
+    "project_code": "BB-202601006",
+    "project_name": "脊柱外科手术导航定位系统-春风化雨-BB-202601006"
+  },
+  {
+    "id": 1719,
+    "project_code": "JJJKHJJ001",
+    "project_name": "腊八"
+  },
+  {
+    "id": 1720,
+    "project_code": "1-27pp",
+    "project_name": "1-27pp"
+  },
+  {
+    "id": 1721,
+    "project_code": "暂时没有",
+    "project_name": "评价DragonFly-T®经导管三尖瓣夹系统在三尖瓣反流治疗中安全性和有效性的前瞻性、多中心平行、随机对照研究 （简称：DF-TR试验）"
+  },
+  {
+    "id": 1722,
+    "project_code": "202411014",
+    "project_name": "1382-统计咨询服务-浙江海正药业-202411014（补充CRF设计-海博麦布阿托伐他汀钙片）"
+  },
+  {
+    "id": 1723,
+    "project_code": "BD2026Q1069",
+    "project_name": "1765-欣可丽-注射用羧甲基壳聚糖溶液用于改善面部皮肤状态-BD2026Q1069"
+  },
+  {
+    "id": 1724,
+    "project_code": "BB-202601019",
+    "project_name": "1764-盐酸纳曲酮植入剂-深圳善康-BB-202601019"
+  },
+  {
+    "id": 1725,
+    "project_code": "dkbsd",
+    "project_name": "mxvvx"
+  },
+  {
+    "id": 1726,
+    "project_code": "BB-202601010",
+    "project_name": "1731-声带注射-浙江毕方医药-BB-202601010"
+  },
+  {
+    "id": 1727,
+    "project_code": "BB-202601009（短期随访）",
+    "project_name": "自动化牙髓治疗仪-北京水木东方-BB-202601009（短期随访）"
+  },
+  {
+    "id": 1728,
+    "project_code": "BB-202601008",
+    "project_name": "1727-XJ106-1注射液-星济生物-BB-202601008"
+  },
+  {
+    "id": 1729,
+    "project_code": "BB-202601023",
+    "project_name": "1766-神经套管-华融科创-BB-202601023"
+  },
+  {
+    "id": 1730,
+    "project_code": "BB-202601007",
+    "project_name": "1726-二尖瓣置换-成都赛拉诺-BB-202601007"
+  },
+  {
+    "id": 1731,
+    "project_code": "BB-202512017",
+    "project_name": "1763-消化道黏膜修复补片-博辉瑞进-BB-202512017"
+  },
+  {
+    "id": 1734,
+    "project_code": "联影-88002611-QCN-CTP-CT检查-器械项目",
+    "project_name": "联影-88002611-QCN-CTP-CT检查-器械项目"
+  },
+  {
+    "id": 1735,
+    "project_code": "012801",
+    "project_name": "012801"
+  },
+  {
+    "id": 1736,
+    "project_code": "ksg'",
+    "project_name": "akags"
+  },
+  {
+    "id": 1737,
+    "project_code": "012802",
+    "project_name": "012802"
+  },
+  {
+    "id": 1738,
+    "project_code": "CT053-MM-05",
+    "project_name": "[新]泽沃基奥仑赛注射液（赛恺泽®）治疗复发/难治多发性骨髓瘤患者的真实世界有效性观察研究"
+  },
+  {
+    "id": 1739,
+    "project_code": "GHJJ001",
+    "project_name": "小小的项目"
+  },
+  {
+    "id": 1740,
+    "project_code": "BB-202601013（泌外）",
+    "project_name": "1768-远程5G机器人-武汉联影-BB-202601013（泌外）"
+  },
+  {
+    "id": 1741,
+    "project_code": "BB-202601013（普外）",
+    "project_name": "1769-远程5G机器人-武汉联影-BB-202601013（普外）"
+  },
+  {
+    "id": 1742,
+    "project_code": "BB-202601013（胸科）",
+    "project_name": "1770-远程5G机器人-武汉联影-BB-202601013（胸科）"
+  },
+  {
+    "id": 1743,
+    "project_code": "BB-202601013（妇科）",
+    "project_name": "1771-远程5G机器人-武汉联影-BB-202601013（妇科）"
+  },
+  {
+    "id": 1744,
+    "project_code": "EDC2.0-13",
+    "project_name": "EDC2.0 效率提升-实验室检测项优化迭代"
+  },
+  {
+    "id": 1745,
+    "project_code": "EDC2.0-14",
+    "project_name": "EDC2.0效率提升-其他配置优化迭代"
+  },
+  {
+    "id": 1746,
+    "project_code": "TDI01-IPF-III-01",
+    "project_name": "[新]一项多中心、随机、双盲、安慰剂对照评价TDI01混悬液治疗特发性肺纤维化（IPF）的有效性和安全性适应性设计临床试验"
+  },
+  {
+    "id": 1747,
+    "project_code": "ZRAP-002-25-11",
+    "project_name": "[新]评价混合闭环胰岛素泵治疗成人I型糖尿病有效性和安全性的前瞻性、多中心、单组临床试验"
+  },
+  {
+    "id": 1748,
+    "project_code": "URDCB-2023",
+    "project_name": "[新]评价输尿管药物球囊导管系统治疗输尿管狭窄病变的安全性和有效性的前瞻性、多中心、随机对照临床试验"
+  },
+  {
+    "id": 1749,
+    "project_code": "RDMP-044",
+    "project_name": "SD升级改造"
+  },
+  {
+    "id": 1750,
+    "project_code": "AHCC09",
+    "project_name": "一项在局部晚期肝细胞癌患者中 比较选择性内部放疗（Y-90 树脂微球）继以阿替利珠单抗 + 贝伐珠单抗 与选择性内部放疗 (SIRT-Y90) 继以安慰剂的安全性和疗效的 多国家、双盲、安慰剂对照、平行随机组、II 期试验"
+  },
+  {
+    "id": 1751,
+    "project_code": "RDMP-45",
+    "project_name": "菜单结构化改造"
+  },
+  {
+    "id": 1752,
+    "project_code": "RDMP-47",
+    "project_name": "xFormV1.1.0迭代"
+  },
+  {
+    "id": 1753,
+    "project_code": "BB-202601021（6个月随访）",
+    "project_name": "脱细胞真皮基质复合植入剂-深圳迈捷-BB-202601021（6个月随访）-眉间纹"
+  },
+  {
+    "id": 1754,
+    "project_code": "RDMP-48",
+    "project_name": "RDMP整体回归"
+  },
+  {
+    "id": 1755,
+    "project_code": "BB-202601021（12个月随访）",
+    "project_name": "脱细胞真皮基质复合植入剂-深圳迈捷-BB-202601021（12个月随访）"
+  },
+  {
+    "id": 1756,
+    "project_code": "TEST-HE-0202-001",
+    "project_name": "测试试验参与者"
+  },
+  {
+    "id": 1757,
+    "project_code": "23142143214",
+    "project_name": "1234443121"
+  },
+  {
+    "id": 1758,
+    "project_code": "RDMP-49",
+    "project_name": "监查报告对接EDC数据"
+  },
+  {
+    "id": 1759,
+    "project_code": "BD2023Q3008",
+    "project_name": "BD2023Q3008-远大-LEGFLOW膝上试验"
+  },
+  {
+    "id": 1760,
+    "project_code": "BD2025Q4065",
+    "project_name": "上海和黄药业- SHPL-49注射液"
+  },
+  {
+    "id": 1761,
+    "project_code": "BD2025Q4066",
+    "project_name": "费森尤斯- 血液透析设备-BD2025Q4066"
+  },
+  {
+    "id": 1762,
+    "project_code": "BB-202602004",
+    "project_name": "1787-耐高压经外周置入中心静脉导管-山东威高-BB-202602004"
+  },
+  {
+    "id": 1763,
+    "project_code": "BB-202602003",
+    "project_name": "1788-VC005片肝功药代动力学研究-江苏威凯尔-BB-202602003"
+  },
+  {
+    "id": 1764,
+    "project_code": "BB-202602002",
+    "project_name": "1789-VC005片肾功药代动力学研究-江苏威凯尔-BB-202602002"
+  },
+  {
+    "id": 1765,
+    "project_code": "0209xiangmu",
+    "project_name": "0209项目"
+  },
+  {
+    "id": 1766,
+    "project_code": "0209001",
+    "project_name": "0209001"
+  },
+  {
+    "id": 1767,
+    "project_code": "BB-202601012",
+    "project_name": "1790-封堵系统-杭州唯强-BB-202601012"
+  },
+  {
+    "id": 1768,
+    "project_code": "BB-202505001（延长随访）",
+    "project_name": "1791-RDN-迈得诺-BB-202505001（随访）"
+  },
+  {
+    "id": 1769,
+    "project_code": "BB-202602007",
+    "project_name": "评价颅内微型柔性表面电极联合数字脑电图机用于大脑表面电信号采集和 监测的有效性和安全性的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 1771,
+    "project_code": "sfd",
+    "project_name": "0209-线上回测"
+  },
+  {
+    "id": 1772,
+    "project_code": "20260209001",
+    "project_name": "回归0209"
+  },
+  {
+    "id": 1773,
+    "project_code": "BB-202602009",
+    "project_name": "1793-椎间融合器CER发补-北京中诺恒康-BB-202602009"
+  },
+  {
+    "id": 1774,
+    "project_code": "UXd",
+    "project_name": "UX翻新-详情页（通用框架）"
+  },
+  {
+    "id": 1775,
+    "project_code": "permission",
+    "project_name": "权限优化演示"
+  },
+  {
+    "id": 1776,
+    "project_code": "BBDE-DS2018057（随访)",
+    "project_name": "1794-经导管主动脉瓣膜-宁波健世-BBDE-DS2018057（随访)"
+  },
+  {
+    "id": 1777,
+    "project_code": "2025ZD0546403",
+    "project_name": "比伐芦定在高出血拟行择期经皮 冠状动脉介入治疗的急性冠脉综合征患者中的疗效与安全性研究"
+  },
+  {
+    "id": 1778,
+    "project_code": "p p 1zx",
+    "project_name": "pp1"
+  },
+  {
+    "id": 1779,
+    "project_code": "pppfvhf",
+    "project_name": "pppop"
+  },
+  {
+    "id": 1780,
+    "project_code": "0212001",
+    "project_name": "2月12日eTMF测试"
+  },
+  {
+    "id": 1781,
+    "project_code": "0212002",
+    "project_name": "2月12日eTMF测试002"
+  },
+  {
+    "id": 1783,
+    "project_code": "wuziguanli",
+    "project_name": "物资管理"
+  },
+  {
+    "id": 1784,
+    "project_code": "3333",
+    "project_name": "222"
+  },
+  {
+    "id": 1785,
+    "project_code": "021301",
+    "project_name": "021301"
+  },
+  {
+    "id": 1787,
+    "project_code": "BBM-QA-03",
+    "project_name": "03-人员培训"
+  },
+  {
+    "id": 1789,
+    "project_code": "BB-202602013",
+    "project_name": "1795-ECMO呼吸加强二代套包-苏州恒瑞宏远-BB-202602013"
+  },
+  {
+    "id": 1790,
+    "project_code": "BB-202602015",
+    "project_name": "1796-替雷利珠单抗联合仑伐替尼新-卫材- BB-202602015"
+  },
+  {
+    "id": 1791,
+    "project_code": "BD2026Q1070",
+    "project_name": "1797-东方美客-聚对二氧环己酮面部埋植线（P线长期随访）"
+  },
+  {
+    "id": 1793,
+    "project_code": "BB-202201046（增加2次SA）",
+    "project_name": "749-宁波健世-JensClip 经导管瓣膜夹-二尖瓣反流-BB202201046"
+  },
+  {
+    "id": 1794,
+    "project_code": "BBM-QA-06",
+    "project_name": "06-外部审核"
+  },
+  {
+    "id": 1795,
+    "project_code": "0227001",
+    "project_name": "监查策略0227001"
+  },
+  {
+    "id": 1796,
+    "project_code": "RDMP-50",
+    "project_name": "人福数据迁移"
+  },
+  {
+    "id": 1797,
+    "project_code": "EDC2.0-15",
+    "project_name": "EDC2.0效率提升-受试者状态规则"
+  },
+  {
+    "id": 1798,
+    "project_code": "BBM-QA-10",
+    "project_name": "10-第三方稽查"
+  },
+  {
+    "id": 1799,
+    "project_code": "234234234",
+    "project_name": "监查策略测试项目0302"
+  },
+  {
+    "id": 1800,
+    "project_code": "赛生医学-那西妥回顾性研究-神经母细胞瘤-RWS项目",
+    "project_name": "赛生医学-那西妥回顾性研究-神经母细胞瘤-RWS项目"
+  },
+  {
+    "id": 1801,
+    "project_code": "BB-202603001",
+    "project_name": "1798-Jenkin冠脉冲击波标杆-深圳顺美-BB-202603001"
+  },
+  {
+    "id": 1802,
+    "project_code": "BB-202603002",
+    "project_name": "1799-MFO-先健科技-BB-202603002"
+  },
+  {
+    "id": 1803,
+    "project_code": "BB-202602005",
+    "project_name": "1800-可降解耳鼻止血棉CER-赛克赛斯-BB-202602005"
+  },
+  {
+    "id": 1804,
+    "project_code": "BB-202602006",
+    "project_name": "1801-微球栓塞剂CER-赛克赛斯-BB-202602006"
+  },
+  {
+    "id": 1805,
+    "project_code": "BD2026Q1071BC1",
+    "project_name": "1802-四川锦江电子医疗器械-心脏电生理三维标测系统-BD2026Q1071BC1 统计发补"
+  },
+  {
+    "id": 1806,
+    "project_code": "demo-0303-001",
+    "project_name": "数据迁移demo"
+  },
+  {
+    "id": 1807,
+    "project_code": "BBM-Vendor",
+    "project_name": "蓝气球供应商全生命周期管理"
+  },
+  {
+    "id": 1808,
+    "project_code": "BB-202603006（VC005-107）",
+    "project_name": "1803-VC005片食物影响和药物相互作用-江苏威凯尔-BB-202603006（VC005-107）"
+  },
+  {
+    "id": 1809,
+    "project_code": "BB-202603006（VC005-110）",
+    "project_name": "1804-VC005片食物影响和药物相互作用-江苏威凯尔-BB-202603006（VC005-110）"
+  },
+  {
+    "id": 1810,
+    "project_code": "LSG-202602001",
+    "project_name": "探索经导管左心耳结扎套装和可调弯输送鞘用于非瓣膜性心房颤动患者左心耳干预的安全性和有效性临床研究"
+  },
+  {
+    "id": 1811,
+    "project_code": "BB-202601004",
+    "project_name": "1805-芷根头痛安胶囊mapping-鲁南厚普制药-BB-202601004"
+  },
+  {
+    "id": 1812,
+    "project_code": "BB-202602014",
+    "project_name": "1806-柔性硬脑膜外脑机接口系统-奥泰康-BB-202602014"
+  },
+  {
+    "id": 1813,
+    "project_code": "BB-202603007",
+    "project_name": "1807-异体内皮祖细胞注射液-呈诺再生-BB-202603007"
+  },
+  {
+    "id": 1814,
+    "project_code": "GH56C101",
+    "project_name": "一项评价口服GH56胶囊在MTAP缺失的晚期实体瘤受试者中的安全性、耐受性、药代动力学、药效动力学和初步有效性的多中心、单臂、开放标签的Ia/Ib期临床研究"
+  },
+  {
+    "id": 1816,
+    "project_code": "BB-202603010",
+    "project_name": "1809-宽胸气雾剂-浙江苏可安-BB-202603010"
+  },
+  {
+    "id": 1817,
+    "project_code": "BB-202304034（发补）",
+    "project_name": "1031-爱博诺德（北京）-角膜塑形用硬性透气接触镜-暂时矫正近视-BB202304034-发补"
+  },
+  {
+    "id": 1818,
+    "project_code": "BB-202603012",
+    "project_name": "1810-膀胱过度活动症-上海骊霄-BB-202603012"
+  },
+  {
+    "id": 1819,
+    "project_code": "0314001",
+    "project_name": "0314 浅浅的侧"
+  },
+  {
+    "id": 1820,
+    "project_code": "test314",
+    "project_name": "test314"
+  },
+  {
+    "id": 1821,
+    "project_code": "03140015",
+    "project_name": "不勾选数据采集"
+  },
+  {
+    "id": 1822,
+    "project_code": "0314566",
+    "project_name": "再复测一下"
+  },
+  {
+    "id": 1823,
+    "project_code": "0314556",
+    "project_name": "再来一次001"
+  },
+  {
+    "id": 1824,
+    "project_code": "0314566555",
+    "project_name": "哈哈哈"
+  },
+  {
+    "id": 1825,
+    "project_code": "0316",
+    "project_name": "pp 项目测试-3-16"
+  },
+  {
+    "id": 1826,
+    "project_code": "0316-LY-jiancha",
+    "project_name": "0316-LY-监查项目"
+  },
+  {
+    "id": 1828,
+    "project_code": "LY-0316-002",
+    "project_name": "0316-LY -复测"
+  },
+  {
+    "id": 1829,
+    "project_code": "20260316001",
+    "project_name": "回归监查0316"
+  },
+  {
+    "id": 1830,
+    "project_code": "BB-202603013",
+    "project_name": "1811-甲状腺癌研究-卫材-BB-202603013"
+  },
+  {
+    "id": 1831,
+    "project_code": "BB-202603014",
+    "project_name": "1812-血流导向密网支架-亳州畅医达-BB-202603014"
+  },
+  {
+    "id": 1832,
+    "project_code": "BB-202603015",
+    "project_name": "1813-[18F]-APN-1607 注射液-南宁米度-BB-202603015"
+  },
+  {
+    "id": 1833,
+    "project_code": "duplicate_folder",
+    "project_name": "文件夹重名"
+  },
+  {
+    "id": 1834,
+    "project_code": "QL1207H-301",
+    "project_name": "评价 QL1207H 注射液对比艾力雅®/Eylea® （规格：114.3mg/mL（70µl 含有 8mg 阿柏西 普））治疗新生血管性年龄相关性黄斑变性有 效性和安全性的多中心、随机、双盲、阳性对 照、平行设计的Ⅲ期临床研究"
+  },
+  {
+    "id": 1836,
+    "project_code": "BB-202601025",
+    "project_name": "1814-DuoCor 2 Ventricular Assist-深圳核心-BB-202601025"
+  },
+  {
+    "id": 1837,
+    "project_code": "BB-202603018",
+    "project_name": "1815-羊膜凝胶慢创适应症-惠众国际-BB-202603018"
+  },
+  {
+    "id": 1838,
+    "project_code": "YM-202603001",
+    "project_name": "1816-DMC植入式柔性颅内皮层脑机接口系统-北京芯智达-YM-202603001"
+  },
+  {
+    "id": 1839,
+    "project_code": "YM-202603002",
+    "project_name": "1817-EAC植入式柔性颅内皮层脑机接口系统-北京芯智达-YM-202603002"
+  },
+  {
+    "id": 1840,
+    "project_code": "BB-202603019",
+    "project_name": "1818-聚酯内酯生物材料颞部填充-浙江微度-BB-202603019"
+  },
+  {
+    "id": 1841,
+    "project_code": "箐创-PF010-结直肠癌-RWS项目",
+    "project_name": "箐创-PF010-结直肠癌-RWS项目"
+  },
+  {
+    "id": 1842,
+    "project_code": "fdffdfd",
+    "project_name": "0319项目"
+  },
+  {
+    "id": 1843,
+    "project_code": "abcddd",
+    "project_name": "abcddd"
+  },
+  {
+    "id": 1844,
+    "project_code": "abcddddd",
+    "project_name": "abcddddd"
+  },
+  {
+    "id": 1851,
+    "project_code": "BB-202603022",
+    "project_name": "1819-脑机接口-上海脑虎-BB-202603022"
+  },
+  {
+    "id": 1852,
+    "project_code": "hh001",
+    "project_name": "hh"
+  },
+  {
+    "id": 1853,
+    "project_code": "BBLC-202509007",
+    "project_name": "一项回顾性、多中心、上市后临床研究，评估冠脉药物球囊扩张导管用于治疗冠状动脉支架内再狭窄或原发冠状动脉血管病变的长期有效性和安全性"
+  },
+  {
+    "id": 1854,
+    "project_code": "正大天晴-LM302-03-201-胃癌-III期",
+    "project_name": "正大天晴-LM302-03-201-胃癌-III期"
+  },
+  {
+    "id": 1855,
+    "project_code": "NA",
+    "project_name": "蓝气球供应商认证稽查"
+  },
+  {
+    "id": 1856,
+    "project_code": "03023",
+    "project_name": "03223"
+  },
+  {
+    "id": 1857,
+    "project_code": "0323-001",
+    "project_name": "0323-001"
+  },
+  {
+    "id": 1858,
+    "project_code": "BB-202603024",
+    "project_name": "1820-肺动脉去神经术-无锡帕母-BB-202603024"
+  },
+  {
+    "id": 1859,
+    "project_code": "0323-0012",
+    "project_name": "0323-SD场景扩充"
+  },
+  {
+    "id": 1860,
+    "project_code": "0323-002",
+    "project_name": "0323-复测"
+  },
+  {
+    "id": 1861,
+    "project_code": "BB-202603023",
+    "project_name": "1821-血管缝合器CER-北京泺绎-BB-202603023"
+  },
+  {
+    "id": 1862,
+    "project_code": "BB-202603025",
+    "project_name": "1822-Veri-HER2UL-四川大学华西医院-BB-202603025"
+  },
+  {
+    "id": 1863,
+    "project_code": "BB-202601010（盲评数据录入）",
+    "project_name": "1731-声带注射-浙江毕方医药BB-202601010（盲评数据录入）"
+  },
+  {
+    "id": 1864,
+    "project_code": "01223",
+    "project_name": "0325"
+  },
+  {
+    "id": 1865,
+    "project_code": "BB-202603009",
+    "project_name": "1823-INB301 注射液-云南白药-BB-202603009"
+  },
+  {
+    "id": 1868,
+    "project_code": "EDC2.0-16",
+    "project_name": "EDC2.0效率提升-EDC 模板库优化迭代"
+  },
+  {
+    "id": 1869,
+    "project_code": "EDC2.0-17",
+    "project_name": "EDC2.0效率提升-国际化英语四期"
+  },
+  {
+    "id": 1870,
+    "project_code": "EDC2.0-18",
+    "project_name": "EDC2.0-需求调研专项"
+  },
+  {
+    "id": 1871,
+    "project_code": "EDC2.0-19",
+    "project_name": "EDC2.0-需求合规专项"
+  },
+  {
+    "id": 1873,
+    "project_code": "BBM-QA-09",
+    "project_name": "09-RFI汇总"
+  },
+  {
+    "id": 1874,
+    "project_code": "0330-LY",
+    "project_name": "0330-LY-001"
+  },
+  {
+    "id": 1875,
+    "project_code": "0330-LY-人福",
+    "project_name": "0330-LY-人福"
+  },
+  {
+    "id": 1877,
+    "project_code": "BB-202603029",
+    "project_name": "1828-177Lu注射液II期-无锡诺宇-BB-202603029"
+  },
+  {
+    "id": 1879,
+    "project_code": "BB-202404002",
+    "project_name": "1266-上海欣吉特-机械瓣和生物瓣-BB202404002"
+  },
+  {
+    "id": 1880,
+    "project_code": "BB-202604001",
+    "project_name": "1829-Ac225II期-上海辐联-BB-202604001"
+  },
+  {
+    "id": 1881,
+    "project_code": "GSBR-5746",
+    "project_name": "一项评价 GSBR-5746 的安全性、耐受性、药代动力学和食物效应的随机、双盲、安慰剂对照、首次人体研究"
+  },
+  {
+    "id": 1882,
+    "project_code": "0401-001",
+    "project_name": "0401"
+  },
+  {
+    "id": 1888,
+    "project_code": "MRG004A-002",
+    "project_name": "MRG004A联合最佳支持治疗对比安慰剂联合最 佳支持治疗在晚期胰腺癌中的随机对照、双盲、 多中心III期临床研究"
+  },
+  {
+    "id": 1889,
+    "project_code": "RDMP-55",
+    "project_name": "docker容器化改造&K8S集群搭建"
+  },
+  {
+    "id": 1890,
+    "project_code": "IMK-2025-01",
+    "project_name": "评价含多聚脱氧核糖核苷酸的注射用交联透明质酸钠凝胶用于纠正颈部中重度横纹的有效性和安全性的前瞻性、多中心、随机、盲法评价、平行对照设计临床试验方案"
+  },
+  {
+    "id": 1891,
+    "project_code": "博济-BJXL2025333CBD-COPD-III期",
+    "project_name": "博济-BJXL2025333CBD-COPD-III期"
+  },
+  {
+    "id": 1893,
+    "project_code": "BD2026Q2072",
+    "project_name": "1830-鲁南厚普制药-芷根头痛安胶囊-BD2026Q2072"
+  },
+  {
+    "id": 1894,
+    "project_code": "BB-202604002",
+    "project_name": "1831-冲击波碎石系统CRO-合畅慧通-BB-202604002"
+  },
+  {
+    "id": 1895,
+    "project_code": "BB-202603026",
+    "project_name": "经皮介入左心室辅助系统-生命盾-BB-202603026"
+  },
+  {
+    "id": 1896,
+    "project_code": "BB-202603028",
+    "project_name": "1833-外周血栓清除导管-广东博迈-BB-202603028"
+  },
+  {
+    "id": 1897,
+    "project_code": "BB-202403068（发补）",
+    "project_name": "1256-泛血管介入手术控制系统-辅助完成经皮冠状动脉介入治疗- BB202403068（发补）"
+  },
+  {
+    "id": 1900,
+    "project_code": "内部项目支持-东区",
+    "project_name": "内部项目支持-东区"
+  },
+  {
+    "id": 1902,
+    "project_code": "内部支持-CO-中区",
+    "project_name": "内部支持-CO-中区"
+  },
+  {
+    "id": 1904,
+    "project_code": "0410-001-LY",
+    "project_name": "0410-001"
+  },
+  {
+    "id": 1905,
+    "project_code": "0410-002",
+    "project_name": "0410-002"
+  },
+  {
+    "id": 1906,
+    "project_code": "0413-LY",
+    "project_name": "0413-复测"
+  },
+  {
+    "id": 1907,
+    "project_code": "正序-CS-101-09-地中海贫血-II期",
+    "project_name": "正序-CS-101-09-地中海贫血-II期"
+  },
+  {
+    "id": 1908,
+    "project_code": "0413-003",
+    "project_name": "0413-003"
+  },
+  {
+    "id": 1909,
+    "project_code": "20260414001",
+    "project_name": "监查项目0414"
+  },
+  {
+    "id": 1911,
+    "project_code": "HWH607",
+    "project_name": "评价HW201877胶囊在健康受试者中单中心、随机、双盲、安慰剂对照的单/多次给药安全性、耐受性、药代动力学/药效动力学的Ⅰ期临床试验"
+  },
+  {
+    "id": 1915,
+    "project_code": "HWH645",
+    "project_name": "一项在健康研究参与者中评价 HW241045 片单/多次给药后的安全性、耐受性及药代动力学特征的单中心、随机、双盲、安慰剂对照、剂量递增 I期临床研究"
+  },
+  {
+    "id": 1916,
+    "project_code": "HWS113",
+    "project_name": "一项在健康研究参与者中评价注射用HWS113单次给药的安全性、耐受性、免疫原性及药代动力学特征的I期、随机、双盲、单中心、剂量递增、安慰剂对照临床研究"
+  },
+  {
+    "id": 1917,
+    "project_code": "BB-202604008",
+    "project_name": "1834-妊辰纹量表FIM-乐普医疗-BB-202604008"
+  },
+  {
+    "id": 1918,
+    "project_code": "BB-202604004",
+    "project_name": "1835-⼀次性使⽤外周⾎管内冲击波导管-蓝帆博元-BB-202604004"
+  },
+  {
+    "id": 1919,
+    "project_code": "1",
+    "project_name": "项目编辑性能优化"
+  },
+  {
+    "id": 1920,
+    "project_code": "ZC-202604001",
+    "project_name": "一项评估DISP-11(DV-10联合泽沃基奥仑赛)在晚期消化道肿瘤患者中的安全性与有效性的I期临床试验"
+  },
+  {
+    "id": 1923,
+    "project_code": "YM-202604003",
+    "project_name": "国产氧化锆陶瓷髋关节假体系统EDC-北京安颂-YM-202604003"
+  },
+  {
+    "id": 1925,
+    "project_code": "BB-202604006",
+    "project_name": "1836-盐酸纳曲酮植入剂-深圳善康-BB-202604006"
+  },
+  {
+    "id": 1926,
+    "project_code": "BB-202604012",
+    "project_name": "1837-冠脉震波导管-赛博威-BB-202604012"
+  },
+  {
+    "id": 1927,
+    "project_code": "BB-202604011",
+    "project_name": "1838-外周IVUS-天津恒宇-BB-202604011"
+  },
+  {
+    "id": 1928,
+    "project_code": "BB-202604010",
+    "project_name": "1839-下肢血管筛查-水木东方-BB-202604010"
+  },
+  {
+    "id": 1929,
+    "project_code": "0422",
+    "project_name": "0422"
+  },
+  {
+    "id": 1931,
+    "project_code": "广州众智慧-清达颗粒-高血压-II期",
+    "project_name": "广州众智慧-清达颗粒-高血压-II期"
+  },
+  {
+    "id": 1932,
+    "project_code": "HWZ126",
+    "project_name": "玉蚕颗粒治疗糖尿病肾脏疾病显性白蛋白尿的多中心、随机、双盲、安慰剂平行对照Il期临床试验"
+  },
+  {
+    "id": 1933,
+    "project_code": "EMB07X102",
+    "project_name": "一项评估EMB-07（一种靶向CD3和受体酪氨酸激酶样孤儿受体1（ROR1）的双特异性抗体）联合治疗方案在侵袭性B细胞非霍奇金淋巴瘤患者中的安全性、耐受性和初步疗效的I/II期、开放标签、多中心研究"
+  },
+  {
+    "id": 1934,
+    "project_code": "HWH183",
+    "project_name": "HZ-J001乳育治疗非节段型白癜风患者的有效性和安全性的多中心、随机、双盲、安慰剂对照II期临床试验"
+  },
+  {
+    "id": 1935,
+    "project_code": "BB-202604015",
+    "project_name": "1840-MWN109片-上海民为-BB-202604015"
+  },
+  {
+    "id": 1936,
+    "project_code": "BB-202309030（延长随访）",
+    "project_name": "1841-湖北中部医疗-医用胶原修复膜- BB-202309030（延长随访）"
+  },
+  {
+    "id": 1938,
+    "project_code": "HWS111",
+    "project_name": "一项比较HWS111注射液和依瑞奈尤单抗注射液（商品名：安默唯®）在中国健康成人受试者中的药代动力学特征、安全性和免疫原性的随机、双盲、平行对照、I期临床研究"
+  },
+  {
+    "id": 1939,
+    "project_code": "HWH205",
+    "project_name": "非奈利酮片在健康受试者中随机、 开放、 两制剂、 单次给药、 两周期、 两序列空腹和餐后状态下的生物等效性试验"
+  },
+  {
+    "id": 1940,
+    "project_code": "HWH121",
+    "project_name": "行气坦尼卡尔胶囊治疗异常黏液质食欲减退，腹胀，便秘的多中心、随机、双盲、安慰剂平行对照验证性临床试验"
+  },
+  {
+    "id": 1941,
+    "project_code": "IMM2510-003",
+    "project_name": "评价注射用 IMM2510 联合化疗一线治疗非小细胞肺癌或三阴性乳腺癌受试者的安 全性、药代动力学特征及初步疗效Ⅱ期临床试验"
+  },
+  {
+    "id": 1942,
+    "project_code": "STB-XTR003-202",
+    "project_name": "PET心肌脂肪酸代谢显像剂XTR003注射液与18F-FDG联合应用在缺血性心肌病存活心肌评估的平行对照、开放IIb期临床试验"
+  },
+  {
+    "id": 1943,
+    "project_code": "BC-I-RF-01",
+    "project_name": "经胸壁和经支气管射频消融治疗早期周围型肺癌的前瞻性、随机对照临床研究"
+  },
+  {
+    "id": 1944,
+    "project_code": "HWH168",
+    "project_name": "酒石酸匹莫范色林胶囊治疗帕金森病合并精神症状的多中心、随机、双盲、安慰剂平行对照、III期临床试验"
+  },
+  {
+    "id": 1945,
+    "project_code": "HWH166",
+    "project_name": "评价盐酸卡利拉嗪胶囊在精神分裂症成人患者中有效性和安全性的随机、双盲双模拟、阳性药物平行对照的多中心III期临床试验"
+  },
+  {
+    "id": 1946,
+    "project_code": "TY2025013",
+    "project_name": "基于多模态影像融合神经导航下的3D神经内镜治疗侧颅底肿瘤的临床研究"
+  },
+  {
+    "id": 1947,
+    "project_code": "IIT001",
+    "project_name": "基于植入式无线脑机接口系统的运动功能替代系统 研究"
+  },
+  {
+    "id": 1948,
+    "project_code": "XZDNMGCP001",
+    "project_name": "评价植入式柔性颅内皮层脑机接口系统用于脊髓损伤四肢瘫痪 患者运动功能重建的安全性和有效性的前瞻性、多中心、单组 临床试验"
+  },
+  {
+    "id": 1949,
+    "project_code": "GS1168-201",
+    "project_name": "腺相关病毒载体表达人苯丙氨酸羟化酶基因治疗技术 治疗成人苯丙酮尿症的临床探索研究"
+  },
+  {
+    "id": 1950,
+    "project_code": "UK",
+    "project_name": "异体内皮祖细胞（EPCs）注射液治疗勃起功能障碍安全 性和有效性的随机、双盲、安慰剂组平行对照、剂量递 增、探索性临床试验"
+  },
+  {
+    "id": 1951,
+    "project_code": "EDC2.0-20",
+    "project_name": "EDC2.0-基础版一期"
+  },
+  {
+    "id": 1952,
+    "project_code": "EDC3.0-21",
+    "project_name": "EDC3.0 -B 端&移动端一期"
+  },
+  {
+    "id": 1953,
+    "project_code": "BBM-QA-11",
+    "project_name": "11-法规管理"
+  },
+  {
+    "id": 1954,
+    "project_code": "HWH621",
+    "project_name": "一项在健康研究参与者中评价 HW252001 片单/多次给 药后的安全性、耐受性及药代动力学/药效学特征的 I 期、 随机、双盲、单中心、剂量递增、安慰剂对照临床研究"
+  },
+  {
+    "id": 1955,
+    "project_code": "YM-202604005",
+    "project_name": "1842-心房分流器CEC-武汉唯柯-YM-202604005"
+  },
+  {
+    "id": 1956,
+    "project_code": "BBDE-DS2020036（2-5年随访）",
+    "project_name": "1843-元心科技-可吸收药物洗脱外周支架系统- BBDE-DS2020036（2-5年随访）"
+  },
+  {
+    "id": 1957,
+    "project_code": "BB-202604014",
+    "project_name": "1844-卵圆孔未闭封堵系统-心弦跳动-BB-202604014"
+  },
+  {
+    "id": 1958,
+    "project_code": "BB-202604016",
+    "project_name": "1845-INB301 注射液FDA-云南白药-BB-202604016"
+  },
+  {
+    "id": 1959,
+    "project_code": "0430",
+    "project_name": "0430xiala"
+  },
+  {
+    "id": 1960,
+    "project_code": "RFI",
+    "project_name": "RFI问卷"
+  },
+  {
+    "id": 1961,
+    "project_code": "LT-Vendor",
+    "project_name": "凌畅供应商管理"
+  },
+  {
+    "id": 1962,
+    "project_code": "BBM-QA-05",
+    "project_name": "05-QI和CAPA"
+  },
+  {
+    "id": 1963,
+    "project_code": "BB-202604017",
+    "project_name": "1846-Dragonfly-杭州德晋-BB-202604017"
+  },
+  {
+    "id": 1964,
+    "project_code": "0506",
+    "project_name": "0506项目"
+  },
+  {
+    "id": 1966,
+    "project_code": "auto-crf",
+    "project_name": "crf自动建库"
+  },
+  {
+    "id": 1968,
+    "project_code": "0507-001",
+    "project_name": "0507-001"
+  },
+  {
+    "id": 1969,
+    "project_code": "0507002-001",
+    "project_name": "0507002"
+  },
+  {
+    "id": 1970,
+    "project_code": "0507003",
+    "project_name": "0507003"
+  },
+  {
+    "id": 1972,
+    "project_code": "BB-202601009（长期随访）",
+    "project_name": "1847-自动化牙髓治疗仪-北京水木东方-BB-202601009（长期随访）"
+  },
+  {
+    "id": 1973,
+    "project_code": "g4-agent",
+    "project_name": "agent开发部署"
+  },
+  {
+    "id": 1974,
+    "project_code": "aicodingplan",
+    "project_name": "AI Coding Plan"
+  },
+  {
+    "id": 1975,
+    "project_code": "testautomation",
+    "project_name": "自动化测试"
+  },
+  {
+    "id": 1976,
+    "project_code": "0507-线上回测-项目编号",
+    "project_name": "0507线上回测"
+  },
+  {
+    "id": 1977,
+    "project_code": "test508",
+    "project_name": "test508"
+  },
+  {
+    "id": 1978,
+    "project_code": "test5081",
+    "project_name": "test5081"
+  },
+  {
+    "id": 1979,
+    "project_code": "0509-001",
+    "project_name": "0509-001"
+  },
+  {
+    "id": 1980,
+    "project_code": "BB-202605003",
+    "project_name": "1849-医用胶原修复膜-湖北中部医疗-BB-202605003"
+  },
+  {
+    "id": 1982,
+    "project_code": "98628137",
+    "project_name": "氨曲南-阿维巴坦治疗产金属β-内酰胺酶的碳青霉烯类耐药肠杆菌目细菌 感染的真实世界研究（AWARE）"
+  },
+  {
+    "id": 1983,
+    "project_code": "LPCTP-2021-004-EXT",
+    "project_name": "评价一次性血管内超声消融导管及超声消融仪治疗原发性高血压的安全性和有效性的前瞻性、多中心、盲法、随机对照临床试验的长期随访临床试验"
+  },
+  {
+    "id": 1984,
+    "project_code": "CA-ZS-202605",
+    "project_name": "众生睿创文件审阅"
+  },
+  {
+    "id": 1985,
+    "project_code": "ABAB1",
+    "project_name": "ABAB1"
+  },
+  {
+    "id": 1986,
+    "project_code": "LSG-202603001",
+    "project_name": "优美莫司药物涂层球囊（DCB）对比药物洗脱支架（DES）治疗冠状动脉原发病变的安全性和有效性的前瞻性、多中心、随机对照临床研究"
+  },
+  {
+    "id": 1987,
+    "project_code": "NA",
+    "project_name": "肾神经标测/选择性消融（msRDN）系统 上市后真实世界研究"
+  },
+  {
+    "id": 1988,
+    "project_code": "23423423",
+    "project_name": "访视demo项目"
+  },
+  {
+    "id": 1990,
+    "project_code": "WL-2026-uCortex0",
+    "project_name": "评价颅内微型柔性表面电极联合数字脑电图机用于大脑表面电信号采集和监测的有效性和安全性的前瞻性、多中心、单组目标值临床试验"
+  },
+  {
+    "id": 1991,
+    "project_code": "LSG-202604005",
+    "project_name": "评价超声诊断系统与一次性使用心腔内超声诊断导管配合用于心腔内超声成像的安全性和有效性的可行性临床试验"
+  },
+  {
+    "id": 1992,
+    "project_code": "LSG-202604003",
+    "project_name": "探索基于iLivTouch的肝脏硬度值变化对代谢相关脂肪性肝病发生肝相关事件的风险预测"
+  },
+  {
+    "id": 1993,
+    "project_code": "LSG-202604002",
+    "project_name": "肝功能剪切波量化检测仪"
+  },
+  {
+    "id": 1994,
+    "project_code": "BB-202605009",
+    "project_name": "1854-经皮左心耳封堵-先健科技-BB-202605009"
+  },
+  {
+    "id": 1995,
+    "project_code": "BB-202605006",
+    "project_name": "1850-血浆细胞因子胆红素吸附器-健帆生物-BB-202605006"
+  },
+  {
+    "id": 1996,
+    "project_code": "BB-202605002",
+    "project_name": "1851-赛克乳香酸乳膏儿童白癜风PV-江苏博创园-BB-202605002"
+  },
+  {
+    "id": 1997,
+    "project_code": "BD2026Q2073",
+    "project_name": "1855-乐普医学电子仪器-冷冻消融系统-房颤-BD2026Q2073"
+  },
+  {
+    "id": 1998,
+    "project_code": "BD2026Q2074",
+    "project_name": "1856-北京诺博特-去氧胆酸注射液I期-BD2026Q2074"
+  },
+  {
+    "id": 1999,
+    "project_code": "BB-202605007",
+    "project_name": "1852-苯磺酸瑞马唑仑（锐马®）-宜昌人福-BB-202605007"
+  },
+  {
+    "id": 2000,
+    "project_code": "BB-202605008",
+    "project_name": "1853- 植入式心电事件监测器-杰诺医学-BB-202605008"
+  },
+  {
+    "id": 2001,
+    "project_code": "RDMP-56",
+    "project_name": "服务发现（注册中心）改造"
+  },
+  {
+    "id": 2002,
+    "project_code": "RDMP-58",
+    "project_name": "微服务拆分"
+  },
+  {
+    "id": 2003,
+    "project_code": "renfurenxiaoguanli",
+    "project_name": "人福人效管理"
+  },
+  {
+    "id": 2004,
+    "project_code": "cerwenanjiansuo",
+    "project_name": "CER文献检索"
+  },
+  {
+    "id": 2005,
+    "project_code": "RDMP-59",
+    "project_name": "人福优化（高优一期）"
+  },
+  {
+    "id": 2006,
+    "project_code": "BB-202605010",
+    "project_name": "1857-雷帕霉素颅内药物球囊-湖南瑞康通-BB-202605010"
+  },
+  {
+    "id": 2007,
+    "project_code": "BB-202605011",
+    "project_name": "1858-紫杉醇涂层冠脉球囊扩张导管-业聚医疗-BB-202605011"
+  },
+  {
+    "id": 2008,
+    "project_code": "20260519001",
+    "project_name": "访视管理项目"
+  },
+  {
+    "id": 2009,
+    "project_code": "05190644",
+    "project_name": "排序合并测试"
+  },
+  {
+    "id": 2010,
+    "project_code": "SW-202605019",
+    "project_name": "评估Dkutting LL刻痕球囊扩张导管用于下肢动脉硬化闭塞症（ASO）股腘动脉病变经皮腔内血管成形术（PTA）的初步安全性及有效性的前瞻性、单中心、探索性研究"
+  },
+  {
+    "id": 2011,
+    "project_code": "BB-202605012",
+    "project_name": "1859-咨询服务-安徽中盛溯源-BB-202605012"
+  },
+  {
+    "id": 2012,
+    "project_code": "BB-202605001",
+    "project_name": "1860-植入式无线脑机接口系统-北京智冉-BB-202605001"
+  },
+  {
+    "id": 2013,
+    "project_code": "520project",
+    "project_name": "0520-LY"
+  },
+  {
+    "id": 2014,
+    "project_code": "内部支持-OBU-东区",
+    "project_name": "内部支持-OBU-东区"
+  },
+  {
+    "id": 2015,
+    "project_code": "0522-001",
+    "project_name": "0522项目-线上"
+  },
+  {
+    "id": 2016,
+    "project_code": "BB-202605014",
+    "project_name": "1862-射频脉冲热凝术-北京拜森斯-BB-202605014"
+  },
+  {
+    "id": 2017,
+    "project_code": "BD2026Q2075",
+    "project_name": "1863宁波健世-三尖瓣-BD2026Q2075"
+  },
+  {
+    "id": 2018,
+    "project_code": "05250640",
+    "project_name": "引用选用0525"
+  },
+  {
+    "id": 2019,
+    "project_code": "BB-202605015",
+    "project_name": "1864-左旋乳酸乙二醇-爱美客-BB-202605015（贴面耳项目）"
+  },
+  {
+    "id": 2020,
+    "project_code": "BD2026Q2076",
+    "project_name": "1865-爱美客-透明质酸钠凝胶-鼻部-BD2026Q2076"
+  },
+  {
+    "id": 2021,
+    "project_code": "BB-202605004",
+    "project_name": "1866-植入式心脏再同步治疗起搏系统-乐普医学-BB-202605004"
+  },
+  {
+    "id": 2022,
+    "project_code": "BB-202605017",
+    "project_name": "1867-可降解栓塞微球-腾复医疗-BB-202605017"
+  },
+  {
+    "id": 2023,
+    "project_code": "123123rewrw",
+    "project_name": "Docker"
+  },
+  {
+    "id": 2024,
+    "project_code": "EDC2.0-22",
+    "project_name": "EDC2.0-基础版二期"
+  },
+  {
+    "id": 2025,
+    "project_code": "BB-202605016",
+    "project_name": "1870-植入式可充电脑深部神经刺激系统-江苏畅医达-BB-202605016"
+  },
+  {
+    "id": 2026,
+    "project_code": "0601-001",
+    "project_name": "0601-001-LY"
+  },
+  {
+    "id": 2027,
+    "project_code": "0601-002",
+    "project_name": "0601-002-LY"
+  },
+  {
+    "id": 2028,
+    "project_code": "2342342",
+    "project_name": "测试CTMS访视功能"
+  },
+  {
+    "id": 2029,
+    "project_code": "BD2025Q4067BC1",
+    "project_name": "1871-爱美客-交联透明质酸钠凝胶-正中面部-BD2025Q4067BC1"
+  },
+  {
+    "id": 2030,
+    "project_code": "BB-202606001",
+    "project_name": "1872-仑卡奈单抗-卫材-BB-202606001"
+  },
+  {
+    "id": 2031,
+    "project_code": "202412008",
+    "project_name": "1405-氟[18F]纤抑素注射液胃癌III期-烟台蓝纳成-202412008"
+  },
+  {
+    "id": 2032,
+    "project_code": "BB-202209019（发补）",
+    "project_name": "903-赛诺神畅-颅内支架系统-颅内动脉瘤- BB-202209019（发补）"
+  },
+  {
+    "id": 2033,
+    "project_code": "BB202210013（发补）",
+    "project_name": "934-雅伦生物-Maurora雷帕霉素药物洗脱椎动脉支架系统-颅内动脉粥样硬化狭窄-BB202210013（发补）"
+  },
+  {
+    "id": 2034,
+    "project_code": "0602-LY",
+    "project_name": "0602-表单-KY"
+  },
+  {
+    "id": 2035,
+    "project_code": "YM-202606001",
+    "project_name": "1873-CEC经导管主动脉瓣膜系统（Venus-PowerX）-杭州启明-YM-202606001"
+  },
+  {
+    "id": 2036,
+    "project_code": "BB-202606004",
+    "project_name": "1874-植入式可充电脑深部神经刺激系统-神复健行-BB-202606004"
+  },
+  {
+    "id": 2037,
+    "project_code": "202412013（远期随访）",
+    "project_name": "1875-胶原蛋白注射液水光针-深圳迈捷-202412013（远期随访）"
+  },
+  {
+    "id": 2038,
+    "project_code": "JD-2025-001",
+    "project_name": "评价肺结节球切系统用于诊治肺结节的安全性和有效性的前瞻性、多中心、随机对照、优效临床试验"
+  },
+  {
+    "id": 2039,
+    "project_code": "0603-LY",
+    "project_name": "0603-001"
+  },
+  {
+    "id": 2040,
+    "project_code": "BB-202606007",
+    "project_name": "1876-骨盆底修复网片-网片技术-BB-202606007"
+  },
+  {
+    "id": 2041,
+    "project_code": "BDSW-SCGFI-CTP01",
+    "project_name": "评价无菌胶原凝胶注射剂用于辅助肩袖损伤非手术治疗的安全性和 有效性的前瞻性、多中心、受试者盲、评价者盲、 随机对照、优效性设计临床试验"
+  },
+  {
+    "id": 2042,
+    "project_code": "BB-202512006（完整方案）",
+    "project_name": "1750-颅内给药导管-健达九州-BB-202512006"
+  },
+  {
+    "id": 2045,
+    "project_code": "先声药业-SIM0278-活动性狼疮肾炎-IIA",
+    "project_name": "先声药业-SIM0278-活动性狼疮肾炎-IIA"
+  },
+  {
+    "id": 2046,
+    "project_code": "鼎成肽源-DCTY-CT001-晚期恶性肿瘤-I、II",
+    "project_name": "鼎成肽源-DCTY-CT001-晚期恶性肿瘤-I、II"
+  },
+  {
+    "id": 2047,
+    "project_code": "MDLX202510",
+    "project_name": "探索经导管左心耳结扎套装和可调弯输送鞘用于非瓣膜性心房颤动患者左心耳干预的安全性和有效性临床研究"
+  },
+  {
+    "id": 2048,
+    "project_code": "赛生抗生素-Vaborem-RWS项目",
+    "project_name": "赛生抗生素-Vaborem-RWS项目"
+  },
+  {
+    "id": 2049,
+    "project_code": "赛生IBU-ROS1肺癌RWS项目",
+    "project_name": "赛生IBU-ROS1肺癌RWS项目"
+  },
+  {
+    "id": 2050,
+    "project_code": "234234241",
+    "project_name": "测试监查策略配置"
+  },
+  {
+    "id": 2051,
+    "project_code": "06050643",
+    "project_name": "禁用编辑"
+  },
+  {
+    "id": 2052,
+    "project_code": "0605-001项目",
+    "project_name": "0605-001项目"
+  },
+  {
+    "id": 2054,
+    "project_code": "894903785892347",
+    "project_name": "禁用编辑2"
+  },
+  {
+    "id": 2055,
+    "project_code": "BB-202606010",
+    "project_name": "1877-ALKS 2680-301-ActiGraph-BB-202606010"
+  },
+  {
+    "id": 2056,
+    "project_code": "BB-202606013",
+    "project_name": "1878-经颅电刺激仪-场御医疗-BB-202606013"
+  },
+  {
+    "id": 2057,
+    "project_code": "BB-202606014",
+    "project_name": "1879-培哚普利左氨氯地平片-南京泛海医药-BB-202606014"
+  },
+  {
+    "id": 2058,
+    "project_code": "BD2026Q2077",
+    "project_name": "1880-沙砾-GT201注射液-BD2026Q2077"
+  },
+  {
+    "id": 2059,
+    "project_code": "LFBY-202503",
+    "project_name": "评价血管内冲击波治疗设备及一次性使用冠脉血管内冲 击波导管对比非顺应性球囊导管治疗冠状动脉支架内再 狭窄的安全性和有效性的前瞻性、多中心、随机对照临 床 试 验 （ SONICracker for the treatment of UndeRExpansion，SONICURE）"
+  },
+  {
+    "id": 2060,
+    "project_code": "SYH2062-003",
+    "project_name": "在轻中度原发性高血压参与者中评价SYH2062注射液疗效和安全性的多中 心、随机、双盲、安慰剂对照的 II 期临床试验"
+  },
+  {
+    "id": 2061,
+    "project_code": "BBM-QA-07",
+    "project_name": "07-变更管理"
+  },
+  {
+    "id": 2062,
+    "project_code": "赛生医学-黑色素瘤IIT项目",
+    "project_name": "赛生医学-黑色素瘤IIT项目"
+  },
+  {
+    "id": 2063,
+    "project_code": "61186372NSC4015",
+    "project_name": "一项针对接受含埃万妥单抗治疗方案的中国 EGFR 突变晚期 NSCLC 患者中联合综合加 强预防管理（CEPM）临床结局的研究"
+  },
+  {
+    "id": 2064,
+    "project_code": "内部支持-医学-南区",
+    "project_name": "内部支持-医学-南区"
+  },
+  {
+    "id": 2065,
+    "project_code": "YM-202606002",
+    "project_name": "1881-分体式机器人-瑞龙诺赋-YM-202606002"
+  },
+  {
+    "id": 2066,
+    "project_code": "BB-202403016（长期随访）",
+    "project_name": "1883-济南格莱威-聚乳酸填充剂-鼻唇部皱纹-BB202403016（长期随访）"
+  },
+  {
+    "id": 2067,
+    "project_code": "BB-202403015（长期随访）",
+    "project_name": "1884-济南格莱威-聚己内酯-鼻唇部皱纹-BB202403015（长期随访）"
+  },
+  {
+    "id": 2068,
+    "project_code": "0612-LY",
+    "project_name": "0612-001"
+  },
+  {
+    "id": 2069,
+    "project_code": "BB-202310030(IRC+发补)",
+    "project_name": "1885-诺桥医疗器械-PLLA颞部面部填充-BB-202310030(IRC+发补)"
+  },
+  {
+    "id": 2070,
+    "project_code": "数据采集 001",
+    "project_name": "数据采集"
+  },
+  {
+    "id": 2071,
+    "project_code": "BB-202606025",
+    "project_name": "1886-PFA消融-北京搏芯-BB-202606025"
+  },
+  {
+    "id": 2072,
+    "project_code": "BB-202606024",
+    "project_name": "1887-前列腺热蒸汽治疗仪-上海优泷-BB-202606024"
+  },
+  {
+    "id": 2073,
+    "project_code": "BB-202606008",
+    "project_name": "1888-紫杉醇涂层冠脉球囊扩张导管-南京友德邦-BB-202606008"
+  },
+  {
+    "id": 2074,
+    "project_code": "BB-202606026",
+    "project_name": "1889-电子胃镜下黏膜异常辅助检测软件-泰格捷通-BB-202606026"
+  },
+  {
+    "id": 2075,
+    "project_code": "BB-202606028",
+    "project_name": "1891-提取物胶囊-创立科创-BB-202606028"
+  },
+  {
+    "id": 2077,
+    "project_code": "06170353",
+    "project_name": "CRF"
+  },
+  {
+    "id": 2079,
+    "project_code": "1",
+    "project_name": "数据运营部"
+  },
+  {
+    "id": 2080,
+    "project_code": "BBL-POD-Document",
+    "project_name": "项目运营部文件"
+  },
+  {
+    "id": 2081,
+    "project_code": "BY-2026-01",
+    "project_name": "北医三院CTMS"
+  },
+  {
+    "id": 2082,
+    "project_code": "微创-CSBP-CIP-CN-器械项目",
+    "project_name": "微创-CSBP-CIP-CN-器械项目"
+  },
+  {
+    "id": 2083,
+    "project_code": "JW20251212",
+    "project_name": "基于抗血小板治疗的冠脉血运重建质控指标优化和验证研究：基于双联抗血小板治疗的冠心病血运重建质控标准体系的建立研究"
+  },
+  {
+    "id": 2084,
+    "project_code": "0622",
+    "project_name": "0622-项目"
+  },
+  {
+    "id": 2085,
+    "project_code": "0622-002",
+    "project_name": "0622-002"
+  },
+  {
+    "id": 2086,
+    "project_code": "345678",
+    "project_name": "ceshi-morengouxuan"
+  },
+  {
+    "id": 2088,
+    "project_code": "12345",
+    "project_name": "EDC2.0演示项目"
+  },
+  {
+    "id": 2089,
+    "project_code": "BB-202606018",
+    "project_name": "1894-可吸收止血流体明胶（外科手术）-广州迈普-BB-202606018"
+  },
+  {
+    "id": 2090,
+    "project_code": "BB-202606019",
+    "project_name": "1895-可吸收止血流体明胶（神经外科）-广州迈普-BB-202606019"
+  },
+  {
+    "id": 2091,
+    "project_code": "BB-202606031",
+    "project_name": "1896-注射用胶原蛋白冻干纤维-海南亦度-BB-202606031"
+  },
+  {
+    "id": 2092,
+    "project_code": "BB-202606029",
+    "project_name": "1897-TROP2-罗氏诊断-BB-202606029"
+  },
+  {
+    "id": 2093,
+    "project_code": "BB-202208005（长期随访）",
+    "project_name": "1898-爱美客-正中面部容量缺失-BB-202208005（长期随访）"
+  },
+  {
+    "id": 2094,
+    "project_code": "77563421",
+    "project_name": "354天方荐瘥"
+  },
+  {
+    "id": 2095,
+    "project_code": "ABC11",
+    "project_name": "ABC11"
+  },
+  {
+    "id": 2096,
+    "project_code": "0626-0001",
+    "project_name": "0626-0001"
+  },
+  {
+    "id": 2097,
+    "project_code": "0626-线上回测",
+    "project_name": "0626-上线回测"
+  },
+  {
+    "id": 2098,
+    "project_code": "0626-线上回测002",
+    "project_name": "0626-线上回测001"
+  },
+  {
+    "id": 2099,
+    "project_code": "0626-002",
+    "project_name": "0626-线上回测002"
+  },
+  {
+    "id": 2100,
+    "project_code": "HWH677",
+    "project_name": "一项评价HW091077片治疗难治性慢性咳嗽或不明原因慢性咳嗽（RCC/UCC）的有效性和安全性的II期、随机、双盲、多中心、平行分组、安慰剂对照临床研究"
+  },
+  {
+    "id": 2101,
+    "project_code": "BB-202606034",
+    "project_name": "1899-前列腺癌II期编程-昆拓信诚-BB-202606034"
+  },
+  {
+    "id": 2102,
+    "project_code": "BB-202501021（延长随访）",
+    "project_name": "1900-注射用羟基磷酸钙透明质酸钠-上海摩漾-BB-202501021（延长随访）"
+  },
+  {
+    "id": 2103,
+    "project_code": "YM-202606004",
+    "project_name": "1901-柔性高通量电极-无锡深脑-YM-202606004"
+  },
+  {
+    "id": 2104,
+    "project_code": "BB-202606039",
+    "project_name": "1902-FIM植入式心脏起搏系统治-杰诺医学-BB-202606039"
+  },
+  {
+    "id": 2105,
+    "project_code": "BB-202606037",
+    "project_name": "1903-植入式心脏起搏系统-杰诺医学-BB-202606037"
+  },
+  {
+    "id": 2106,
+    "project_code": "BB-202606038",
+    "project_name": "1904-软性亲水接触镜-上海艾康特-BB-202606038"
+  },
+  {
+    "id": 2107,
+    "project_code": "HWH609",
+    "project_name": "HWH609II期临床试验"
+  },
+  {
+    "id": 2108,
+    "project_code": "5235236",
+    "project_name": "地方发广告"
+  },
+  {
+    "id": 2110,
+    "project_code": "SPD03",
+    "project_name": "前瞻性、多中心、单组目标值研究评价血管缝合系统用于经皮股总静脉穿刺部 位术后缝合的有效性和安全性"
+  },
+  {
+    "id": 2111,
+    "project_code": "暂未获取",
+    "project_name": "化滞柔肝颗粒治疗NASH纤维化痰瘀互结症的多中心、随机、双盲、安慰剂对照研究"
+  },
+  {
+    "id": 2112,
+    "project_code": "BB-202606041",
+    "project_name": "1905-Maurora Ⅱ药物洗脱椎动脉支架-北京信立泰-BB-202606041"
+  },
+  {
+    "id": 2113,
+    "project_code": "BB-202606017",
+    "project_name": "1892-软性亲水接触镜-爱博诺德-BB-202606017"
+  },
+  {
+    "id": 2114,
+    "project_code": "YM-202606003",
+    "project_name": "1906-CarinaTM分体式机器人-瑞龙诺赋-YM-202606003"
+  },
+  {
+    "id": 2115,
+    "project_code": "BB-202606030",
+    "project_name": "1907-赛克乳香酸（CKBA）乳膏玫瑰痤疮IIb期PV-江苏博创园-BB-202606030"
+  },
+  {
+    "id": 2116,
+    "project_code": "HWS116",
+    "project_name": "HWS116注射液治疗晚期实体瘤的单臂、开放标签、 剂量递增、剂量扩展I期临床试验"
+  },
+  {
+    "id": 2117,
+    "project_code": "石药-SYS6010-非鳞非小细胞肺癌-III期-白杨树转包",
+    "project_name": "石药-SYS6010-非鳞非小细胞肺癌-III期-白杨树转包"
+  },
+  {
+    "id": 2118,
+    "project_code": "HWH623",
+    "project_name": "一项在晚期实体瘤患者中评价HW221043片安全性、药代动力学和有效性的开放标签、剂量递增和剂量扩展I期临床试验"
+  },
+  {
+    "id": 2119,
+    "project_code": "HWH688",
+    "project_name": "一项在晚期实体瘤患者中评价 HW071021 片安全性、药代动力学和有效性的开放标签、剂量递增和剂量扩展 I 期临床试验"
+  },
+  {
+    "id": 2120,
+    "project_code": "EDC2.0-23",
+    "project_name": "EDC2.0-数据迁移二期"
+  },
+  {
+    "id": 2121,
+    "project_code": "EDC2.0-24",
+    "project_name": "EDC2.0-RWIS 对接"
+  },
+  {
+    "id": 2122,
+    "project_code": "BB-202607001",
+    "project_name": "1908-随机化需求-复旦大学-BB-202607001"
+  },
+  {
+    "id": 2124,
+    "project_code": "ZR202601",
+    "project_name": "评价植入式无线脑机接口系统用于四肢瘫痪患者的安全性和有效性的前瞻性、多中心临床试验"
+  },
+  {
+    "id": 2125,
+    "project_code": "RDMP-60",
+    "project_name": "普多迭代优化"
+  },
+  {
+    "id": 2126,
+    "project_code": "BB-202607002",
+    "project_name": "1909-中国AD血液标志物诊断-卫材-BB-202607002"
+  },
+  {
+    "id": 2127,
+    "project_code": "BB-202607003",
+    "project_name": "1910-双层人工真皮-诺思（杭州）-BB-202607003"
+  },
+  {
+    "id": 2128,
+    "project_code": "BBM-QA-01",
+    "project_name": "01-QMS文件"
+  },
+  {
+    "id": 2129,
+    "project_code": "HWH625",
+    "project_name": "一项在健康研究参与者中评价HW243040的安全性、耐受性、药代动力学及药效动力学的I期、随机、双盲、单中心、剂量递增、安慰剂对照临床研究"
+  },
+  {
+    "id": 2130,
+    "project_code": "正大天晴-肝癌IIT-药研社转包",
+    "project_name": "正大天晴-肝癌IIT-药研社转包"
+  },
+  {
+    "id": 2131,
+    "project_code": "HZJXLC-01",
+    "project_name": "基于柔性电极的术中麻醉态脑肿瘤电生理 特征图谱提取研究"
+  },
+  {
+    "id": 2133,
+    "project_code": "BB-202607006",
+    "project_name": "1912-靶向泌乳素受体单克隆抗体-和其瑞-BB-202607006"
+  },
+  {
+    "id": 2134,
+    "project_code": "202409001",
+    "project_name": "1346-苏中药业-止喘灵口服液-202409001"
+  },
+  {
+    "id": 2135,
+    "project_code": "BB-202607008",
+    "project_name": "1913-软性亲水接触镜-南京博视-BB-202607008"
+  },
+  {
+    "id": 2136,
+    "project_code": "BB-202607009",
+    "project_name": "1914-ALT001肌萎缩侧索硬化症-达尔文-BB-202607009"
+  },
+  {
+    "id": 2137,
+    "project_code": "BB-202607011",
+    "project_name": "1915-心脏脉冲电场消融设备-深圳迈微-BB-202607011"
+  },
+  {
+    "id": 2138,
+    "project_code": "BD2026Q3078",
+    "project_name": "1916-广州迈普-硬脑膜医用胶-BD2026Q3078"
+  },
+  {
+    "id": 2139,
+    "project_code": "test-mon-datechange-0714",
+    "project_name": "测试监查任务时间变更逻辑"
+  },
+  {
+    "id": 2141,
+    "project_code": "FDE",
+    "project_name": "FDE"
+  },
+  {
+    "id": 2142,
+    "project_code": "BB-202607013",
+    "project_name": "1917-颅内药物支架-上海励楷-BB-202607013"
+  },
+  {
+    "id": 2143,
+    "project_code": "test716",
+    "project_name": "test716"
+  },
+  {
+    "id": 2144,
+    "project_code": "BB-202607014",
+    "project_name": "1918-脉冲电场消融系统-上海澍能-BB-202607014"
+  },
+  {
+    "id": 2145,
+    "project_code": "BB-202607005",
+    "project_name": "1919-注射用交联透明质酸钠凝胶层-湖南新谐康-BB-202607005"
+  },
+  {
+    "id": 2146,
+    "project_code": "BBLC-202607004",
+    "project_name": "化滞柔肝颗粒治疗 MASH 纤维化 痰瘀互结证的多中心、随机、双盲、安 慰剂对照研究"
+  },
+  {
+    "id": 2147,
+    "project_code": "智冉GCP",
+    "project_name": "评价植入式无线脑机接口系统用于四肢瘫痪患者的安全性和有效 性的前瞻性、多中心临床试验"
+  },
+  {
+    "id": 2148,
+    "project_code": "BB-202607017",
+    "project_name": "1921-177Lu-JLT003注射液-亦度正康-BB-202607017"
+  },
+  {
+    "id": 2149,
+    "project_code": "BBLC-202606004",
+    "project_name": "Nordica冷冻球囊消融治疗阵发性房颤的多中心、前瞻性、观察研究"
+  },
+  {
+    "id": 2150,
+    "project_code": "CA-SLN-202607",
+    "project_name": "成都赛拉诺文件审阅"
+  },
+  {
+    "id": 2151,
+    "project_code": "AUD-02",
+    "project_name": "山东新时代稽查"
+  },
+  {
+    "id": 2152,
+    "project_code": "福建体客-脊柱侧弯-检查项目",
+    "project_name": "福建体客-脊柱侧弯-检查项目"
+  },
+  {
+    "id": 2154,
+    "project_code": "CCM随机对照试验-乐普医学-BB-202607019",
+    "project_name": "1923-CCM随机对照试验-乐普医学-BB-202607019"
+  },
+  {
+    "id": 2155,
+    "project_code": "BB-202607021",
+    "project_name": "1924-激光生发治疗仪-海科懋羽-BB-202607021"
+  },
+  {
+    "id": 2156,
+    "project_code": "YM-202607002",
+    "project_name": "1925-新型可调弯长鞘-中山一院-YM-202607002"
+  },
+  {
+    "id": 2157,
+    "project_code": "YM-202601001-1",
+    "project_name": "肺结核大咯血高危人群CTA监测下预防性栓塞的 多中心、前瞻性临床对照研究"
+  },
+  {
+    "id": 2158,
+    "project_code": "BB-202607023",
+    "project_name": "1926-可吸收微整提拉线-杭州爱普-BB-202607023"
+  },
+  {
+    "id": 2159,
+    "project_code": "YM-202607001",
+    "project_name": "1927-雷帕霉素药物涂层颅内支架CEC-禾木（中国）-YM-202607001"
+  },
+  {
+    "id": 2160,
+    "project_code": "BB-202607015",
+    "project_name": "1928-Y-6舌下片穿支动脉梗死-宁丹新药-BB-202607015"
+  },
+  {
+    "id": 2161,
+    "project_code": "ppp",
+    "project_name": "ppp"
+  },
+  {
+    "id": 2162,
+    "project_code": "1111",
+    "project_name": "测试EDC"
+  },
+  {
+    "id": 2163,
+    "project_code": "pp 测试",
+    "project_name": "pp 测试"
+  },
+  {
+    "id": 2164,
+    "project_code": "111 权限",
+    "project_name": "111-测试权限"
+  },
+  {
+    "id": 2165,
+    "project_code": "8889",
+    "project_name": "8889"
+  }
+]

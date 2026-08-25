@@ -78,6 +78,47 @@ def get_knowledge():
     return jsonify({'code': 0, 'data': KNOWLEDGE_BASE})
 
 
+@app.route('/api/rule-profile', methods=['GET'])
+def get_rule_profile():
+    """返回 06 逻辑规则库筛选后全量规则的画像摘要。"""
+    from services.rule_profile import load_rule_profile_summary
+
+    try:
+        return jsonify({'code': 0, 'data': load_rule_profile_summary()})
+    except FileNotFoundError as exc:
+        return jsonify({'code': 404, 'message': str(exc)}), 404
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'加载规则画像失败: {exc}'}), 500
+
+
+@app.route('/api/rule-profile/rules', methods=['GET'])
+def get_rule_profile_rules():
+    """服务端分页查询画像基础规则全集。"""
+    from services.rule_profile import list_rule_profile_rules
+
+    try:
+        scene_value = request.args.get('scene')
+        project_value = request.args.get('project_id')
+        data = list_rule_profile_rules(
+            page=int(request.args.get('page', 1) or 1),
+            size=int(request.args.get('size', 20) or 20),
+            keyword=(request.args.get('keyword') or '').strip(),
+            category=(request.args.get('category') or '').strip(),
+            signal_type=(request.args.get('signal_type') or '').strip(),
+            missing_type=(request.args.get('missing_type') or '').strip(),
+            complexity_level=(request.args.get('complexity_level') or '').strip(),
+            scene=int(scene_value) if scene_value not in (None, '') else None,
+            project_id=int(project_value) if project_value not in (None, '') else None,
+        )
+        return jsonify({'code': 0, 'data': data})
+    except FileNotFoundError as exc:
+        return jsonify({'code': 404, 'message': str(exc)}), 404
+    except (TypeError, ValueError):
+        return jsonify({'code': 400, 'message': '分页或筛选参数无效'}), 400
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'查询画像规则失败: {exc}'}), 500
+
+
 # ---------- 系统设置：RDMP 账号 & 大模型 ----------
 
 @app.route('/api/settings/account', methods=['GET'])
@@ -693,6 +734,64 @@ def project_rdmp_data(project_id):
         return jsonify({'code': 404, 'message': '项目不存在'}), 404
     data = load_rdmp_cache_summary(resolve_project_path(project))
     return jsonify({'code': 0, 'data': data})
+
+
+@app.route('/api/projects/<project_id>/rdmp-rules', methods=['GET'])
+def project_rdmp_rules(project_id):
+    """从 MongoDB 读取该项目最近一次同步的 RDMP 规则列表。"""
+    from services.project_store import get_project
+    from models.rdmp_rule_cache_store import list_cached_rules
+
+    if not get_project(project_id):
+        return jsonify({'code': 404, 'message': '项目不存在'}), 404
+    try:
+        page = max(1, int(request.args.get('page', 1) or 1))
+        size = min(200, max(1, int(request.args.get('size', 50) or 50)))
+    except (TypeError, ValueError):
+        return jsonify({'code': 400, 'message': '分页参数无效'}), 400
+    try:
+        data = list_cached_rules(project_id, page, size, (request.args.get('keyword') or '').strip())
+        return jsonify({'code': 0, 'data': data})
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'读取 MongoDB 规则缓存失败: {exc}'}), 500
+
+
+@app.route('/api/projects/<project_id>/rdmp-rules/refresh', methods=['POST'])
+def refresh_project_rdmp_rules(project_id):
+    """从 RDMP 拉取规则列表和每条详情后写入 MongoDB。"""
+    from services.project_store import get_project, load_manifest, resolve_project_path
+    from services.rdmp_rule_cache_sync import refresh_project_rule_cache
+
+    project = get_project(project_id)
+    if not project:
+        return jsonify({'code': 404, 'message': '项目不存在'}), 404
+    if project.get('init_status') == 'initializing':
+        return jsonify({'code': 400, 'message': '项目初始化中，暂不能拉取规则'}), 400
+    try:
+        manifest = load_manifest(resolve_project_path(project))
+        data = refresh_project_rule_cache(project, manifest)
+        return jsonify({'code': 0, 'data': data, 'message': 'RDMP 规则已刷新并保存到 MongoDB'})
+    except ValueError as exc:
+        return jsonify({'code': 400, 'message': str(exc)}), 400
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'刷新 RDMP 规则失败: {exc}'}), 500
+
+
+@app.route('/api/projects/<project_id>/rdmp-rules/<rule_id>', methods=['GET'])
+def project_rdmp_rule_detail(project_id, rule_id):
+    """从 MongoDB 读取一条已同步 RDMP 规则的完整详情。"""
+    from services.project_store import get_project
+    from models.rdmp_rule_cache_store import get_cached_rule_detail
+
+    if not get_project(project_id):
+        return jsonify({'code': 404, 'message': '项目不存在'}), 404
+    try:
+        data = get_cached_rule_detail(project_id, rule_id)
+        if not data:
+            return jsonify({'code': 404, 'message': '未找到该规则详情，请先刷新规则'}), 404
+        return jsonify({'code': 0, 'data': data})
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'读取 MongoDB 规则详情失败: {exc}'}), 500
 
 
 @app.route('/api/projects/<project_id>/reinit', methods=['POST'])

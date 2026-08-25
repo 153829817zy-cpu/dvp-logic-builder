@@ -38,8 +38,10 @@
 
       <!-- 内容区 -->
       <main class="app-content">
-        <ProjectPanel v-show="activeTab === 'projects'" />
+        <ProjectPanel v-show="activeTab === 'projects'" @open-rdmp-rules="openRdmpRuleDetails" />
+        <RdmpRuleDetailsPanel v-if="activeTab === 'rdmp-rule-details' && rdmpRuleProject" :project="rdmpRuleProject" @back="activeTab = 'projects'" />
         <RdmpProjectStatsPanel v-show="activeTab === 'stats'" />
+        <RuleProfilePanel v-show="activeTab === 'rule-profile'" />
         <KnowledgePanel v-show="activeTab === 'knowledge'" :knowledge="knowledge" :loading="knowledgeLoading" />
         <SettingsPanel v-show="activeTab === 'settings'" />
         <AdminPanel v-show="activeTab === 'admin'" />
@@ -51,10 +53,12 @@
 
 <script setup>
 import { onMounted, ref, watch } from 'vue'
-import { Folder, DataAnalysis, Reading, Setting, Monitor, ChatDotRound } from '@element-plus/icons-vue'
+import { Folder, DataAnalysis, Reading, Setting, Monitor, ChatDotRound, Histogram } from '@element-plus/icons-vue'
 import { fetchKnowledge } from './api'
 import ProjectPanel from './components/ProjectPanel.vue'
 import RdmpProjectStatsPanel from './components/RdmpProjectStatsPanel.vue'
+import RuleProfilePanel from './components/RuleProfilePanel.vue'
+import RdmpRuleDetailsPanel from './components/RdmpRuleDetailsPanel.vue'
 import KnowledgePanel from './components/KnowledgePanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import AdminPanel from './components/AdminPanel.vue'
@@ -64,15 +68,22 @@ const activeTab = ref(localStorage.getItem('dvp_active_tab') || 'projects')
 const sidebarCollapsed = ref(localStorage.getItem('dvp_sidebar_collapsed') === '1')
 const knowledge = ref(null)
 const knowledgeLoading = ref(false)
+const rdmpRuleProject = ref(null)
 
 const menuItems = [
   { name: 'projects', label: '项目管理', icon: Folder },
   { name: 'stats', label: '项目概览', icon: DataAnalysis },
+  { name: 'rule-profile', label: '规则画像', icon: Histogram },
   { name: 'knowledge', label: '学习总结', icon: Reading },
   { name: 'settings', label: '系统设置', icon: Setting },
   { name: 'admin', label: '超级管理', icon: Monitor },
   { name: 'feedback', label: '问题上报', icon: ChatDotRound },
 ]
+
+function openRdmpRuleDetails(project) {
+  rdmpRuleProject.value = project
+  activeTab.value = 'rdmp-rule-details'
+}
 
 onMounted(async () => {
   knowledgeLoading.value = true

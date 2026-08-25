@@ -17,6 +17,7 @@ backend/.env
 backend/llm_configs.json
 
 backend/data/*.jsonl
+backend/data/rule_profile.sqlite*
 backend/data/feedback_attachments/
 
 # 上传目录
