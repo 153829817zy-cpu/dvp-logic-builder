@@ -117,13 +117,32 @@ def _sanitize_captcha_code(raw: Any) -> str:
     return re.sub(r'[^0-9A-Za-z\-]', '', text)
 
 
+def _response_json_or_error(resp: requests.Response, action: str) -> dict:
+    """将 RDMP 网关的 HTML/空响应转换为面向用户的登录错误。"""
+    status = getattr(resp, 'status_code', None)
+    if status is not None and status >= 400:
+        raise RdmpLoginError(f'{action}失败：RDMP 返回 HTTP {status}')
+    try:
+        body = resp.json()
+    except (ValueError, requests.RequestException) as exc:
+        content_type = (getattr(resp, 'headers', {}).get('Content-Type') or '未知类型').split(';', 1)[0]
+        raise RdmpLoginError(
+            f'{action}失败：RDMP 返回非 JSON 响应（HTTP {status or "未知"}，{content_type}）。'
+            '请检查 RDMP 地址、网络或网关状态。'
+        ) from exc
+    if not isinstance(body, dict):
+        raise RdmpLoginError(f'{action}失败：RDMP JSON 响应格式无效')
+    return body
+
+
 def fetch_captcha(*, base_url: str, session: Optional[requests.Session] = None) -> tuple[str, str]:
     sess = session or requests.Session()
     url = urljoin(base_url + '/', CAPTCHA_PATH.lstrip('/'))
-    resp = sess.get(url, headers=_build_session_headers(base_url), timeout=REQUEST_TIMEOUT)
-    body = resp.json()
-    if not isinstance(body, dict):
-        raise RdmpLoginError('验证码响应格式无效')
+    try:
+        resp = sess.get(url, headers=_build_session_headers(base_url), timeout=REQUEST_TIMEOUT)
+    except requests.RequestException as exc:
+        raise RdmpLoginError(f'获取验证码失败：网络请求异常: {exc}') from exc
+    body = _response_json_or_error(resp, '获取验证码')
     if not body.get('success') and body.get('code') not in (0, None):
         raise RdmpLoginError(body.get('message') or '获取验证码失败')
     data = body.get('data') or {}
@@ -223,7 +242,7 @@ def iter_rdmp_login(
         )
         try:
             resp = sess.post(login_url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
-            body = resp.json()
+            body = _response_json_or_error(resp, '登录')
         except requests.RequestException as exc:
             raise RdmpLoginError(f'登录请求失败: {exc}') from exc
 
@@ -314,7 +333,7 @@ def manual_login_with_captcha(
 
     try:
         resp = sess.post(login_url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
-        body = resp.json()
+        body = _response_json_or_error(resp, '登录')
     except requests.RequestException as exc:
         raise RdmpLoginError(f'登录请求失败: {exc}') from exc
 

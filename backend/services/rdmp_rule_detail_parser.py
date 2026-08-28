@@ -4,6 +4,8 @@ import json
 from collections import Counter
 from typing import Any
 
+from services.rule_ast import build_rule_ast
+
 
 def _as_content(value: Any) -> dict:
     if isinstance(value, dict):
@@ -113,6 +115,8 @@ def parse_rule_detail(detail: dict) -> dict:
     for key in ('queryExp', 'conditionExp', 'resultExp'):
         _find_selectors(content.get(key), selectors)
 
+    query_text = _input_text(content.get('queryExp')) or _pick(content, 'queryDesc', 'queryDescription', 'query') or _pick(detail, 'desc', 'ruleDesc', 'description')
+    ast = build_rule_ast(content, query_text=query_text)
     return {
         'id': _pick(detail, 'id', 'ruleId', '_list_rule_id'),
         'oid': _pick(detail, 'oid', 'ruleOid'),
@@ -121,7 +125,7 @@ def parse_rule_detail(detail: dict) -> dict:
         'status': _pick(detail, 'status', 'ruleStatus'),
         'content_available': bool(content),
         'content_parse_error': bool(detail.get('_content_parse_error')),
-        'query_text': _input_text(content.get('queryExp')) or _pick(content, 'queryDesc', 'queryDescription', 'query') or _pick(detail, 'desc', 'ruleDesc', 'description'),
+        'query_text': query_text,
         'query_expression': _pick(content, 'queryExpStr', 'queryExpression'),
         'condition_expression': _pick(content, 'conditionExpStr', 'conditionExpression'),
         'result_expression': _pick(content, 'resultExpStr', 'resultExpression'),
@@ -136,6 +140,8 @@ def parse_rule_detail(detail: dict) -> dict:
         'target_visit': target_visit,
         'target_form': target_form,
         'selectors': selectors,
+        'ast': ast,
+        'writing_pattern': ast['writing_pattern'],
     }
 
 

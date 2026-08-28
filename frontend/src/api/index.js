@@ -24,6 +24,10 @@ export function fetchProjectRdmpRuleDetail(projectId, ruleId) {
   return request.get(`/projects/${projectId}/rdmp-rules/${ruleId}`)
 }
 
+export function previewProjectRdmpRuleInverse(projectId, ruleId) {
+  return request.post(`/projects/${projectId}/rdmp-rules/${ruleId}/inverse-preview`)
+}
+
 export function fetchFsRoots() {
   return request.get('/fs/roots')
 }

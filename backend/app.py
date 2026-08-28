@@ -81,10 +81,11 @@ def get_knowledge():
 @app.route('/api/rule-profile', methods=['GET'])
 def get_rule_profile():
     """返回 06 逻辑规则库筛选后全量规则的画像摘要。"""
+    from services.rdmp_rule_profile import load_cached_rule_profile_summary
     from services.rule_profile import load_rule_profile_summary
 
     try:
-        return jsonify({'code': 0, 'data': load_rule_profile_summary()})
+        return jsonify({'code': 0, 'data': load_cached_rule_profile_summary() or load_rule_profile_summary()})
     except FileNotFoundError as exc:
         return jsonify({'code': 404, 'message': str(exc)}), 404
     except Exception as exc:
@@ -94,12 +95,13 @@ def get_rule_profile():
 @app.route('/api/rule-profile/rules', methods=['GET'])
 def get_rule_profile_rules():
     """服务端分页查询画像基础规则全集。"""
+    from services.rdmp_rule_profile import list_cached_rule_profile_rules
     from services.rule_profile import list_rule_profile_rules
 
     try:
         scene_value = request.args.get('scene')
         project_value = request.args.get('project_id')
-        data = list_rule_profile_rules(
+        params = dict(
             page=int(request.args.get('page', 1) or 1),
             size=int(request.args.get('size', 20) or 20),
             keyword=(request.args.get('keyword') or '').strip(),
@@ -110,6 +112,7 @@ def get_rule_profile_rules():
             scene=int(scene_value) if scene_value not in (None, '') else None,
             project_id=int(project_value) if project_value not in (None, '') else None,
         )
+        data = list_cached_rule_profile_rules(**params) or list_rule_profile_rules(**params)
         return jsonify({'code': 0, 'data': data})
     except FileNotFoundError as exc:
         return jsonify({'code': 404, 'message': str(exc)}), 404
@@ -792,6 +795,29 @@ def project_rdmp_rule_detail(project_id, rule_id):
         return jsonify({'code': 0, 'data': data})
     except Exception as exc:
         return jsonify({'code': 500, 'message': f'读取 MongoDB 规则详情失败: {exc}'}), 500
+
+
+@app.route('/api/projects/<project_id>/rdmp-rules/<rule_id>/inverse-preview', methods=['POST'])
+def preview_project_rdmp_rule_inverse(project_id, rule_id):
+    """逆向构建预检：只做字段重绑定和 grammarCheck，绝不创建或发布规则。"""
+    from services.project_store import get_project, load_manifest, resolve_project_path
+    from models.rdmp_rule_cache_store import get_cached_rule_detail
+    from services.rule_ast_preview import preview_supported_rule
+
+    project = get_project(project_id)
+    if not project:
+        return jsonify({'code': 404, 'message': '项目不存在'}), 404
+    try:
+        cached = get_cached_rule_detail(project_id, rule_id)
+        if not cached:
+            return jsonify({'code': 404, 'message': '未找到该规则详情，请先刷新规则'}), 404
+        manifest = load_manifest(resolve_project_path(project))
+        data = preview_supported_rule(project, manifest, cached.get('parsed_content') or {})
+        return jsonify({'code': 0, 'data': data, 'message': '逆向构建预检完成，未创建或发布规则'})
+    except ValueError as exc:
+        return jsonify({'code': 400, 'message': str(exc)}), 400
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'逆向构建预检失败: {exc}'}), 500
 
 
 @app.route('/api/projects/<project_id>/reinit', methods=['POST'])

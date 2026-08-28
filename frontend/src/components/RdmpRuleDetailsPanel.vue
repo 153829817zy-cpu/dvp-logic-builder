@@ -47,11 +47,12 @@
         <el-table-column prop="rule_id" label="规则 ID" width="145" show-overflow-tooltip />
         <el-table-column prop="oid" label="规则 OID" width="150" show-overflow-tooltip />
         <el-table-column prop="name" label="规则名称" min-width="280" show-overflow-tooltip />
+        <el-table-column prop="writing_pattern" label="写法" min-width="180" show-overflow-tooltip />
         <el-table-column label="场景" width="110"><template #default="{ row }">{{ row.list_data?.scene ?? row.list_data?.ruleScene ?? '-' }}</template></el-table-column>
         <el-table-column label="状态" width="90"><template #default="{ row }">{{ row.list_data?.status ?? row.list_data?.ruleStatus ?? '-' }}</template></el-table-column>
         <el-table-column prop="target_field_name" label="目标字段" min-width="150" show-overflow-tooltip />
         <el-table-column prop="target_path" label="目标路径" min-width="220" show-overflow-tooltip />
-        <el-table-column label="操作" width="100" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openDetail(row)">完整详情</el-button></template></el-table-column>
+        <el-table-column label="操作" width="160" fixed="right"><template #default="{ row }"><el-button link type="primary" @click="openDetail(row)">完整详情</el-button><el-button link type="primary" :loading="previewingRuleId === row.rule_id" @click="previewInverse(row)">逆向预检</el-button></template></el-table-column>
       </el-table>
       <el-pagination v-if="data?.total" v-model:current-page="page" :page-size="size" layout="prev, pager, next, total" :total="data.total" size="small" class="profile-pagination" @current-change="load" />
     </section>
@@ -74,13 +75,28 @@
         <pre class="detail-json">{{ JSON.stringify(detail.detail_data, null, 2) }}</pre>
       </template>
     </el-drawer>
+
+    <el-dialog v-model="previewVisible" title="逆向构建预检" width="760px" destroy-on-close>
+      <template v-if="preview">
+        <el-alert :type="preview.grammar_valid ? 'success' : 'warning'" :closable="false" show-icon>
+          {{ preview.grammar_valid ? 'RDMP grammarCheck 通过：尚未创建或发布规则。' : 'RDMP grammarCheck 未通过：尚未创建或发布规则。' }}
+        </el-alert>
+        <el-descriptions :column="2" border size="small" class="preview-summary">
+          <el-descriptions-item label="当前版本 / 快照">{{ preview.version_id }} / {{ preview.snapshot_id }}</el-descriptions-item>
+          <el-descriptions-item label="字段重绑定数">{{ preview.binding_count }}</el-descriptions-item>
+          <el-descriptions-item label="RDMP 返回信息" :span="2">{{ preview.grammar_message || '-' }}</el-descriptions-item>
+        </el-descriptions>
+        <h4 class="detail-title">重绑定后的规则 JSON</h4>
+        <pre class="detail-json">{{ JSON.stringify(preview.detail, null, 2) }}</pre>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { fetchProjectRdmpRuleDetail, fetchProjectRdmpRules, refreshProjectRdmpRules } from '../api'
+import { fetchProjectRdmpRuleDetail, fetchProjectRdmpRules, previewProjectRdmpRuleInverse, refreshProjectRdmpRules } from '../api'
 
 const props = defineProps({ project: { type: Object, required: true } })
 defineEmits(['back'])
@@ -93,6 +109,9 @@ const size = 50
 const keyword = ref('')
 const detail = ref(null)
 const detailVisible = ref(false)
+const preview = ref(null)
+const previewVisible = ref(false)
+const previewingRuleId = ref('')
 
 const number = (value) => new Intl.NumberFormat('zh-CN').format(value || 0)
 const formatTime = (value) => {
@@ -142,6 +161,21 @@ async function openDetail(row) {
   }
 }
 
+async function previewInverse(row) {
+  previewingRuleId.value = row.rule_id
+  try {
+    const res = await previewProjectRdmpRuleInverse(props.project.id, row.rule_id)
+    if (res.code !== 0) throw new Error(res.message || '逆向构建预检失败')
+    preview.value = res.data
+    previewVisible.value = true
+    ElMessage.success(res.message || '逆向构建预检完成')
+  } catch (error) {
+    ElMessage.error(error.message || '逆向构建预检失败')
+  } finally {
+    previewingRuleId.value = ''
+  }
+}
+
 watch(() => props.project.id, () => { page.value = 1; keyword.value = ''; load() })
 onMounted(load)
 </script>
@@ -149,6 +183,6 @@ onMounted(load)
 <style scoped>
 .rule-profile-page { padding: 24px; max-width: 1560px; margin: 0 auto; overflow-y: auto; height: 100%; }
 .profile-hero, .rules-heading, .hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.profile-hero { margin-bottom: 16px; }.section-title { margin: 0; }.profile-subtitle { margin: 6px 0 0; color: var(--muted-fg); font-size: 13px; }.profile-alert { margin-bottom: 16px; }.rules-card { margin-bottom: 0; }.profile-pagination { margin-top: 14px; justify-content: flex-end; }.rule-detail { padding: 12px; }.detail-title { margin: 20px 0 8px; }.detail-json { max-height: calc(100vh - 360px); overflow: auto; margin: 0; padding: 12px; background: var(--bg); border-radius: 6px; color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.profile-hero { margin-bottom: 16px; }.section-title { margin: 0; }.profile-subtitle { margin: 6px 0 0; color: var(--muted-fg); font-size: 13px; }.profile-alert { margin-bottom: 16px; }.rules-card { margin-bottom: 0; }.profile-pagination { margin-top: 14px; justify-content: flex-end; }.rule-detail { padding: 12px; }.detail-title { margin: 20px 0 8px; }.preview-summary { margin-top: 16px; }.detail-json { max-height: calc(100vh - 360px); overflow: auto; margin: 0; padding: 12px; background: var(--bg); border-radius: 6px; color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 768px) { .rule-profile-page { padding: 16px; }.profile-hero, .rules-heading { align-items: flex-start; flex-direction: column; } }
 </style>

@@ -59,6 +59,7 @@ def resolve_field(
     version_id: int,
     field_label: str,
     form_name: str = '',
+    group_name: str = '',
     visit_name: str = '',
     visit_event_id: Optional[int] = None,
     project_id: Optional[int] = None,
@@ -84,6 +85,7 @@ def resolve_field(
         version_id=version_id,
         field_label=field_label,
         form_name=form_name,
+        group_name=group_name,
         visit_name=visit_name,
         visit_event_id=visit_event_id,
     )
@@ -92,6 +94,8 @@ def resolve_field(
         parts = [f'未找到字段「{field_label}」']
         if form_name:
             parts.append(f'（表单：{form_name}）')
+        if group_name:
+            parts.append(f'（字段组：{group_name}）')
         if visit_name:
             parts.append(f'（访视：{visit_name}）')
         if visit_event_id is None and visit_name:
@@ -102,6 +106,164 @@ def resolve_field(
     return build_selector_element(client, candidates[0][1])
 
 
+def resolve_form(
+    client: RdmpClient, *, snapshot_id: int, version_id: int, form_name: str,
+    visit_name: str = '', project_id: Optional[int] = None, visit_map: Optional[dict[str, int]] = None,
+) -> dict:
+    """解析动态激活的目标表单；必须定位到 FORM 节点，不能用字段替代。"""
+    visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+    if visit_event_id is None and visit_name and project_id is not None:
+        visit_map = visit_map or build_visit_map(client, project_id=project_id, version_id=version_id, snapshot_id=snapshot_id)
+        visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+    resp = client.search_objects(snapshot_id=snapshot_id, version_id=version_id, content=form_name,
+                                 node_type=RdmpClient.FORM_NODE_TYPE, visit_event_id=visit_event_id)
+    candidates = client.flatten_items(resp)
+    exact = [item for item in candidates if (item.get('cnName') or '').strip() == form_name]
+    if not exact:
+        exact = [item for item in candidates if form_name in (item.get('cnName') or '')]
+    if exact:
+        return build_selector_element(client, exact[0])
+
+    # RDMP 的 promptlistinver 在部分环境不直接返回 FORM 节点；回退为检索
+    # 该表单下的 ITEM，再沿 parentPathList 精确回溯到 FORM，不能伪造路径。
+    items = client.flatten_items(client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content=form_name,
+        node_type=RdmpClient.ITEM_NODE_TYPE, visit_event_id=visit_event_id,
+    ))
+    if not items:
+        items = client.flatten_items(client.search_objects(
+            snapshot_id=snapshot_id, version_id=version_id, content='',
+            node_type=RdmpClient.ITEM_NODE_TYPE, visit_event_id=visit_event_id,
+        ))
+    for item in items:
+        path = item.get('parentPathList') or []
+        for index, node in enumerate(path):
+            if node.get('nodeType') == RdmpClient.FORM_NODE_TYPE and (node.get('cnName') or '').strip() == form_name:
+                form = copy.deepcopy(node)
+                form['parentPathList'] = copy.deepcopy(path[:index])
+                return build_selector_element(client, form)
+    raise ObjectResolveError(f'未找到动态激活目标表单「{form_name}」')
+
+
+def resolve_item_group(
+    client: RdmpClient, *, snapshot_id: int, version_id: int, group_name: str,
+    form_name: str = '', visit_name: str = '', project_id: Optional[int] = None,
+    visit_map: Optional[dict[str, int]] = None,
+) -> dict:
+    """解析动态激活目标字段组，返回以 ITEM_GROUP 为末端的真实 selector。"""
+    group_name = (group_name or '').strip()
+    if not group_name:
+        raise ObjectResolveError('动态激活目标字段组为空')
+    visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+    if visit_event_id is None and visit_name and project_id is not None:
+        visit_map = visit_map or build_visit_map(client, project_id=project_id, version_id=version_id, snapshot_id=snapshot_id)
+        visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+
+    direct = client.flatten_items(client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content=group_name,
+        node_type=4, visit_event_id=visit_event_id,
+    ))
+    for item in direct:
+        if item.get('nodeType') == 4 and _structure_matches(item, group_name, form_name):
+            return build_selector_element(client, item)
+
+    items = client.flatten_items(client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content=group_name,
+        node_type=RdmpClient.ITEM_NODE_TYPE, visit_event_id=visit_event_id,
+    ))
+    if not items:
+        items = client.flatten_items(client.search_objects(
+            snapshot_id=snapshot_id, version_id=version_id, content='',
+            node_type=RdmpClient.ITEM_NODE_TYPE, visit_event_id=visit_event_id,
+        ))
+    for item in items:
+        path = item.get('parentPathList') or []
+        for index, node in enumerate(path):
+            if node.get('nodeType') != 4 or not _structure_matches(node, group_name, form_name, path):
+                continue
+            group = copy.deepcopy(node)
+            group['parentPathList'] = copy.deepcopy(path[:index])
+            return build_selector_element(client, group)
+    raise ObjectResolveError(f'未找到动态激活目标字段组「{group_name}」')
+
+
+def resolve_forms_in_visit(
+    client: RdmpClient, *, snapshot_id: int, version_id: int, visit_name: str,
+    project_id: Optional[int] = None, visit_map: Optional[dict[str, int]] = None,
+) -> list[dict]:
+    """解析指定访视下的全部表单，逐个返回真实 FORM selector。"""
+    visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+    if visit_event_id is None and project_id is not None:
+        visit_map = visit_map or build_visit_map(client, project_id=project_id, version_id=version_id, snapshot_id=snapshot_id)
+        visit_event_id = resolve_visit_event_id(visit_name, visit_map=visit_map)
+    if visit_event_id is None:
+        raise ObjectResolveError(f'未找到访视「{visit_name}」，无法批量激活表单')
+
+    candidates: list[dict] = []
+    direct = client.flatten_items(client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content='',
+        node_type=RdmpClient.FORM_NODE_TYPE, visit_event_id=visit_event_id,
+    ))
+    for item in direct:
+        if item.get('nodeType') == RdmpClient.FORM_NODE_TYPE:
+            candidates.append(item)
+
+    items = client.flatten_items(client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content='',
+        node_type=RdmpClient.ITEM_NODE_TYPE, visit_event_id=visit_event_id,
+    ))
+    for item in items:
+        path = item.get('parentPathList') or []
+        for index, node in enumerate(path):
+            if node.get('nodeType') != RdmpClient.FORM_NODE_TYPE:
+                continue
+            form = copy.deepcopy(node)
+            form['parentPathList'] = copy.deepcopy(path[:index])
+            candidates.append(form)
+
+    unique: dict[tuple, dict] = {}
+    for form in candidates:
+        path = form.get('parentPathList') or []
+        key = (
+            form.get('id') or form.get('oid') or form.get('cnName'),
+            tuple((node.get('id') or node.get('oid') or node.get('cnName')) for node in path),
+        )
+        unique.setdefault(key, form)
+    if not unique:
+        raise ObjectResolveError(f'访视「{visit_name}」下未找到可激活表单')
+    return [build_selector_element(client, form) for form in unique.values()]
+
+
+def resolve_forms_in_visit_range(
+    client: RdmpClient, *, snapshot_id: int, version_id: int, start_visit: str, end_visit: str,
+    project_id: int,
+) -> list[dict]:
+    """按 RDMP 访视返回顺序展开闭区间；范围端点必须精确且唯一。"""
+    visits = _flatten_visits(client.list_visits(
+        project_id=project_id, version_id=version_id, snapshot_id=snapshot_id,
+    ))
+    names = [(visit.get('cnName') or visit.get('visitEventName') or '').strip() for visit in visits]
+    if names.count(start_visit) != 1 or names.count(end_visit) != 1:
+        raise ObjectResolveError('访视范围的起止名称必须与 RDMP 访视名称精确且唯一匹配')
+    start_index, end_index = names.index(start_visit), names.index(end_visit)
+    if start_index > end_index:
+        raise ObjectResolveError('访视范围起点位于终点之后，请检查 DVP 中的访视顺序')
+    visit_map = {
+        name: int(visit.get('id') or visit.get('visitEventId'))
+        for name, visit in zip(names, visits)
+        if name and (visit.get('id') or visit.get('visitEventId')) is not None
+    }
+    targets: list[dict] = []
+    for visit_name in names[start_index:end_index + 1]:
+        targets.extend(resolve_forms_in_visit(
+            client, snapshot_id=snapshot_id, version_id=version_id, visit_name=visit_name,
+            project_id=project_id, visit_map=visit_map,
+        ))
+    if not targets:
+        raise ObjectResolveError('访视范围内未找到可激活表单')
+    return targets
+
+
 def _collect_field_candidates(
     client: RdmpClient,
     *,
@@ -109,6 +271,7 @@ def _collect_field_candidates(
     version_id: int,
     field_label: str,
     form_name: str,
+    group_name: str,
     visit_name: str,
     visit_event_id: Optional[int],
 ) -> list[tuple[int, dict]]:
@@ -117,6 +280,8 @@ def _collect_field_candidates(
 
     def add_items(items: list[dict]):
         for item in items:
+            if group_name and not _path_contains_group(item, group_name):
+                continue
             item_id = str(item.get('id') or item.get('oid') or id(item))
             score = _score_item(item, field_label, form_name, visit_name)
             if score <= 0 or item_id in seen_ids:
@@ -233,3 +398,26 @@ def _path_contains_form(item: dict, form_name: str) -> bool:
         if form_name in (node.get('cnName') or ''):
             return True
     return False
+
+
+def _path_contains_group(item: dict, group_name: str) -> bool:
+    """仅接受位于指定字段组下的字段，防止同名字段绑定到其他重复实例结构。"""
+    group_name = (group_name or '').strip()
+    if not group_name:
+        return True
+    for node in item.get('parentPathList') or []:
+        if node.get('nodeType') != 4:  # ITEM_GROUP
+            continue
+        name = (node.get('cnName') or '').strip()
+        if name == group_name or group_name in name:
+            return True
+    return False
+
+
+def _structure_matches(node: dict, group_name: str, form_name: str, path: Optional[list] = None) -> bool:
+    if (node.get('cnName') or '').strip() != group_name:
+        return False
+    if not form_name:
+        return True
+    nodes = path if path is not None else (node.get('parentPathList') or [])
+    return any(n.get('nodeType') == RdmpClient.FORM_NODE_TYPE and (n.get('cnName') or '').strip() == form_name for n in nodes)

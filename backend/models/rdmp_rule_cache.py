@@ -38,6 +38,7 @@ class RdmpRuleCache(Document):
     target_visit_name = fields.StringField()
     condition_expression = fields.StringField()
     result_expression = fields.StringField()
+    writing_pattern = fields.StringField()
     sync_batch_id = fields.StringField(required=True)
     list_data = fields.DictField(default=dict)
     detail_data = fields.DictField(default=dict)

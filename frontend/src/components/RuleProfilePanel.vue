@@ -3,7 +3,7 @@
     <section class="section-card profile-header">
       <div>
         <h3 class="section-title">规则画像</h3>
-        <p class="profile-subtitle">基于「07 逻辑规则库.json」筛选后的完整规则集，不抽样、不读取项目同步规则。</p>
+        <p class="profile-subtitle">{{ summary?.source_label || '正在加载规则画像数据' }}；规则详情持久化后自动参与统计。</p>
       </div>
       <el-button :loading="summaryLoading" @click="loadAll">刷新画像</el-button>
     </section>
@@ -12,7 +12,7 @@
       <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
       <template v-else-if="summary">
         <el-alert type="warning" :closable="false" show-icon class="method-alert">
-          <template #title>当前为临时筛选口径</template>
+          <template #title>{{ summary.source_label || '当前画像口径' }}</template>
           {{ summary.selection_note }} 当前画像基础包含 {{ number(summary.selected_rows) }} 条规则，页面统计和列表均使用全部规则。
         </el-alert>
 
@@ -133,7 +133,7 @@ const missingTypeStats = computed(() => withPercent(summary.value?.missing_type_
 const scopeStats = computed(() => withPercent(summary.value?.scope_counts || [], summary.value?.selected_rows))
 const topProjectStats = computed(() => projectStats.value.slice(0, 12))
 const statItems = computed(() => [
-  { label: '源历史记录', value: number(summary.value?.source_rows) }, { label: '入选项目', value: number(summary.value?.project_count) },
+  { label: summary.value?.data_source === 'rdmp_cache' ? '缓存规则' : '源历史记录', value: number(summary.value?.source_rows) }, { label: '入选项目', value: number(summary.value?.project_count) },
   { label: '画像基础规则', value: number(summary.value?.selected_rows) }, { label: '语义类型', value: number(summary.value?.category_counts?.length) },
 ])
 

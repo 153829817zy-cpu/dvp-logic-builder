@@ -42,6 +42,29 @@ class ParsedCheck:
     target_field: str
     condition_field: str = ''
     condition_value: str = ''
+    # 条件必填的标准化子句；每个子句可携带显式访视/表单引用。
+    condition_clauses: list[dict] = field(default_factory=list)
+    comparison_operator: str = ''
+    comparison_right_field: str = ''
+    comparison_right_visit: str = ''
+    comparison_right_form: str = ''
+    # 组合比较的补充操作数。例如“[结束日期]+[结束时间]早于[开始日期]+[开始时间]”
+    # 中，主目标是结束时间，两个 auxiliary 分别是结束日期、开始日期。
+    comparison_left_auxiliary_field: str = ''
+    comparison_left_auxiliary_visit: str = ''
+    comparison_left_auxiliary_form: str = ''
+    comparison_right_auxiliary_field: str = ''
+    comparison_right_auxiliary_visit: str = ''
+    comparison_right_auxiliary_form: str = ''
+    activation_target_type: str = ''
+    activation_targets: list[str] = field(default_factory=list)
+    activation_target_visits: list[str] = field(default_factory=list)
+    # 激活字段可显式指定其所在表单/字段组，避免同名字段在可重复结构中被误绑定。
+    activation_target_forms: list[str] = field(default_factory=list)
+    activation_target_groups: list[str] = field(default_factory=list)
+    activation_excluded_forms: list[str] = field(default_factory=list)
+    comparison_value: str = ''
+    comparison_upper_value: str = ''
     dvp_row: dict = field(default_factory=dict)
     confidence: str = 'high'
     needs_manual: bool = False
@@ -193,13 +216,47 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
     if not row.query_desc:
         raise ValueError(f'DVP 第 {row.row_index} 行缺少质疑描述，无法生成逻辑规则')
 
+    activation_rx = _regex_extract_activation_from_desc(row.query_desc)
+    if activation_rx:
+        if activation_rx.get('check_type') == 'CUSTOM':
+            return ParsedCheck(check_type='CUSTOM', check_type_label=CHECK_TYPE_LABELS_MAP['CUSTOM'], target_field='',
+                               needs_manual=True, manual_reason=activation_rx['manual_reason'], confidence='low', **base)
+        return ParsedCheck(
+            check_type=activation_rx['check_type'], check_type_label=CHECK_TYPE_LABELS_MAP[activation_rx['check_type']],
+            target_field=activation_rx['target_field'], condition_field=activation_rx['condition_field'],
+            condition_value=activation_rx['condition_value'], condition_clauses=activation_rx['condition_clauses'],
+            activation_target_type=activation_rx['activation_target_type'], activation_targets=activation_rx['activation_targets'],
+            activation_target_visits=activation_rx['activation_target_visits'],
+            activation_target_forms=activation_rx['activation_target_forms'],
+            activation_target_groups=activation_rx['activation_target_groups'],
+            activation_excluded_forms=activation_rx.get('activation_excluded_forms', []),
+            needs_manual=False, confidence='high', **base,
+        )
+
     # 正则兜底：即便 LLM/Cursor 不可用，[字段]缺失 / [条件]为<值>，[字段]缺失 / 实验室判定 仍可确定性分类
     rx = _regex_extract_from_desc(row.query_desc)
+    if _is_intable_activation(row) and rx and rx.get('check_type') == 'CONDITIONAL_REQUIRED':
+        return ParsedCheck(
+            check_type='INTABLE_ACTIVATION', check_type_label=CHECK_TYPE_LABELS_MAP['INTABLE_ACTIVATION'],
+            target_field=rx['target_field'], condition_field=rx.get('condition_field', ''),
+            condition_value=rx.get('condition_value', ''), condition_clauses=rx.get('condition_clauses', []),
+            activation_target_type='FIELD', activation_targets=[rx['target_field']], needs_manual=False, confidence='high', **base,
+        )
     if rx and rx.get('target_field'):
         ct = rx['check_type']
         cf = rx.get('condition_field', '')
         cv = rx.get('condition_value', '')
-        if ct == 'CONDITIONAL_REQUIRED' and (not cf or not cv):
+        if ct == 'CUSTOM':
+            return ParsedCheck(
+                check_type='CUSTOM',
+                check_type_label='自定义逻辑核查',
+                target_field=rx['target_field'],
+                needs_manual=True,
+                manual_reason=rx.get('manual_reason') or '条件写法无法安全解析',
+                confidence='low',
+                **base,
+            )
+        if ct == 'CONDITIONAL_REQUIRED' and (not cf or (not cv and not rx.get('condition_clauses'))):
             # 条件要素不全，保守退回人工，但保留已解析的目标字段
             return ParsedCheck(
                 check_type='CUSTOM',
@@ -218,6 +275,7 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
             target_field=rx['target_field'],
             condition_field=cf,
             condition_value=cv,
+            condition_clauses=rx.get('condition_clauses', []),
             needs_manual=False,
             manual_reason='',
             confidence='medium',
@@ -242,6 +300,22 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
             **base,
         )
 
+    comparison_rx = _regex_extract_comparison_from_desc(row.query_desc)
+    if comparison_rx:
+        if comparison_rx.get('_unsafe_template'):
+            return ParsedCheck(
+                check_type='CUSTOM', check_type_label=CHECK_TYPE_LABELS_MAP['CUSTOM'], target_field='',
+                needs_manual=True, manual_reason=comparison_rx['_unsafe_template'], confidence='low', **base,
+            )
+        return ParsedCheck(
+            check_type='COMPARISON',
+            check_type_label=CHECK_TYPE_LABELS_MAP['COMPARISON'],
+            needs_manual=False,
+            confidence='medium',
+            **comparison_rx,
+            **base,
+        )
+
     return ParsedCheck(
         check_type='CUSTOM',
         check_type_label='自定义逻辑核查',
@@ -260,6 +334,8 @@ CHECK_TYPE_LABELS_MAP = {
     'CONDITIONAL_REQUIRED': '条件必填核查',
     'COMPARISON': '比较/范围核查',
     'LAB': '实验室核查',
+    'INTABLE_ACTIVATION': '表内激活',
+    'DYNAMIC_ACTIVATION': '动态激活',
     'CUSTOM': '自定义逻辑核查',
 }
 
@@ -340,19 +416,29 @@ def _regex_extract_from_desc(desc: str) -> dict | None:
     """
     if not desc:
         return None
-    # 条件必填（兼容「为<值>」「填写为值」）
-    m = re.search(r'\[([^\]]+)\]\s*(?:为|填写为)\s*(.+?)\s*[，,]\s*\[([^\]]+)\]\s*缺失', desc)
-    if m:
-        cond_field = m.group(1).strip()
-        cond_val = m.group(2).strip().strip('<>（）()').strip()
-        target = m.group(3).strip()
-        if target:
+    # 条件必填：多个条件用“且/并且”连接；跨表单或跨访视必须显式写明路径，
+    # 例如 [访视=V1；表单=筛选；字段=是否入组]填写为<是>，[随机号]缺失。
+    m = re.search(r'^(.*?)\s*[，,]\s*\[([^\]]+)\]\s*缺失', desc.strip())
+    if m and m.group(1).lstrip().startswith('['):
+        # 仅在连接词后紧跟下一字段引用时切分，避免把选项值里的“且”拆开。
+        pieces = [part.strip() for part in re.split(r'\s*(?:且|并且)\s*(?=\[)', m.group(1)) if part.strip()]
+        clauses = [_parse_required_condition_clause(part) for part in pieces]
+        if clauses and all(clauses):
+            first = clauses[0]
             return {
                 'check_type': 'CONDITIONAL_REQUIRED',
-                'target_field': target,
-                'condition_field': cond_field,
-                'condition_value': cond_val,
+                'target_field': m.group(2).strip(),
+                'condition_field': first['field'],
+                'condition_value': first.get('value', ''),
+                'condition_clauses': clauses,
             }
+        # 识别出“条件 + 缺失”外形但无法完整解析时，必须交人工，不能退化成
+        # 无条件必填而改变规则语义。
+        return {
+            'check_type': 'CUSTOM',
+            'target_field': m.group(2).strip(),
+            'manual_reason': '条件必填写法无法安全解析，请按标准条件模板填写或人工完善',
+        }
     # 必填
     m = re.search(r'\[([^\]]+)\]\s*缺失', desc)
     if m:
@@ -365,6 +451,159 @@ def _regex_extract_from_desc(desc: str) -> dict | None:
                 'condition_value': '',
             }
     return None
+
+
+def _regex_extract_activation_from_desc(desc: str) -> dict | None:
+    """解析 DVP 的激活标准写法，不猜测目标层级。
+
+    - 表内激活：`[条件]填写为<值>，激活字段[目标字段]`
+      可用 `[访视=…；表单=…；字段组=…；字段=…]` 锁定可重复结构中的目标。
+    - 动态激活：`[条件]填写为<值>，激活表单【目标表单】`
+    - 动态字段组激活：`[条件]填写为<值>，激活字段组【表单=…；字段组=…】`
+    - 批量动态激活：`[条件]填写为<值>，激活访视【V2|V3】全部表单`
+    - 访视范围激活：`[条件]填写为<值>，激活访视范围【V4|V10】全部表单`
+    """
+    if not desc:
+        return None
+    m = re.search(
+        r'^\s*(.*?)\s*[，,]\s*激活访视范围\s*[【\[]([^】\]]+)[】\]]\s*(?:全部|所有)表单',
+        desc,
+    )
+    target_type = 'VISIT_RANGE_FORMS'
+    if m:
+        clauses = [_parse_required_condition_clause(part.strip()) for part in re.split(r'\s*(?:且|并且)\s*(?=\[)', m.group(1)) if part.strip()]
+        endpoints = [value.strip() for value in m.group(2).split('|') if value.strip()]
+        if not clauses or not all(clauses) or len(endpoints) != 2:
+            return {'check_type': 'CUSTOM', 'manual_reason': '访视范围激活需使用两个明确的起止访视名称'}
+        return {
+            'check_type': 'DYNAMIC_ACTIVATION',
+            'target_field': '',
+            'activation_targets': endpoints,
+            'activation_target_visits': endpoints,
+            'activation_target_forms': ['', ''],
+            'activation_target_groups': ['', ''],
+            'activation_excluded_forms': [],
+            'condition_field': clauses[0]['field'],
+            'condition_value': clauses[0].get('value', ''),
+            'condition_clauses': clauses,
+            'activation_target_type': target_type,
+        }
+
+    m = re.search(
+        r'^\s*(.*?)\s*[，,]\s*激活访视\s*[【\[]([^】\]]+)[】\]]\s*(?:全部|所有)表单'
+        r'(?:\s*[（(]\s*排除\s*[【\[]([^】\]]+)[】\]]\s*[）)])?', desc,
+    )
+    target_type = 'VISIT_FORMS'
+    if m:
+        clauses = [_parse_required_condition_clause(part.strip()) for part in re.split(r'\s*(?:且|并且)\s*(?=\[)', m.group(1)) if part.strip()]
+        target_visits = [value.strip() for value in m.group(2).split('|') if value.strip()]
+        excluded_forms = [value.strip() for value in (m.group(3) or '').split('|') if value.strip()]
+        if not clauses or not all(clauses) or not target_visits:
+            return {'check_type': 'CUSTOM', 'manual_reason': '批量激活规则条件或访视无法安全解析，请使用明确字段条件和访视名称'}
+        return {
+            'check_type': 'DYNAMIC_ACTIVATION',
+            'target_field': '',
+            'activation_targets': target_visits,
+            'activation_target_visits': target_visits,
+            'activation_target_forms': [''] * len(target_visits),
+            'activation_target_groups': [''] * len(target_visits),
+            'activation_excluded_forms': excluded_forms,
+            'condition_field': clauses[0]['field'],
+            'condition_value': clauses[0].get('value', ''),
+            'condition_clauses': clauses,
+            'activation_target_type': target_type,
+        }
+
+    m = re.search(r'^\s*(.*?)\s*[，,]\s*激活字段组\s*[【\[]([^】\]]+)[】\]]', desc)
+    target_type = 'ITEM_GROUP'
+    if not m:
+        m = re.search(r'^\s*(.*?)\s*[，,]\s*(?:激活表单\s*|---\s*激活\s*)[【\[]([^】\]]+)[】\]](?:LOG表)?', desc)
+        target_type = 'FORM'
+    if not m:
+        m = re.search(r'^\s*(.*?)\s*[，,]\s*激活字段\s*\[([^\]]+)\]', desc)
+        target_type = 'FIELD'
+    if not m:
+        return None
+    # 与条件必填一致：仅在连接词后紧跟字段引用时切分，避免选项文本中的“且”
+    # 被错误解释为逻辑 AND。
+    clauses = [_parse_required_condition_clause(part.strip()) for part in re.split(r'\s*(?:且|并且)\s*(?=\[)', m.group(1)) if part.strip()]
+    raw_targets = [value.strip() for value in m.group(2).split('|') if value.strip()]
+    targets, target_visits, target_forms, target_groups = [], [], [], []
+    for raw_target in raw_targets:
+        parsed_target = _parse_activation_target(raw_target, target_type)
+        if not parsed_target:
+            return {'check_type': 'CUSTOM', 'manual_reason': '激活目标路径不完整，请使用明确的表单或字段名称'}
+        targets.append(parsed_target['target'])
+        target_visits.append(parsed_target.get('visit', ''))
+        target_forms.append(parsed_target.get('form', ''))
+        target_groups.append(parsed_target.get('group', ''))
+    if not clauses or not all(clauses) or not targets:
+        return {'check_type': 'CUSTOM', 'manual_reason': '激活规则条件无法安全解析，请使用明确字段条件'}
+    return {
+        'check_type': 'DYNAMIC_ACTIVATION' if target_type in ('FORM', 'ITEM_GROUP', 'VISIT_FORMS', 'VISIT_RANGE_FORMS') else 'INTABLE_ACTIVATION',
+        'target_field': targets[0],
+        'activation_targets': targets,
+        'activation_target_visits': target_visits,
+        'activation_target_forms': target_forms,
+        'activation_target_groups': target_groups,
+        'activation_excluded_forms': [],
+        'condition_field': clauses[0]['field'],
+        'condition_value': clauses[0].get('value', ''),
+        'condition_clauses': clauses,
+        'activation_target_type': target_type,
+    }
+
+
+def _is_intable_activation(row: DvpRow) -> bool:
+    return any(word in (row.check_method or '') for word in ('表内激活', '字段激活', 'INTABLE_ACTIVATION'))
+
+
+def _parse_activation_target(raw_target: str, target_type: str) -> dict | None:
+    """解析激活目标；字段目标可锁定到表单/字段组路径。"""
+    if not any(marker in raw_target for marker in ('访视=', '表单=', '字段组=', '字段=')):
+        return {'target': raw_target}
+    parts = {}
+    for part in re.split(r'[；;]', raw_target):
+        if '=' in part:
+            key, value = part.split('=', 1)
+            parts[key.strip()] = value.strip()
+    key = {'FORM': '表单', 'ITEM_GROUP': '字段组', 'FIELD': '字段'}[target_type]
+    if not parts.get(key):
+        return None
+    return {
+        'target': parts[key],
+        'visit': parts.get('访视', ''),
+        'form': parts.get('表单', ''),
+        'group': parts.get('字段组', ''),
+    }
+
+
+def _parse_required_condition_clause(text: str) -> dict | None:
+    """解析条件必填的一个明确子句，不推断省略的字段路径。"""
+    m = re.fullmatch(r'\[([^\]]+)\]\s*(填写为|为|不为空|包含|不包含|未包含)\s*(.*)', text.strip())
+    if not m:
+        return None
+    raw_ref = m.group(1).strip()
+    ref = _parse_field_reference(raw_ref)
+    if any(marker in raw_ref for marker in ('访视=', '表单=', '字段组=', '字段=')) and not (ref.get('visit') and ref.get('form')):
+        return None
+    operator_text = m.group(2)
+    tail = m.group(3).strip()
+    operator = {
+        '填写为': 'EQUAL', '为': 'EQUAL', '不为空': 'NOT_NA',
+        '包含': 'INCLUDE', '不包含': 'NOT_INCLUDE', '未包含': 'NOT_INCLUDE',
+    }[operator_text]
+    if operator != 'NOT_NA' and not tail:
+        return None
+    values = [value.strip() for value in re.findall(r'<([^>＞]+)>', tail) if value.strip()]
+    # “不包含 A 或 B”在自然语言中存在“任一不包含”与“两个均不包含”两种
+    # 语义，不能靠 OR/AND 猜测；要求拆成两条规则或人工处理。
+    if operator == 'NOT_INCLUDE' and len(values) > 1:
+        return None
+    value = '||'.join(values) if len(values) > 1 else (values[0] if values else tail.strip('<>（）() '))
+    if operator != 'NOT_NA' and not value:
+        return None
+    return {'operator': operator, 'value': value, **ref}
 
 
 def _regex_extract_lab_from_desc(desc: str) -> dict | None:
@@ -410,6 +649,201 @@ def _regex_extract_lab_from_desc(desc: str) -> dict | None:
         'use_not_lb': use_not_lb,
         'second_clinical_value': second_value,
     }
+
+
+def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
+    """解析可安全模板化的日期/时间与数值比较写法。
+
+    仅处理明确的两个字段比较或确定数值阈值；访视窗、单位换算、跨访视路径等
+    缺少结构信息的写法不在这里猜测。
+    """
+    if not desc:
+        return None
+    # 日期 + 时间组合先后。这里要求两个端点都完整写出，避免将仅日期或仅时间
+    # 的比较误编译为 timestamp 比较；每个字段也可使用显式跨访视引用。
+    m = re.search(
+        r'\[([^\]]+)\]\s*\+\s*\[([^\]]+)\]\s*(早于|晚于)\s*\[([^\]]+)\]\s*\+\s*\[([^\]]+)\]',
+        desc,
+    )
+    if m:
+        raw_parts = [m.group(index).strip() for index in (1, 2, 4, 5)]
+        left_date, left_time, right_date, right_time = [_parse_field_reference(part) for part in raw_parts]
+        if not all(_is_safe_field_reference(raw, part) for raw, part in zip(raw_parts, (left_date, left_time, right_date, right_time))):
+            # 已识别为组合日期时间，但路径残缺；阻止后续通用“早于/晚于”
+            # 正则把其中的时间/日期片段误编译为单字段日期比较。
+            return {'_unsafe_template': '日期+时间组合比较的显式路径不完整'}
+        return {
+                'target_field': left_time['field'],
+                'comparison_operator': 'DATETIME_BEFORE' if m.group(3) == '早于' else 'DATETIME_AFTER',
+                'comparison_right_field': right_time['field'],
+                'comparison_right_visit': right_time.get('visit', ''),
+                'comparison_right_form': right_time.get('form', ''),
+                'comparison_left_auxiliary_field': left_date['field'],
+                'comparison_left_auxiliary_visit': left_date.get('visit', ''),
+                'comparison_left_auxiliary_form': left_date.get('form', ''),
+                'comparison_right_auxiliary_field': right_date['field'],
+                'comparison_right_auxiliary_visit': right_date.get('visit', ''),
+                'comparison_right_auxiliary_form': right_date.get('form', ''),
+        }
+    # 同日时间先后必须带“同日/当天”限定。仅“早于”默认仍按既有日期比较
+    # 处理，不能根据字段名猜测控件类型。
+    m = re.search(r'\[([^\]]+)\]\s*(同日|当天)\s*(早于|晚于)\s*\[([^\]]+)\]', desc)
+    if m:
+        raw_target, raw_right = m.group(1).strip(), m.group(4).strip()
+        target, right_ref = _parse_field_reference(raw_target), _parse_field_reference(raw_right)
+        if not (_is_safe_field_reference(raw_target, target) and _is_safe_field_reference(raw_right, right_ref)):
+            return {'_unsafe_template': '同日时间比较的显式路径不完整'}
+        right = _parse_comparison_reference(raw_right)
+        return {
+            'target_field': target['field'],
+            'comparison_operator': 'TIME_WITHIN_DAY_BEFORE' if m.group(3) == '早于' else 'TIME_WITHIN_DAY_AFTER',
+            **right,
+        }
+    # 数值差值校验：只接受明确的“目标 不等于 A - B”，避免把普通连字符或
+    # 文字中的减法关系误解为可自动建库的算术表达式。
+    m = re.search(r'\[([^\]]+)\]\s*不等于\s*\[([^\]]+)\]\s*[-－]\s*\[([^\]]+)\]', desc)
+    if m:
+        raw_parts = [m.group(index).strip() for index in (1, 2, 3)]
+        target, minuend, subtrahend = [_parse_field_reference(part) for part in raw_parts]
+        if not all(_is_safe_field_reference(raw, part) for raw, part in zip(raw_parts, (target, minuend, subtrahend))):
+            return {'_unsafe_template': '数值差值比较的显式路径不完整'}
+        return {
+                'target_field': target['field'],
+                'comparison_operator': 'NUMBER_DIFFERENCE_NOT_EQUAL',
+                'comparison_right_field': minuend['field'],
+                'comparison_right_visit': minuend.get('visit', ''),
+                'comparison_right_form': minuend.get('form', ''),
+                'comparison_right_auxiliary_field': subtrahend['field'],
+                'comparison_right_auxiliary_visit': subtrahend.get('visit', ''),
+                'comparison_right_auxiliary_form': subtrahend.get('form', ''),
+        }
+    # 多选/文本包含类。仅接受“包含/不包含”这两个明确词，避免把“填写为”
+    # 或中文描述中的普通“含”误判为 RDMP include 函数。
+    m = re.search(r'\[([^\]]+)\]\s*(不包含|未包含|包含)\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)', desc)
+    if m:
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NOT_INCLUDE' if m.group(2) in ('不包含', '未包含') else 'INCLUDE',
+            'comparison_value': m.group(3).strip(),
+        }
+    # 数值在范围内：仅自动处理完整的数值上下限。范围内、范围外分别映射到
+    # inRange/notInRange，不能根据“正常”一词推断医学临床意义。
+    m = re.search(
+        r'\[([^\]]+)\]\s*在\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:至|到|[-~～])\s*'
+        r'(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:正常)?范围内',
+        desc,
+    )
+    if not m:
+        m = re.search(
+            r'\[([^\]]+)\]\s*在\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:至|到|[-~～])\s*'
+            r'(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:正常)?范围内',
+            desc,
+        )
+    if m:
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NUMBER_IN_RANGE',
+            'comparison_value': m.group(2),
+            'comparison_upper_value': m.group(3),
+        }
+    # 明确使用“前者较后者间隔天数”的 DVP 规范写法，避免把自然语言中的
+    # “相差/前后”误判为日期方向。右侧字段支持既有跨访视引用格式。
+    m = re.search(
+        r'\[([^\]]+)\]\s*(?:较|与)\s*\[([^\]]+)\]\s*间隔(?:天数)?\s*'
+        r'(大于|小于)\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)',
+        desc,
+    )
+    if m:
+        right = _parse_comparison_reference(m.group(2).strip())
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'DATE_APART_GT' if m.group(3) == '大于' else 'DATE_APART_LT',
+            'comparison_value': m.group(4),
+            **right,
+        }
+    m = re.search(
+        r'\[([^\]]+)\]\s*(?:较|与)\s*\[([^\]]+)\]\s*间隔(?:天数)?\s*不在\s*'
+        r'(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:至|到|[-~～])\s*'
+        r'(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)',
+        desc,
+    )
+    if m:
+        right = _parse_comparison_reference(m.group(2).strip())
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'DATE_APART_OUTSIDE_RANGE',
+            'comparison_value': m.group(3),
+            'comparison_upper_value': m.group(4),
+            **right,
+        }
+    m = re.search(r'\[([^\]]+)\]\s*(早于|晚于)\s*\[([^\]]+)\]', desc)
+    if m:
+        right = _parse_comparison_reference(m.group(3).strip())
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'DATE_BEFORE_FIELD' if m.group(2) == '早于' else 'DATE_AFTER_FIELD',
+            **right,
+        }
+    m = re.search(r'\[([^\]]+)\]\s*(大于|小于)\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)', desc)
+    if m:
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NUMBER_GT' if m.group(2) == '大于' else 'NUMBER_LT',
+            'comparison_value': m.group(3),
+        }
+    m = re.search(r'\[([^\]]+)\]\s*不在\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:至|到|[-~～])\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)', desc)
+    if m:
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NUMBER_OUTSIDE_RANGE',
+            'comparison_value': m.group(2),
+            'comparison_upper_value': m.group(3),
+        }
+    return None
+
+
+def _parse_field_reference(value: str) -> dict:
+    """解析字段引用；省略路径时由当前 DVP 行的访视/表单补齐。
+
+    简写 `[字段]` 继续按当前行访视/表单解析；跨访视必须写成
+    `[访视=...；表单=...；字段=...]`，缺少任一段即不猜测。
+    """
+    if not any(marker in value for marker in ('访视=', '表单=', '字段组=', '字段=')):
+        return {'field': value}
+    parts = {}
+    for part in re.split(r'[；;]', value):
+        if '=' not in part:
+            continue
+        key, content = part.split('=', 1)
+        parts[key.strip()] = content.strip()
+    field = parts.get('字段', '')
+    visit = parts.get('访视', '')
+    form = parts.get('表单', '')
+    if not field or not visit or not form:
+        return {'field': value}
+    return {
+        'field': field,
+        'visit': visit,
+        'form': form,
+        'group': parts.get('字段组', ''),
+    }
+
+
+def _parse_comparison_reference(value: str) -> dict:
+    """将通用字段引用适配到比较规则的历史字段名。"""
+    reference = _parse_field_reference(value)
+    return {
+        'comparison_right_field': reference.get('field', ''),
+        'comparison_right_visit': reference.get('visit', ''),
+        'comparison_right_form': reference.get('form', ''),
+    }
+
+
+def _is_safe_field_reference(raw_value: str, reference: dict) -> bool:
+    """显式路径引用必须同时携带访视、表单、字段；简写字段才可回落当前 DVP 行。"""
+    if not any(marker in raw_value for marker in ('访视=', '表单=', '字段组=', '字段=')):
+        return bool(reference.get('field'))
+    return bool(reference.get('visit') and reference.get('form') and reference.get('field'))
 
 
 def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
@@ -477,10 +911,103 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         target_field = item.get('target_field') or ''
         condition_field = item.get('condition_field') or ''
         condition_value = item.get('condition_value') or ''
+        condition_clauses = []
         needs_manual = bool(item.get('needs_manual', check_type in ('COMPARISON', 'CUSTOM')))
         manual_reason = item.get('manual_reason') or ''
         confidence = item.get('confidence') or 'medium'
         target_from_fallback = False
+
+        # 比较类优先使用确定性正则补全操作数。对明确模板不依赖 LLM 的初始分类，
+        # 否则 LLM 将“日期+时间”归到 CUSTOM 时会丢失可自动构建的结构。
+        comparison = _regex_extract_comparison_from_desc(row.query_desc)
+        if comparison:
+            if comparison.get('_unsafe_template'):
+                check_type = 'CUSTOM'
+                target_field = ''
+                needs_manual = True
+                manual_reason = comparison['_unsafe_template']
+                comparison_operator = comparison_right_field = comparison_right_visit = comparison_right_form = ''
+                comparison_left_auxiliary_field = comparison_left_auxiliary_visit = comparison_left_auxiliary_form = ''
+                comparison_right_auxiliary_field = comparison_right_auxiliary_visit = comparison_right_auxiliary_form = ''
+                comparison_value = comparison_upper_value = ''
+            else:
+                check_type = 'COMPARISON'
+                target_field = comparison['target_field']
+                comparison_operator = comparison['comparison_operator']
+                comparison_right_field = comparison.get('comparison_right_field', '')
+                comparison_right_visit = comparison.get('comparison_right_visit', '')
+                comparison_right_form = comparison.get('comparison_right_form', '')
+                comparison_left_auxiliary_field = comparison.get('comparison_left_auxiliary_field', '')
+                comparison_left_auxiliary_visit = comparison.get('comparison_left_auxiliary_visit', '')
+                comparison_left_auxiliary_form = comparison.get('comparison_left_auxiliary_form', '')
+                comparison_right_auxiliary_field = comparison.get('comparison_right_auxiliary_field', '')
+                comparison_right_auxiliary_visit = comparison.get('comparison_right_auxiliary_visit', '')
+                comparison_right_auxiliary_form = comparison.get('comparison_right_auxiliary_form', '')
+                comparison_value = comparison.get('comparison_value', '')
+                comparison_upper_value = comparison.get('comparison_upper_value', '')
+                needs_manual = False
+                manual_reason = ''
+        else:
+            comparison_operator = comparison_right_field = comparison_right_visit = comparison_right_form = ''
+            comparison_left_auxiliary_field = comparison_left_auxiliary_visit = comparison_left_auxiliary_form = ''
+            comparison_right_auxiliary_field = comparison_right_auxiliary_visit = comparison_right_auxiliary_form = ''
+            comparison_value = comparison_upper_value = ''
+
+        activation_rx = _regex_extract_activation_from_desc(row.query_desc)
+        if activation_rx and activation_rx.get('check_type') in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION'):
+            check_type = activation_rx['check_type']
+            target_field = activation_rx['target_field']
+            condition_field = activation_rx['condition_field']
+            condition_value = activation_rx['condition_value']
+            condition_clauses = activation_rx['condition_clauses']
+            activation_target_type = activation_rx['activation_target_type']
+            activation_targets = activation_rx['activation_targets']
+            activation_target_visits = activation_rx['activation_target_visits']
+            activation_target_forms = activation_rx['activation_target_forms']
+            activation_target_groups = activation_rx['activation_target_groups']
+            activation_excluded_forms = activation_rx.get('activation_excluded_forms', [])
+            needs_manual = False
+            manual_reason = ''
+            confidence = 'high'
+        else:
+            activation_target_type = ''
+            activation_targets = []
+            activation_target_visits = []
+            activation_target_forms = []
+            activation_target_groups = []
+            activation_excluded_forms = []
+
+        # 对明确 DVP 模板以确定性解析结果为准；LLM 不应丢失跨访视路径、
+        # INCLUDE 或多个 AND 条件的结构信息。
+        required_rx = _regex_extract_from_desc(row.query_desc)
+        if required_rx and required_rx.get('check_type') == 'CONDITIONAL_REQUIRED':
+            check_type = 'CONDITIONAL_REQUIRED'
+            target_field = required_rx['target_field']
+            condition_field = required_rx.get('condition_field', '')
+            condition_value = required_rx.get('condition_value', '')
+            condition_clauses = required_rx.get('condition_clauses', [])
+            needs_manual = False
+            manual_reason = ''
+            confidence = 'high'
+        elif required_rx and required_rx.get('check_type') == 'CUSTOM':
+            # LLM 即使误判为 REQUIRED，也不能绕过确定性解析发现的歧义条件。
+            check_type = 'CUSTOM'
+            target_field = required_rx.get('target_field', '')
+            needs_manual = True
+            manual_reason = required_rx.get('manual_reason') or '条件写法无法安全解析'
+            confidence = 'low'
+
+        if _is_intable_activation(row) and check_type == 'CONDITIONAL_REQUIRED' and target_field and condition_clauses:
+            check_type = 'INTABLE_ACTIVATION'
+            activation_target_type = 'FIELD'
+            activation_targets = [target_field]
+            activation_target_visits = ['']
+            activation_target_forms = ['']
+            activation_target_groups = ['']
+            activation_excluded_forms = []
+            needs_manual = False
+            manual_reason = ''
+            confidence = 'high'
 
         # 兜底抽取：LLM 未产出目标字段时，先从质疑描述正则抽取；
         # 仍为空的 REQUIRED 条目退化为核查变量标签（该列即被核查的 RDMP 字段，必填目标=它）。
@@ -492,6 +1019,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
                 if check_type == 'CONDITIONAL_REQUIRED':
                     condition_field = condition_field or rx.get('condition_field', '')
                     condition_value = condition_value or rx.get('condition_value', '')
+                    condition_clauses = condition_clauses or rx.get('condition_clauses', [])
             # 实验室核查兜底
             if not target_field:
                 lab_rx = _regex_extract_lab_from_desc(row.query_desc)
@@ -520,7 +1048,9 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         if check_type == 'REQUIRED' and not target_field:
             needs_manual = True
             manual_reason = manual_reason or '无法从质疑描述解析目标字段'
-        if check_type == 'CONDITIONAL_REQUIRED' and (not target_field or not condition_field or not condition_value):
+        if check_type == 'CONDITIONAL_REQUIRED' and (
+            not target_field or not condition_field or (not condition_value and not condition_clauses)
+        ):
             needs_manual = True
             manual_reason = manual_reason or '无法从质疑描述完整解析目标字段、条件字段或条件值'
         if check_type == 'LAB' and (not target_field or not condition_field or not condition_value):
@@ -529,13 +1059,32 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
 
         results.append(ParsedCheck(
             check_type=check_type,
-            check_type_label=item.get('check_type_label') or CHECK_TYPE_LABELS_MAP[check_type],
+            check_type_label=CHECK_TYPE_LABELS_MAP[check_type],
             target_field=target_field,
             condition_field=condition_field,
             condition_value=condition_value,
+            condition_clauses=condition_clauses,
+            comparison_operator=comparison_operator,
+            comparison_right_field=comparison_right_field,
+            comparison_right_visit=comparison_right_visit,
+            comparison_right_form=comparison_right_form,
+            comparison_left_auxiliary_field=comparison_left_auxiliary_field,
+            comparison_left_auxiliary_visit=comparison_left_auxiliary_visit,
+            comparison_left_auxiliary_form=comparison_left_auxiliary_form,
+            comparison_right_auxiliary_field=comparison_right_auxiliary_field,
+            comparison_right_auxiliary_visit=comparison_right_auxiliary_visit,
+            comparison_right_auxiliary_form=comparison_right_auxiliary_form,
+            activation_target_type=activation_target_type,
+            activation_targets=activation_targets,
+            activation_target_visits=activation_target_visits,
+            activation_target_forms=activation_target_forms,
+            activation_target_groups=activation_target_groups,
+            activation_excluded_forms=activation_excluded_forms,
+            comparison_value=comparison_value,
+            comparison_upper_value=comparison_upper_value,
             needs_manual=needs_manual,
             manual_reason=manual_reason,
-            confidence=item.get('confidence') or 'medium',
+            confidence=confidence,
             **base,
         ))
 

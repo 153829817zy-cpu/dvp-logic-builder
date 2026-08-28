@@ -55,8 +55,8 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         'rule_oid': oid,
         'rule_name': name,
         'rule_desc': desc,
-        'scene': 'LOGIC_CHECK',
-        'scene_label': '逻辑核查',
+        'scene': parsed.check_type if parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION') else 'LOGIC_CHECK',
+        'scene_label': {'INTABLE_ACTIVATION': '表内激活', 'DYNAMIC_ACTIVATION': '动态激活'}.get(parsed.check_type, '逻辑核查'),
         'check_type': parsed.check_type,
         'check_type_label': parsed.check_type_label,
         'visit': row.get('visit', ''),
@@ -64,6 +64,18 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         'target_field_label': parsed.target_field,
         'condition_field_label': parsed.condition_field,
         'condition_value': parsed.condition_value,
+        'comparison_operator': parsed.comparison_operator,
+        'comparison_right_field': parsed.comparison_right_field,
+        'comparison_right_visit': parsed.comparison_right_visit,
+        'comparison_right_form': parsed.comparison_right_form,
+        'comparison_left_auxiliary_field': parsed.comparison_left_auxiliary_field,
+        'comparison_left_auxiliary_visit': parsed.comparison_left_auxiliary_visit,
+        'comparison_left_auxiliary_form': parsed.comparison_left_auxiliary_form,
+        'comparison_right_auxiliary_field': parsed.comparison_right_auxiliary_field,
+        'comparison_right_auxiliary_visit': parsed.comparison_right_auxiliary_visit,
+        'comparison_right_auxiliary_form': parsed.comparison_right_auxiliary_form,
+        'comparison_value': parsed.comparison_value,
+        'comparison_upper_value': parsed.comparison_upper_value,
         'query_desc': query_desc,
         'needs_manual': parsed.needs_manual,
         'manual_reason': parsed.manual_reason,
@@ -84,6 +96,8 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         rule.update(_build_lab_rule(parsed, query_desc))
     elif parsed.check_type == 'COMPARISON':
         rule.update(_build_comparison_placeholder(parsed, query_desc))
+    elif parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION'):
+        rule.update(_build_activation_rule(parsed, query_desc))
     else:
         rule.update(_build_custom_placeholder(parsed, query_desc))
 
@@ -116,6 +130,10 @@ def _build_rule_name(parsed: ParsedCheck, row: dict) -> str:
         return f"{form}-{target}条件必填核查"
     if parsed.check_type == 'REQUIRED':
         return f"{form}-{target}必填核查"
+    if parsed.check_type == 'INTABLE_ACTIVATION':
+        return f"{form}-{target}表内激活"
+    if parsed.check_type == 'DYNAMIC_ACTIVATION':
+        return f"{form}-{target}动态激活"
     return f"{form}-{target}逻辑核查"
 
 
@@ -166,6 +184,15 @@ def _build_conditional_required_rule(parsed: ParsedCheck, query_desc: str) -> di
 
 def _build_comparison_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
     target = _require_target(parsed)
+    if parsed.comparison_operator:
+        right = parsed.comparison_right_field or parsed.comparison_value
+        return {
+            'readable_rule': query_desc,
+            'logic_expression': f'对于「{target}」，命中比较条件 {parsed.comparison_operator} {right} 时触发质疑',
+            'result_expression': parsed.comparison_operator,
+            'condition_expression': '', 'condition_iff': None, 'trigger_mode': 'then',
+            'trigger_query': True, 'query_desc': query_desc, 'needs_manual': False,
+        }
     return {
         'readable_rule': query_desc,
         'logic_expression': f"对于<{target}>，期望 <待完善表达式>，则触发质疑",
@@ -181,7 +208,9 @@ def _build_comparison_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
 
 
 def _build_custom_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
-    target = _require_target(parsed)
+    # CUSTOM 本身就是不可自动构建的结果；字段完全未解析时仍应保留草案并标记
+    # 人工处理，不能因为预览阶段调用 _require_target 而中断整批 DVP 解析。
+    target = (parsed.target_field or '').strip() or '待解析字段'
     return {
         'readable_rule': query_desc,
         'logic_expression': f"对于<{target}>，期望 <待完善表达式>，则触发质疑",
@@ -193,6 +222,34 @@ def _build_custom_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
         'query_desc': query_desc,
         'needs_manual': True,
         'manual_reason': parsed.manual_reason or '需手工编写逻辑语句',
+    }
+
+
+def _build_activation_rule(parsed: ParsedCheck, query_desc: str) -> dict:
+    target = '、'.join(parsed.activation_targets) or _require_target(parsed)
+    condition = f"{parsed.condition_field}='{parsed.condition_value}'"
+    if parsed.check_type == 'INTABLE_ACTIVATION':
+        action = '激活字段'
+    elif parsed.activation_target_type == 'VISIT_FORMS':
+        action = '激活访视全部表单'
+    elif parsed.activation_target_type == 'VISIT_RANGE_FORMS':
+        action = '激活访视范围全部表单'
+    elif parsed.activation_target_type == 'ITEM_GROUP':
+        action = '激活字段组'
+    else:
+        action = '激活表单'
+    if parsed.activation_excluded_forms:
+        target = f'{target}（排除：{"、".join(parsed.activation_excluded_forms)}）'
+    return {
+        'readable_rule': query_desc,
+        'logic_expression': f'当{{{condition}}}时，{action}「{target}」',
+        'result_expression': action,
+        'condition_expression': condition,
+        'condition_iff': None,
+        'trigger_mode': 'activation',
+        'trigger_query': False,
+        'query_desc': query_desc,
+        'needs_manual': False,
     }
 
 
