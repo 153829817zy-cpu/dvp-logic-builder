@@ -12,6 +12,22 @@ export function fetchRuleProfileRules(params) {
   return request.get('/rule-profile/rules', { params })
 }
 
+export function fetchRuleProfileRuleDetail(projectId, ruleId) {
+  return request.get(`/rule-profile/rules/${encodeURIComponent(ruleId)}/detail`, { params: { project_id: projectId } })
+}
+
+export function fetchRuleProfileProject(projectId) {
+  return request.get(`/rule-profile/projects/${encodeURIComponent(projectId)}`)
+}
+
+export function fetchRuleProfileAccountSync() {
+  return request.get('/rule-profile/account-sync')
+}
+
+export function startRuleProfileAccountSync() {
+  return request.post('/rule-profile/account-sync')
+}
+
 export function fetchProjectRdmpRules(projectId, params) {
   return request.get(`/projects/${projectId}/rdmp-rules`, { params })
 }

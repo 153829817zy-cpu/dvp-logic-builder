@@ -258,23 +258,15 @@ def push_one_rule(
 
     elif parsed.check_type == 'LAB':
         # 实验室核查：使用 lbIsNormal / notLbIsNormal 临床判定函数
-        # 1. 解析检查结果字段
-        inspect_result = resolve_field(
-            client,
-            snapshot_id=snapshot_id,
-            version_id=version_id,
-            field_label=parsed.target_field,
-            form_name=row.get('form_name', ''),
-            visit_name=row.get('visit', ''),
-            project_id=project_id,
-            visit_map=visit_map,
-        )
+        # 1. 检查结果字段已经在分支入口解析为 target，不能再次按名称查询，
+        # 否则同名字段在不同重复结构中可能得到不同 selector。
+        inspect_result = target
         # 2. 解析正常值范围字段
         normal_range = resolve_field(
             client,
             snapshot_id=snapshot_id,
             version_id=version_id,
-            field_label='正常值范围',
+            field_label=(parsed.lab_normal_range_field or '').strip() or '正常值范围',
             form_name=row.get('form_name', ''),
             visit_name=row.get('visit', ''),
             project_id=project_id,
@@ -317,7 +309,25 @@ def push_one_rule(
 
     elif parsed.check_type == 'COMPARISON':
         operator = parsed.comparison_operator
-        if operator in ('DATE_BEFORE_FIELD', 'DATE_AFTER_FIELD', 'DATE_APART_GT', 'DATE_APART_LT', 'DATE_APART_OUTSIDE_RANGE'):
+        if operator in ('FIELD_EQUAL', 'FIELD_NOT_EQUAL', 'FIELD_GREATER_THAN', 'FIELD_LESS_THAN'):
+            reference = resolve_field(
+                client, snapshot_id=snapshot_id, version_id=version_id,
+                field_label=parsed.comparison_right_field,
+                form_name=parsed.comparison_right_form or row.get('form_name', ''),
+                visit_name=parsed.comparison_right_visit or row.get('visit', ''),
+                project_id=project_id, visit_map=visit_map,
+            )
+            result_exp = build_binary_expression(
+                [target], {
+                    'FIELD_EQUAL': 'EQUAL',
+                    'FIELD_NOT_EQUAL': 'NOT_EQUAL',
+                    'FIELD_GREATER_THAN': 'GT',
+                    'FIELD_LESS_THAN': 'LT',
+                }[operator], [reference],
+            )
+            condition_exp = build_and_expression([build_not_na_expression(target), build_not_na_expression(reference)])
+            iff = False
+        elif operator in ('DATE_BEFORE_FIELD', 'DATE_AFTER_FIELD', 'DATE_BEFORE_FIELD_OFFSET', 'DATE_AFTER_FIELD_OFFSET', 'DATE_NOT_SAME_DAY', 'DATE_APART_GT', 'DATE_APART_LT', 'DATE_APART_OUTSIDE_RANGE'):
             reference = resolve_field(
                 client, snapshot_id=snapshot_id, version_id=version_id,
                 field_label=parsed.comparison_right_field,
@@ -343,14 +353,105 @@ def push_one_rule(
                         {'type': 'INPUT', 'content': parsed.comparison_upper_value},
                     ],
                 ])
+            elif operator == 'DATE_NOT_SAME_DAY':
+                result_exp = build_date_apart_expression(target, reference) + [
+                    {'type': 'SYMBOL', 'subType': 'NOT_EQUAL', 'code': '!='},
+                    {'type': 'INPUT', 'content': '0'},
+                ]
             else:
                 result_exp = build_time_diff_expression(target, reference)
-                result_exp += [{'type': 'SYMBOL', 'subType': 'LESS_THAN' if operator == 'DATE_BEFORE_FIELD' else 'GREATER_THAN', 'code': '<' if operator == 'DATE_BEFORE_FIELD' else '>'}, {'type': 'INPUT', 'content': '0'}]
+                before = operator in ('DATE_BEFORE_FIELD', 'DATE_BEFORE_FIELD_OFFSET')
+                result_exp += [
+                    {'type': 'SYMBOL', 'subType': 'LESS_THAN' if before else 'GREATER_THAN', 'code': '<' if before else '>'},
+                    {'type': 'INPUT', 'content': parsed.comparison_value if operator.endswith('_OFFSET') else '0'},
+                ]
             condition_exp = build_and_expression([build_not_na_expression(target), build_not_na_expression(reference)])
             iff = False
         elif operator in ('NUMBER_GT', 'NUMBER_LT'):
             result_exp = build_numeric_comparison_expression(target, 'GT' if operator == 'NUMBER_GT' else 'LT', parsed.comparison_value)
             condition_exp = build_not_na_expression(target)
+            iff = False
+        elif operator in ('FIELD_EQUAL_VALUE', 'FIELD_NOT_EQUAL_VALUE'):
+            values = [value.strip() for value in str(parsed.comparison_value or '').split('||') if value.strip()]
+            if not values:
+                raise ValueError('单字段取值核查缺少比较值')
+            value_terms = [
+                build_not_equal_expression(target, f"'{value}'")
+                if operator == 'FIELD_NOT_EQUAL_VALUE' else build_equal_expression(target, f"'{value}'")
+                for value in values
+            ]
+            # A 不为 X 或 Y 代表 A!=X && A!=Y；A 为 X 或 Y 则 A==X || A==Y。
+            result_exp = build_and_expression(value_terms) if operator == 'FIELD_NOT_EQUAL_VALUE' else build_or_expression(value_terms)
+            condition_exp = build_not_na_expression(target)
+            iff = False
+        elif operator == 'VALUE_COMBINATION_EQUAL':
+            # 解析器仅在每个字段均明确属于当前 DVP 行表单时生成此类型。前置
+            # 字段取值全部满足、目标字段取值命中时才触发质疑。
+            clauses = parsed.condition_clauses or []
+            if not clauses:
+                raise ValueError('多字段取值组合缺少前置条件')
+            condition_terms = []
+            for clause in clauses:
+                condition = resolve_field(
+                    client, snapshot_id=snapshot_id, version_id=version_id,
+                    field_label=clause.get('field', ''), form_name=row.get('form_name', ''),
+                    visit_name=row.get('visit', ''), project_id=project_id, visit_map=visit_map,
+                )
+                values = [value.strip() for value in str(clause.get('value') or '').split('||') if value.strip()]
+                if clause.get('operator') != 'EQUAL' or not values:
+                    raise ValueError('多字段取值组合含不支持的条件')
+                mapped_values = []
+                for raw_value in values:
+                    def _make_detail_for_value(value: str) -> dict:
+                        return build_logic_check_detail(
+                            target_obj=target,
+                            result_exp=build_is_na_expression(target),
+                            query_exp=query_exp,
+                            condition_exp=build_equal_expression(condition, f"'{value}'"),
+                            iff=False,
+                        )
+                    try:
+                        mapped_value, mapping_note = resolve_codelist_value_with_grammar(
+                            client, field_selector=condition, display_value=raw_value,
+                            make_detail_for_value=_make_detail_for_value,
+                        )
+                        mapped_values.append(mapped_value)
+                        if mapping_note:
+                            result.message = (result.message + '；' if result.message else '') + mapping_note
+                    except CodelistResolveError as cle:
+                        mapped_values.append(raw_value)
+                        result.message = (result.message + '；' if result.message else '') + f'CodeList 编码映射失败，回退原始值: {cle}'
+                condition_terms.append(build_or_expression([
+                    build_equal_expression(condition, f"'{value}'") for value in mapped_values
+                ]))
+            target_values = [value.strip() for value in str(parsed.comparison_value or '').split('||') if value.strip()]
+            if not target_values:
+                raise ValueError('多字段取值组合缺少目标值')
+            mapped_target_values = []
+            for raw_value in target_values:
+                def _make_detail_for_value(value: str) -> dict:
+                    return build_logic_check_detail(
+                        target_obj=target,
+                        result_exp=build_equal_expression(target, f"'{value}'"),
+                        query_exp=query_exp,
+                        condition_exp=build_not_na_expression(target),
+                        iff=False,
+                    )
+                try:
+                    mapped_value, mapping_note = resolve_codelist_value_with_grammar(
+                        client, field_selector=target, display_value=raw_value,
+                        make_detail_for_value=_make_detail_for_value,
+                    )
+                    mapped_target_values.append(mapped_value)
+                    if mapping_note:
+                        result.message = (result.message + '；' if result.message else '') + mapping_note
+                except CodelistResolveError as cle:
+                    mapped_target_values.append(raw_value)
+                    result.message = (result.message + '；' if result.message else '') + f'CodeList 编码映射失败，回退原始值: {cle}'
+            result_exp = build_or_expression([
+                build_equal_expression(target, f"'{value}'") for value in mapped_target_values
+            ])
+            condition_exp = build_and_expression(condition_terms)
             iff = False
         elif operator in ('TIME_WITHIN_DAY_BEFORE', 'TIME_WITHIN_DAY_AFTER'):
             reference = resolve_field(

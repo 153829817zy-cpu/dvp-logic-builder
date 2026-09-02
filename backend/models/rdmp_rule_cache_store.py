@@ -26,7 +26,7 @@ def _serialize_state(state):
     }
 
 
-def save_rule_refresh(local_project_id, rdmp_project_id, version_id, snapshot_id, rows, errors):
+def save_rule_refresh(local_project_id, rdmp_project_id, version_id, snapshot_id, rows, errors, *, project_name='', project_code=''):
     """将列表行和详情逐条写入 MongoDB，并将本批次设为当前可见快照。"""
     batch_id = uuid4().hex
     now = datetime.utcnow()
@@ -68,6 +68,8 @@ def save_rule_refresh(local_project_id, rdmp_project_id, version_id, snapshot_id
         upsert=True,
         new=True,
         set__rdmp_project_id=str(rdmp_project_id),
+        set__project_name=str(project_name or ''),
+        set__project_code=str(project_code or ''),
         set__version_id=str(version_id),
         set__snapshot_id=str(snapshot_id),
         set__active_batch_id=batch_id,

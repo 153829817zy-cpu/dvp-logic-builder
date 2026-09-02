@@ -2,7 +2,7 @@
   "rdmp_base_url": "http://ym-sop-uat3.medinc.cn",
   "username": "17732533864",
   "password": "123456",
-  "token": "75c8752c806bbf9dde3d52ddb4df5e67",
-  "token_fetched_at": "2026-08-21T07:19:43.288962",
+  "token": "b8e51fa8f344434511861bb6d4c9fd67",
+  "token_fetched_at": "2026-09-01T05:42:12.496431",
   "captcha_llm_config_id": "f21f877ad41a"
 }

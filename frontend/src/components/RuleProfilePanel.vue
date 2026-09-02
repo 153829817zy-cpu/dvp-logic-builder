@@ -5,8 +5,19 @@
         <h3 class="section-title">规则画像</h3>
         <p class="profile-subtitle">{{ summary?.source_label || '正在加载规则画像数据' }}；规则详情持久化后自动参与统计。</p>
       </div>
-      <el-button :loading="summaryLoading" @click="loadAll">刷新画像</el-button>
+      <div class="profile-actions">
+        <el-button type="primary" :loading="accountSyncLoading" @click="startAccountSync">同步当前账号规则</el-button>
+        <el-button :loading="summaryLoading" @click="loadAll">刷新画像</el-button>
+      </div>
     </section>
+
+    <el-alert v-if="accountSync?.status === 'running'" type="info" :closable="false" show-icon class="account-sync-alert">
+      正在同步当前账号有权限的全部项目：{{ number(accountSync.completed_projects) }} / {{ number(accountSync.total_projects) }}。
+      <template v-if="accountSync.current_project_name">当前：{{ accountSync.current_project_name }}</template>
+    </el-alert>
+    <el-alert v-else-if="accountSync?.status === 'completed'" type="success" :closable="false" show-icon class="account-sync-alert">
+      最近全量同步完成：{{ number(accountSync.synced_projects) }} 个项目、{{ number(accountSync.synced_rules) }} 条规则；失败 {{ number(accountSync.failed_projects) }} 个项目。
+    </el-alert>
 
     <div v-loading="summaryLoading" class="profile-content">
       <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
@@ -62,7 +73,7 @@
           </div>
 
           <el-table v-loading="rulesLoading" :data="rules" border stripe size="small" max-height="520" empty-text="暂无匹配规则">
-            <el-table-column type="expand" width="44"><template #default="{ row }"><div class="rule-detail"><el-descriptions :column="2" border size="small"><el-descriptions-item label="规则 ID">{{ row.id }}</el-descriptions-item><el-descriptions-item label="规则 OID">{{ row.oid }}</el-descriptions-item><el-descriptions-item label="规则场景">{{ row.scene_label }}</el-descriptions-item><el-descriptions-item label="规则状态">{{ statusLabel(row.status) }}</el-descriptions-item><el-descriptions-item label="项目 ID / 编号">{{ row.project_id }} · {{ projectCode(row) }}</el-descriptions-item><el-descriptions-item label="项目名称">{{ projectName(row) }}</el-descriptions-item><el-descriptions-item label="版本 ID">{{ row.version_id }}</el-descriptions-item><el-descriptions-item label="快照 ID">{{ row.snapshot_id }}</el-descriptions-item><el-descriptions-item label="Trace Key">{{ row.trace_key }}</el-descriptions-item><el-descriptions-item label="OID 是否更新">{{ row.is_oid_up ? '是' : '否' }}</el-descriptions-item><el-descriptions-item label="缺失子类型">{{ row.missing_type_label }}</el-descriptions-item><el-descriptions-item label="结构范围">{{ row.scope_label }}</el-descriptions-item><el-descriptions-item label="复杂度得分">{{ row.complexity_score }}</el-descriptions-item><el-descriptions-item label="字段/操作符数量">{{ row.field_count }} / {{ row.operator_count }}</el-descriptions-item><el-descriptions-item label="创建时间">{{ row.created_time }}</el-descriptions-item><el-descriptions-item label="更新时间">{{ row.updated_time }}</el-descriptions-item></el-descriptions></div></template></el-table-column>
+            <el-table-column type="expand" width="44"><template #default="{ row }"><div class="rule-detail"><el-descriptions :column="2" border size="small"><el-descriptions-item label="规则 ID">{{ row.id }}</el-descriptions-item><el-descriptions-item label="规则 OID">{{ row.oid }}</el-descriptions-item><el-descriptions-item label="规则场景">{{ row.scene_label }}</el-descriptions-item><el-descriptions-item label="规则状态">{{ statusLabel(row.status) }}</el-descriptions-item><el-descriptions-item label="项目 ID / 编号">{{ row.project_id }} · {{ projectCode(row) }}</el-descriptions-item><el-descriptions-item label="项目名称">{{ projectName(row) }}</el-descriptions-item><el-descriptions-item label="版本 ID">{{ row.version_id }}</el-descriptions-item><el-descriptions-item label="快照 ID">{{ row.snapshot_id }}</el-descriptions-item><el-descriptions-item label="缺失子类型">{{ row.missing_type_label }}</el-descriptions-item><el-descriptions-item label="复杂度得分">{{ row.complexity_score }}</el-descriptions-item></el-descriptions><el-divider content-position="left">构建级解析</el-divider><el-descriptions :column="2" border size="small"><el-descriptions-item label="逆向构建能力">{{ row.construction?.build_reason || '历史规则库暂无 AST' }}</el-descriptions-item><el-descriptions-item label="写法模式">{{ row.construction?.writing_pattern || '未解析' }}</el-descriptions-item><el-descriptions-item label="目标字段">{{ row.construction?.target?.field?.name || row.target_field_name || '未识别' }}</el-descriptions-item><el-descriptions-item label="目标路径">{{ row.construction?.target?.path || row.target_path || '未识别' }}</el-descriptions-item><el-descriptions-item label="非空参与字段">{{ (row.construction?.guard_fields || []).filter(Boolean).join('、') || '无' }}</el-descriptions-item><el-descriptions-item label="结构特征">跨访视 {{ row.construction?.tags?.has_cross_scope ? '是' : '否' }}；可重复 {{ row.construction?.tags?.has_repeatability ? '是' : '否' }}</el-descriptions-item><el-descriptions-item label="条件表达式" :span="2">{{ row.construction?.condition_expression || '无' }}</el-descriptions-item><el-descriptions-item label="结果表达式" :span="2">{{ row.construction?.assertion_expression || '无' }}</el-descriptions-item></el-descriptions></div></template></el-table-column>
             <el-table-column label="项目 ID / 编号 / 名称" width="300" show-overflow-tooltip><template #default="{ row }">{{ projectDisplayName(row) }}</template></el-table-column>
             <el-table-column prop="oid" label="规则 OID" width="140" show-overflow-tooltip />
             <el-table-column prop="category_label" label="语义类型" width="140"><template #default="{ row }"><el-tag size="small" :type="categoryTag(row.category)">{{ row.category_label }}</el-tag></template></el-table-column>
@@ -70,8 +81,20 @@
             <el-table-column prop="complexity_label" label="复杂度" width="85" align="center" />
             <el-table-column prop="name" label="规则内容" min-width="360" show-overflow-tooltip />
             <el-table-column prop="status" label="状态" width="70" align="center"><template #default="{ row }">{{ row.status === 0 ? '启用' : row.status === 1 ? '停用' : row.status }}</template></el-table-column>
+            <el-table-column label="操作" width="76" fixed="right" align="center"><template #default="{ row }"><el-button link type="primary" @click="showRuleDetail(row)">详情</el-button></template></el-table-column>
           </el-table>
           <el-pagination v-model:current-page="page" v-model:page-size="pageSize" layout="sizes, prev, pager, next, total" :page-sizes="[20, 50, 100, 200]" :total="ruleTotal" size="small" class="profile-pagination" @current-change="loadRules" @size-change="handleSizeChange" />
+
+          <el-dialog v-model="detailVisible" :title="selectedRuleDetail ? `${selectedRuleDetail.oid || selectedRuleDetail.rule_id} · 规则 JSON` : '规则 JSON'" width="min(960px, 92vw)" destroy-on-close>
+            <div v-loading="detailLoading" class="detail-dialog-body">
+              <el-tabs v-if="selectedRuleDetail" v-model="detailTab">
+                <el-tab-pane label="构建 AST" name="ast"><pre class="detail-json">{{ formatJson(selectedRuleDetail.ast) }}</pre></el-tab-pane>
+                <el-tab-pane label="解析详情" name="parsed"><pre class="detail-json">{{ formatJson(selectedRuleDetail.parsed_content) }}</pre></el-tab-pane>
+                <el-tab-pane label="原始 RDMP JSON" name="raw"><pre class="detail-json">{{ formatJson(selectedRuleDetail.raw_detail) }}</pre></el-tab-pane>
+              </el-tabs>
+              <el-empty v-else-if="!detailLoading" description="暂无规则详情" />
+            </div>
+          </el-dialog>
         </section>
       </template>
     </div>
@@ -82,7 +105,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import projectCatalog from '../../../Reference and Test Materials/08 项目信息.json'
 import ProfileChart from './ProfileChart.vue'
-import { fetchRuleProfile, fetchRuleProfileRules } from '../api'
+import { ElMessage } from 'element-plus'
+import { fetchRuleProfile, fetchRuleProfileAccountSync, fetchRuleProfileRuleDetail, fetchRuleProfileRules, startRuleProfileAccountSync } from '../api'
+
+const props = defineProps({
+  projectFilter: { type: Object, default: () => ({ projectId: null, revision: 0 }) },
+})
 
 const summaryLoading = ref(false)
 const rulesLoading = ref(false)
@@ -99,7 +127,14 @@ const projectId = ref(null)
 const scene = ref(null)
 const page = ref(1)
 const pageSize = ref(20)
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const selectedRuleDetail = ref(null)
+const detailTab = ref('ast')
+const accountSync = ref(null)
+const accountSyncLoading = ref(false)
 let keywordTimer = null
+let accountSyncTimer = null
 
 const COLORS = ['#2563eb', '#4f7ff2', '#14b8a6', '#7c5ce5', '#f59e0b', '#ef6b73', '#32a4dd', '#8b5cf6', '#25a56a', '#6b7a90']
 const COMPLEXITY_COLORS = ['#38bdf8', '#2563eb', '#7c5ce5', '#ef6b73']
@@ -187,6 +222,52 @@ function categoryTag(value) {
   const map = { REQUIRED: 'info', CONDITIONAL_REQUIRED: 'primary', DATE_TIME: 'warning', RANGE: 'warning', CONSISTENCY: 'danger', LAB: 'success', DERIVATION: 'success', IN_FORM_ACTIVATION: 'primary', DYNAMIC_ACTIVATION: 'primary' }
   return map[value] || 'info'
 }
+function formatJson(value) { return JSON.stringify(value || {}, null, 2) }
+async function showRuleDetail(row) {
+  detailVisible.value = true
+  detailLoading.value = true
+  selectedRuleDetail.value = null
+  detailTab.value = 'ast'
+  try {
+    const response = await fetchRuleProfileRuleDetail(row.project_id, row.id)
+    if (response.code !== 0) throw new Error(response.message || '加载规则详情失败')
+    selectedRuleDetail.value = response.data
+  } catch (loadError) {
+    error.value = loadError.message || '加载规则详情失败'
+  } finally {
+    detailLoading.value = false
+  }
+}
+function stopAccountSyncPoll() { clearTimeout(accountSyncTimer); accountSyncTimer = null }
+async function loadAccountSyncState() {
+  try {
+    const response = await fetchRuleProfileAccountSync()
+    if (response.code !== 0) throw new Error(response.message || '读取规则同步状态失败')
+    accountSync.value = response.data
+    if (response.data?.status === 'running') {
+      stopAccountSyncPoll()
+      accountSyncTimer = setTimeout(loadAccountSyncState, 1500)
+    } else if (response.data?.status === 'completed') {
+      await loadAll()
+    }
+  } catch (_) {
+    // 同步状态失败不影响已有画像查看；下一次进入页面会重试。
+  }
+}
+async function startAccountSync() {
+  accountSyncLoading.value = true
+  try {
+    const response = await startRuleProfileAccountSync()
+    if (response.code !== 0) throw new Error(response.message || '启动全量规则同步失败')
+    accountSync.value = response.data
+    ElMessage.success('已开始同步当前账号可访问项目的规则详情')
+    await loadAccountSyncState()
+  } catch (startError) {
+    ElMessage.error(startError.message || '启动全量规则同步失败')
+  } finally {
+    accountSyncLoading.value = false
+  }
+}
 async function loadSummary() {
   summaryLoading.value = true; error.value = ''
   try { const response = await fetchRuleProfile(); if (response.code !== 0) throw new Error(response.message || '加载规则画像失败'); summary.value = response.data }
@@ -207,19 +288,23 @@ async function loadAll() { await loadSummary(); if (summary.value) await loadRul
 function handleSizeChange() { page.value = 1; loadRules() }
 watch([category, signalType, missingType, complexityLevel, projectId, scene], () => { page.value = 1; loadRules() })
 watch(keyword, () => { clearTimeout(keywordTimer); keywordTimer = setTimeout(() => { page.value = 1; loadRules() }, 300) })
-onBeforeUnmount(() => clearTimeout(keywordTimer))
-onMounted(loadAll)
+watch(() => props.projectFilter?.revision, () => {
+  const selectedId = Number(props.projectFilter?.projectId)
+  if (selectedId) projectId.value = selectedId
+})
+onBeforeUnmount(() => { clearTimeout(keywordTimer); stopAccountSyncPoll() })
+onMounted(() => { loadAll(); loadAccountSyncState() })
 </script>
 
 <style scoped>
 .rule-profile-page { height: 100%; overflow-x: hidden; overflow-y: auto; }
-.profile-header, .table-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.profile-header, .table-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }.profile-actions { display: flex; align-items: center; gap: 10px; }.account-sync-alert { margin-bottom: 16px; }
 .profile-subtitle { margin: 0; color: var(--muted-fg); font-size: 13px; }
 .profile-content { min-height: 260px; }.method-alert { margin-bottom: 16px; }.profile-stat-grid { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
 .dashboard-grid { display: grid; gap: 16px; margin-bottom: 16px; }.overview-grid { grid-template-columns: minmax(290px, .82fr) minmax(460px, 1.18fr); }.signal-grid { grid-template-columns: 1fr; }.detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }.project-chart { margin-bottom: 16px; }.rules-card { margin-bottom: 0; }
 .definition-trigger { margin: 0 0 2px 18px; padding: 2px 6px; border: 0; border-radius: 10px; color: var(--primary); background: var(--primary-soft); cursor: help; font: inherit; font-size: 11px; }
 .complexity-definition { color: var(--fg); font-size: 12px; line-height: 1.65; }.complexity-definition > strong { display: block; margin-bottom: 8px; font-size: 14px; }.complexity-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-bottom: 8px; }.complexity-levels span { padding: 5px 8px; border-radius: var(--radius-sm); background: var(--muted); }.complexity-definition p { margin: 6px 0; color: var(--muted-fg); }.complexity-definition small { display: block; margin-top: 8px; color: var(--muted-fg); }
-.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }.rule-detail { padding: 12px 24px; }.profile-pagination { justify-content: flex-end; margin-top: 12px; }
+.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }.rule-detail { padding: 12px 24px; }.profile-pagination { justify-content: flex-end; margin-top: 12px; }.detail-dialog-body { min-height: 120px; }.detail-json { max-height: 55vh; margin: 0; padding: 12px; overflow: auto; border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 1180px) { .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .overview-grid, .detail-grid { grid-template-columns: 1fr; } .profile-header, .table-heading { align-items: stretch; flex-direction: column; } .filters { justify-content: flex-start; } .profile-stat-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
+@media (max-width: 900px) { .overview-grid, .detail-grid { grid-template-columns: 1fr; } .profile-header, .table-heading { align-items: stretch; flex-direction: column; } .profile-actions { justify-content: flex-end; } .filters { justify-content: flex-start; } .profile-stat-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
 </style>

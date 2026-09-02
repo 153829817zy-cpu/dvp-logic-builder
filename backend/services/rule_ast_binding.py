@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from services.object_resolver import resolve_field
+from services.object_resolver import ObjectResolveError, resolve_field, resolve_form, resolve_item_group, resolve_visit
 from services.rule_ast import selector_reference
 from services.rule_ast_compiler import binding_key
 
@@ -28,21 +28,9 @@ def build_current_project_bindings(
         key = binding_key(reference)
         if not key or key in bindings:
             continue
-        field = reference.get('field') or {}
-        form = reference.get('form') or {}
-        visit = reference.get('visit') or {}
-        field_label = str(field.get('name') or field.get('oid') or '').strip()
-        if not field_label:
-            raise ValueError(f'来源规则缺少字段名称，无法重绑定: {key}')
-        bindings[key] = resolve_field(
-            client,
-            snapshot_id=snapshot_id,
-            version_id=version_id,
-            project_id=project_id,
-            field_label=field_label,
-            form_name=str(form.get('name') or form.get('oid') or ''),
-            visit_name=str(visit.get('name') or visit.get('oid') or ''),
-            visit_map=visit_map,
+        bindings[key] = _resolve_reference(
+            client, reference, project_id=project_id, version_id=version_id,
+            snapshot_id=snapshot_id, visit_map=visit_map,
         )
     return bindings
 
@@ -52,10 +40,63 @@ def _collect_references(ast: dict) -> list[dict]:
     target = ast.get('target')
     if isinstance(target, dict) and target:
         references.append(target)
+    for target_spec in ast.get('targets') or []:
+        reference = target_spec.get('reference') if isinstance(target_spec, dict) else None
+        if isinstance(reference, dict) and reference:
+            references.append(reference)
     for expression_key in ('condition', 'assertion'):
         expression = (ast.get(expression_key) or {}).get('expression')
         _walk_selectors(expression, references)
     return references
+
+
+def _resolve_reference(
+    client,
+    reference: dict,
+    *,
+    project_id: int,
+    version_id: int,
+    snapshot_id: int,
+    visit_map: dict[str, int] | None,
+) -> dict:
+    """按来源 selector 的末端节点层级重建当前项目对象。"""
+    field = reference.get('field') or {}
+    form = reference.get('form') or {}
+    visit = reference.get('visit') or {}
+    nodes = reference.get('nodes') or []
+    node_type = field.get('node_type')
+    name = str(field.get('name') or field.get('oid') or '').strip()
+    form_name = str(form.get('name') or form.get('oid') or '')
+    visit_name = str(visit.get('name') or visit.get('oid') or '')
+    group = next((node for node in reversed(nodes) if node.get('node_type') == 4), {})
+    group_name = str(group.get('name') or group.get('oid') or '')
+    if not name:
+        raise ValueError(f'来源规则缺少目标名称，无法重绑定: {key if (key := binding_key(reference)) else "未知引用"}')
+    if node_type == 3:
+        return resolve_form(
+            client, snapshot_id=snapshot_id, version_id=version_id, form_name=name,
+            visit_name=visit_name, project_id=project_id, visit_map=visit_map,
+        )
+    if node_type == 4:
+        return resolve_item_group(
+            client, snapshot_id=snapshot_id, version_id=version_id, group_name=name,
+            form_name=form_name, visit_name=visit_name, project_id=project_id, visit_map=visit_map,
+        )
+    if node_type == 2:
+        return resolve_visit(client, snapshot_id=snapshot_id, version_id=version_id, visit_name=name)
+    if node_type != 6:
+        raise ObjectResolveError(f'不支持重绑定的目标节点类型: {node_type}')
+    return resolve_field(
+        client,
+        snapshot_id=snapshot_id,
+        version_id=version_id,
+        project_id=project_id,
+        field_label=name,
+        form_name=form_name,
+        group_name=group_name,
+        visit_name=visit_name,
+        visit_map=visit_map,
+    )
 
 
 def _walk_selectors(value: Any, references: list[dict]) -> None:

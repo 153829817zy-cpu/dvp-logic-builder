@@ -74,7 +74,7 @@
                   <el-input v-model="form.environment" placeholder="如：Chrome 120 / 内网环境" />
                 </el-form-item>
                 <el-form-item label="来源页面">
-                  <el-input v-model="form.source_page" placeholder="如：问题上报页 / 项目管理页" />
+                  <el-input v-model="form.source_page" placeholder="如：问题上报页 / 规则构建页" />
                 </el-form-item>
                 <el-form-item label="联系方式">
                   <el-input v-model="form.contact" placeholder="企业微信 / 邮箱，便于回访" />

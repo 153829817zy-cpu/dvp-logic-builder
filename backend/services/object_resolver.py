@@ -103,7 +103,19 @@ def resolve_field(
         raise ObjectResolveError(''.join(parts))
 
     candidates.sort(key=lambda x: x[0], reverse=True)
-    return build_selector_element(client, candidates[0][1])
+    top_score = candidates[0][0]
+    top_candidates = [item for score, item in candidates if score == top_score]
+    if len(top_candidates) > 1:
+        paths = []
+        for item in top_candidates[:3]:
+            path = item.get('absoluteChinesePath') or item.get('fullShortPath') or ''
+            if path:
+                paths.append(str(path))
+        suffix = f'；候选路径：{"、".join(paths)}' if paths else ''
+        raise ObjectResolveError(
+            f'字段「{field_label}」存在 {len(top_candidates)} 个同等匹配对象，请补充表单、字段组或访视路径{suffix}'
+        )
+    return build_selector_element(client, top_candidates[0])
 
 
 def resolve_form(
@@ -143,6 +155,34 @@ def resolve_form(
                 form['parentPathList'] = copy.deepcopy(path[:index])
                 return build_selector_element(client, form)
     raise ObjectResolveError(f'未找到动态激活目标表单「{form_name}」')
+
+
+def resolve_visit(
+    client: RdmpClient, *, snapshot_id: int, version_id: int, visit_name: str,
+) -> dict:
+    """解析动态激活的访视目标，必须取得 RDMP 返回的完整 EVENT selector。"""
+    visit_name = (visit_name or '').strip()
+    if not visit_name:
+        raise ObjectResolveError('动态激活目标访视为空')
+    response = client.search_objects(
+        snapshot_id=snapshot_id, version_id=version_id, content=visit_name,
+        node_type=RdmpClient.VISIT_NODE_TYPE,
+    )
+    candidates = client.flatten_items(response)
+    exact = [
+        item for item in candidates
+        if item.get('nodeType') == RdmpClient.VISIT_NODE_TYPE
+        and (item.get('cnName') or item.get('visitEventName') or '').strip() == visit_name
+    ]
+    if not exact:
+        exact = [
+            item for item in candidates
+            if item.get('nodeType') == RdmpClient.VISIT_NODE_TYPE
+            and visit_name in (item.get('cnName') or item.get('visitEventName') or '')
+        ]
+    if not exact:
+        raise ObjectResolveError(f'未找到动态激活目标访视「{visit_name}」')
+    return build_selector_element(client, exact[0])
 
 
 def resolve_item_group(
@@ -276,13 +316,19 @@ def _collect_field_candidates(
     visit_event_id: Optional[int],
 ) -> list[tuple[int, dict]]:
     candidates: list[tuple[int, dict]] = []
-    seen_ids: set[str] = set()
+    seen_ids: set[tuple] = set()
 
     def add_items(items: list[dict]):
         for item in items:
             if group_name and not _path_contains_group(item, group_name):
                 continue
-            item_id = str(item.get('id') or item.get('oid') or id(item))
+            # 同一个字段 OID 可以出现在不同访视/表单路径中；只以 OID 去重会把
+            # 本应提示给用户的歧义候选吞掉。
+            path = item.get('parentPathList') or []
+            item_id = (
+                str(item.get('id') or item.get('uid') or item.get('oid') or id(item)),
+                tuple(str(node.get('id') or node.get('uid') or node.get('oid') or node.get('cnName') or '') for node in path),
+            )
             score = _score_item(item, field_label, form_name, visit_name)
             if score <= 0 or item_id in seen_ids:
                 continue

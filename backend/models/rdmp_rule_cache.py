@@ -8,6 +8,8 @@ class RdmpRuleCacheState(Document):
 
     local_project_id = fields.StringField(required=True, unique=True)
     rdmp_project_id = fields.StringField(required=True)
+    project_name = fields.StringField()
+    project_code = fields.StringField()
     version_id = fields.StringField()
     snapshot_id = fields.StringField()
     active_batch_id = fields.StringField()
@@ -18,6 +20,26 @@ class RdmpRuleCacheState(Document):
     last_error = fields.StringField()
 
     meta = {'collection': 'rdmp_rule_cache_states', 'indexes': ['-refreshed_at']}
+
+
+class RdmpRuleProfileSyncState(Document):
+    """当前 RDMP 账号全量规则画像同步的可恢复进度。"""
+
+    scope = fields.StringField(required=True, unique=True, default='current_account')
+    status = fields.StringField(default='idle')
+    total_projects = fields.IntField(default=0)
+    completed_projects = fields.IntField(default=0)
+    synced_projects = fields.IntField(default=0)
+    failed_projects = fields.IntField(default=0)
+    synced_rules = fields.IntField(default=0)
+    current_project_id = fields.StringField()
+    current_project_name = fields.StringField()
+    started_at = fields.DateTimeField()
+    finished_at = fields.DateTimeField()
+    last_error = fields.StringField()
+    updated_at = fields.DateTimeField(default=datetime.utcnow)
+
+    meta = {'collection': 'rdmp_rule_profile_sync_states'}
 
 
 class RdmpRuleCache(Document):

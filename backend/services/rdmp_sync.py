@@ -50,53 +50,125 @@ class RdmpProjectSync:
     def fetch_snapshots(self, version_id: int) -> list:
         return self.client.list_snapshots(version_id)
 
+    @staticmethod
+    def _snapshot_is_final(snapshot: dict) -> bool:
+        """仅识别 RDMP 明确标识为发布/部署的快照。
+
+        规则画像的数据口径不能把工作区或草稿当成“最终快照”。不同 RDMP
+        环境的状态字段名称并不完全一致，因此只接受布尔发布标识或包含明确
+        发布/部署语义的状态文本；未知数值状态不猜测其含义。
+        """
+        if snapshot.get('isPublished') is True or snapshot.get('isDeployed') is True:
+            return True
+        status_text = ' '.join(str(snapshot.get(key) or '') for key in (
+            'snapshotStatus', 'status', 'snapshotStatusName', 'statusName',
+            'publishStatus', 'releaseStatus',
+        )).upper()
+        return any(keyword in status_text for keyword in (
+            'PUBLISHED', 'PUBLISH', 'DEPLOYED', 'DEPLOY', 'RELEASED', 'FINAL',
+            '已发布', '发布', '已部署', '部署', '定稿',
+        ))
+
+    @staticmethod
+    def _snapshot_is_workspace(snapshot: dict) -> bool:
+        status_text = ' '.join(str(snapshot.get(key) or '') for key in (
+            'snapshotStatus', 'status', 'snapshotStatusName', 'statusName',
+        )).upper()
+        return snapshot.get('snapshotStatus') in (0, '0') or any(keyword in status_text for keyword in (
+            'DRAFT', 'WORKSPACE', '草稿', '工作区',
+        ))
+
+    @staticmethod
+    def _latest(rows: list[dict], id_key: str) -> dict:
+        """按 RDMP 的更新时间/创建时间/数值 ID 选最终一项，不依赖接口返回顺序。"""
+        def key(row: dict):
+            raw_id = as_rdmp_id(row.get(id_key))
+            time_value = str(next((row.get(name) for name in (
+                'updatedAt', 'updateTime', 'updatedTime', 'createdAt', 'createTime', 'createdTime',
+            ) if row.get(name) not in (None, '')), ''))
+            return time_value, raw_id if raw_id is not None else -1
+        return max(rows, key=key)
+
+    def _resolve_published_context(self, versions: list[dict], requested_version_id, requested_snapshot_id):
+        """寻找最后一个存在最终发布/部署快照的版本及其最后快照。"""
+        candidates = list(versions)
+        if requested_version_id is not None:
+            requested = next((row for row in versions if id_equals(row.get('id'), requested_version_id)), None)
+            # 显式版本只是一种偏好；若其没有最终快照，仍应按画像口径寻找最后定稿版本。
+            if requested:
+                candidates = [requested] + [row for row in versions if row is not requested]
+        resolved = []
+        for version in candidates:
+            vid = as_rdmp_id(version.get('id'))
+            if vid is None:
+                continue
+            snapshots = self.fetch_snapshots(vid)
+            final_snapshots = [row for row in snapshots if self._snapshot_is_final(row)]
+            if not final_snapshots:
+                continue
+            requested_snapshot = next(
+                (row for row in final_snapshots if requested_snapshot_id is not None and id_equals(row.get('snapshotId'), requested_snapshot_id)),
+                None,
+            )
+            resolved.append((version, snapshots, requested_snapshot or self._latest(final_snapshots, 'snapshotId')))
+        if not resolved:
+            raise RdmpApiError('未找到明确标识为已发布或已部署的最终快照，规则画像不会使用草稿快照')
+        # 明确指定的版本优先；否则以版本更新时间/ID 确定最后定稿版本。
+        if requested_version_id is not None:
+            preferred = next((item for item in resolved if id_equals(item[0].get('id'), requested_version_id)), None)
+            if preferred:
+                return preferred
+        latest = self._latest(
+            [{'version': v, 'snapshots': s, 'snapshot': p, 'id': v.get('id')} for v, s, p in resolved],
+            'id',
+        )
+        return latest['version'], latest['snapshots'], latest['snapshot']
+
     def resolve_context(
         self,
         project_id: int,
         version_id: Optional[int],
         snapshot_id: Optional[int],
+        *,
+        snapshot_policy: str = 'workspace',
     ) -> tuple[int, int, dict]:
+        if snapshot_policy not in ('workspace', 'published'):
+            raise ValueError(f'未知快照选择策略: {snapshot_policy}')
         versions = self.fetch_versions(project_id)
         if not versions:
             raise RdmpApiError('该项目没有可用 CRF 版本')
 
-        version = None
         requested_version_id = version_id
-        if version_id is not None:
-            version = next((v for v in versions if id_equals(v.get('id'), version_id)), None)
-            if not version:
-                version = versions[0]
+        requested_snapshot_id = snapshot_id
+        if snapshot_policy == 'published':
+            version, snapshots, snapshot = self._resolve_published_context(
+                versions, requested_version_id, requested_snapshot_id,
+            )
         else:
-            version = versions[0]
+            version = None
+            if version_id is not None:
+                version = next((v for v in versions if id_equals(v.get('id'), version_id)), None)
+                if not version:
+                    version = versions[0]
+            else:
+                version = versions[0]
+
+            vid = as_rdmp_id(version.get('id'))
+            if vid is None:
+                raise RdmpApiError('版本 ID 无效')
+            snapshots = self.fetch_snapshots(vid)
+            if not snapshots:
+                raise RdmpApiError('该版本没有可用快照')
+            snapshot = None
+            if snapshot_id is not None:
+                snapshot = next((s for s in snapshots if id_equals(s.get('snapshotId'), snapshot_id)), None)
+            if not snapshot:
+                workspace = [s for s in snapshots if self._snapshot_is_workspace(s)]
+                snapshot = self._latest(workspace, 'snapshotId') if workspace else self._latest(snapshots, 'snapshotId')
 
         vid = as_rdmp_id(version.get('id'))
         if vid is None:
             raise RdmpApiError('版本 ID 无效')
-
-        snapshots = self.fetch_snapshots(vid)
-        if not snapshots:
-            raise RdmpApiError('该版本没有可用快照')
-
-        snapshot = None
-        requested_snapshot_id = snapshot_id
-        if snapshot_id is not None:
-            snapshot = next(
-                (s for s in snapshots if id_equals(s.get('snapshotId'), snapshot_id)),
-                None,
-            )
-            if not snapshot:
-                snapshot = None
-                for s in snapshots:
-                    if s.get('snapshotStatus') in (0, '0', 'DRAFT', 'WORKSPACE'):
-                        snapshot = s
-                        break
-                snapshot = snapshot or snapshots[0]
-        else:
-            for s in snapshots:
-                if s.get('snapshotStatus') in (0, '0', 'DRAFT', 'WORKSPACE'):
-                    snapshot = s
-                    break
-            snapshot = snapshot or snapshots[0]
 
         sid = as_rdmp_id(snapshot.get('snapshotId'))
         if sid is None:
@@ -107,6 +179,7 @@ class RdmpProjectSync:
             'snapshot': snapshot,
             'versions': versions,
             'snapshots': snapshots,
+            'snapshot_policy': snapshot_policy,
         }
         if requested_version_id is not None and not id_equals(requested_version_id, vid):
             ctx['version_fallback'] = {

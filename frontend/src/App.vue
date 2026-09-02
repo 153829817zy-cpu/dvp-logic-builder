@@ -40,8 +40,8 @@
       <main class="app-content">
         <ProjectPanel v-show="activeTab === 'projects'" @open-rdmp-rules="openRdmpRuleDetails" />
         <RdmpRuleDetailsPanel v-if="activeTab === 'rdmp-rule-details' && rdmpRuleProject" :project="rdmpRuleProject" @back="activeTab = 'projects'" />
-        <RdmpProjectStatsPanel v-show="activeTab === 'stats'" />
-        <RuleProfilePanel v-show="activeTab === 'rule-profile'" />
+        <RdmpProjectStatsPanel v-show="activeTab === 'stats'" @open-rule-profile="openProjectRuleProfile" />
+        <RuleProfilePanel v-show="activeTab === 'rule-profile'" :project-filter="ruleProfileFilter" />
         <KnowledgePanel v-show="activeTab === 'knowledge'" :knowledge="knowledge" :loading="knowledgeLoading" />
         <SettingsPanel v-show="activeTab === 'settings'" />
         <AdminPanel v-show="activeTab === 'admin'" />
@@ -69,9 +69,10 @@ const sidebarCollapsed = ref(localStorage.getItem('dvp_sidebar_collapsed') === '
 const knowledge = ref(null)
 const knowledgeLoading = ref(false)
 const rdmpRuleProject = ref(null)
+const ruleProfileFilter = ref({ projectId: null, revision: 0 })
 
 const menuItems = [
-  { name: 'projects', label: '项目管理', icon: Folder },
+  { name: 'projects', label: '规则构建', icon: Folder },
   { name: 'stats', label: '项目概览', icon: DataAnalysis },
   { name: 'rule-profile', label: '规则画像', icon: Histogram },
   { name: 'knowledge', label: '学习总结', icon: Reading },
@@ -83,6 +84,11 @@ const menuItems = [
 function openRdmpRuleDetails(project) {
   rdmpRuleProject.value = project
   activeTab.value = 'rdmp-rule-details'
+}
+
+function openProjectRuleProfile(project) {
+  ruleProfileFilter.value = { projectId: Number(project.project_id), revision: Date.now() }
+  activeTab.value = 'rule-profile'
 }
 
 onMounted(async () => {

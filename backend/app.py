@@ -122,6 +122,59 @@ def get_rule_profile_rules():
         return jsonify({'code': 500, 'message': f'查询画像规则失败: {exc}'}), 500
 
 
+@app.route('/api/rule-profile/rules/<rule_id>/detail', methods=['GET'])
+def get_rule_profile_rule_detail(rule_id):
+    """返回规则画像中单条规则的构建 AST 与原始 RDMP 详情 JSON。"""
+    from services.rdmp_rule_profile import get_cached_rule_profile_detail
+
+    try:
+        project_id = int(request.args.get('project_id') or 0)
+        if not project_id:
+            return jsonify({'code': 400, 'message': '缺少有效项目 ID'}), 400
+        data = get_cached_rule_profile_detail(project_id, rule_id)
+        if not data:
+            return jsonify({'code': 404, 'message': '当前缓存快照中未找到该规则详情'}), 404
+        return jsonify({'code': 0, 'data': data})
+    except ValueError:
+        return jsonify({'code': 400, 'message': '项目 ID 无效'}), 400
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'读取规则详情失败: {exc}'}), 500
+
+
+@app.route('/api/rule-profile/account-sync', methods=['GET'])
+def get_rule_profile_account_sync():
+    """读取当前账号全量规则同步进度。"""
+    from services.rdmp_rule_cache_sync import get_account_rule_profile_sync_state
+    try:
+        return jsonify({'code': 0, 'data': get_account_rule_profile_sync_state()})
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'读取规则同步进度失败: {exc}'}), 500
+
+
+@app.route('/api/rule-profile/account-sync', methods=['POST'])
+def start_rule_profile_account_sync():
+    """异步拉取当前 RDMP 账号有权限的所有项目规则与详情。"""
+    from services.rdmp_rule_cache_sync import start_account_rule_profile_sync
+    try:
+        data = start_account_rule_profile_sync()
+        return jsonify({'code': 0, 'data': data, 'message': '已开始同步当前账号可访问项目的规则详情'})
+    except ValueError as exc:
+        return jsonify({'code': 400, 'message': str(exc)}), 400
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'启动规则同步失败: {exc}'}), 500
+
+
+@app.route('/api/rule-profile/projects/<int:project_id>', methods=['GET'])
+def get_rule_profile_project(project_id):
+    """返回单个已刷新 RDMP 项目的规则画像。"""
+    from services.rdmp_rule_profile import load_cached_project_rule_profile
+
+    try:
+        return jsonify({'code': 0, 'data': load_cached_project_rule_profile(project_id)})
+    except Exception as exc:
+        return jsonify({'code': 500, 'message': f'加载项目规则画像失败: {exc}'}), 500
+
+
 # ---------- 系统设置：RDMP 账号 & 大模型 ----------
 
 @app.route('/api/settings/account', methods=['GET'])
@@ -1073,13 +1126,16 @@ def parse_dvp_stream():
                 pass  # 进度在每批结束后由 yield 推送
 
             # 分批分类，每批结束后推送进度
-            batch_size = 30
+            # 单批过大时，模型输出与首个 SSE 事件间隔都可能过长，前端/网关会将
+            # 长连接误判为中断。10 条兼顾上下文质量与可见进度。
+            batch_size = 10
             all_parsed_checks = []
             classification_source = 'llm'
             classification_error = ''
 
             for start in range(0, total, batch_size):
                 batch = rows[start:start + batch_size]
+                yield f"data: {json.dumps({'type': 'progress', 'completed': len(all_parsed_checks), 'total': total, 'phase': 'classifying'}, ensure_ascii=False)}\n\n"
                 try:
                     from services.dvp_parser import classify_rows_with_llm_batched
                     batch_results = classify_rows_with_llm_batched(batch, batch_size=batch_size)

@@ -12,6 +12,7 @@ class RdmpApiError(Exception):
 
 
 class RdmpClient:
+    VISIT_NODE_TYPE = 2
     ITEM_NODE_TYPE = 6
     FORM_NODE_TYPE = 3
     RULE_SCENE = 'LOGIC_CHECK'

@@ -1,0 +1,685 @@
+{
+  "source_file": "09完整规则.json",
+  "total_is_na_required_rules": 109503,
+  "classification_dimensions": {
+    "目标位置": "普通表单目标 / 可重复表单或字段组目标",
+    "条件关系": "无条件、同访视同表单、同访视跨表单、不同访视的相同表单、跨访视跨表单",
+    "条件写法": "等值、单/多字段非空、含函数等",
+    "目标数量": "单目标 / 同一规则多个缺失目标"
+  },
+  "target_context_distribution": {
+    "普通表单目标": {
+      "count": 68372,
+      "percent": 62.44
+    },
+    "可重复表单/字段组目标": {
+      "count": 41131,
+      "percent": 37.56
+    }
+  },
+  "condition_relation_distribution": {
+    "同访视同表单": {
+      "count": 47688,
+      "percent": 43.55
+    },
+    "同访视同表单（含可重复组）": {
+      "count": 32670,
+      "percent": 29.83
+    },
+    "无条件": {
+      "count": 28409,
+      "percent": 25.94
+    },
+    "跨访视跨表单": {
+      "count": 547,
+      "percent": 0.5
+    },
+    "同访视跨表单": {
+      "count": 189,
+      "percent": 0.17
+    }
+  },
+  "condition_shape_distribution": {
+    "单字段等值条件": {
+      "count": 79638,
+      "percent": 72.73
+    },
+    "无条件": {
+      "count": 28409,
+      "percent": 25.94
+    },
+    "含函数条件：INCLUDE": {
+      "count": 952,
+      "percent": 0.87
+    },
+    "多字段等值/逻辑组合条件": {
+      "count": 292,
+      "percent": 0.27
+    },
+    "单字段非空条件": {
+      "count": 204,
+      "percent": 0.19
+    },
+    "其他条件表达式": {
+      "count": 8,
+      "percent": 0.01
+    }
+  },
+  "forward_build_capability": {
+    "已支持：同表单单条件必填": {
+      "count": 78925,
+      "percent": 72.08
+    },
+    "已支持：无条件必填": {
+      "count": 28409,
+      "percent": 25.94
+    },
+    "已支持：INCLUDE 作为必填条件": {
+      "count": 952,
+      "percent": 0.87
+    },
+    "已支持：显式路径跨表单/跨访视条件必填": {
+      "count": 713,
+      "percent": 0.65
+    },
+    "部分支持：明确 AND 多条件必填": {
+      "count": 292,
+      "percent": 0.27
+    },
+    "已支持：非空作为必填条件": {
+      "count": 204,
+      "percent": 0.19
+    },
+    "待实现：复杂条件表达式": {
+      "count": 8,
+      "percent": 0.01
+    }
+  },
+  "recommended_capability_categories": {
+    "普通表单-字段非空 + 等值条件": {
+      "count": 46983,
+      "percent": 42.91
+    },
+    "可重复表单/字段组-非空 + 等值条件": {
+      "count": 31942,
+      "percent": 29.17
+    },
+    "普通表单-字段非空核查": {
+      "count": 20505,
+      "percent": 18.73
+    },
+    "可重复表单/字段组-非空核查": {
+      "count": 7904,
+      "percent": 7.22
+    },
+    "非空 + INCLUDE 条件核查": {
+      "count": 952,
+      "percent": 0.87
+    },
+    "跨访视跨表单-非空 + 条件": {
+      "count": 533,
+      "percent": 0.49
+    },
+    "非空 + 多条件/复杂函数": {
+      "count": 291,
+      "percent": 0.27
+    },
+    "非空 + 单字段非空条件": {
+      "count": 204,
+      "percent": 0.19
+    },
+    "同访视跨表单-非空 + 条件": {
+      "count": 189,
+      "percent": 0.17
+    }
+  },
+  "examples_by_recommended_category": {
+    "普通表单-字段非空核查": [
+      {
+        "id": 33,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 35,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 36,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      }
+    ],
+    "普通表单-字段非空 + 等值条件": [
+      {
+        "id": 1453,
+        "oid": "PE-4",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1454,
+        "oid": "PE-3",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1457,
+        "oid": "MH4-3",
+        "project_id": 936,
+        "desc": "[其他症状]填写为<有>，[如有请记录]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "可重复表单/字段组-非空 + 等值条件": [
+      {
+        "id": 1466,
+        "oid": "PE-3",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1644,
+        "oid": "PE-3",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1825,
+        "oid": "PE-3",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "可重复表单/字段组-非空核查": [
+      {
+        "id": 2056,
+        "oid": "DV-1",
+        "project_id": 936,
+        "desc": "[发生时间]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 2059,
+        "oid": "DV-3",
+        "project_id": 936,
+        "desc": "[偏离分类]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 2065,
+        "oid": "DV-5",
+        "project_id": 936,
+        "desc": "[偏离程度]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      }
+    ],
+    "同访视跨表单-非空 + 条件": [
+      {
+        "id": 2078,
+        "oid": "MH5-3",
+        "project_id": 936,
+        "desc": "[手术史]填写为<有>，[手术名称]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 2079,
+        "oid": "MH5-4",
+        "project_id": 936,
+        "desc": "[手术史]填写为<有>，[治疗时间]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 2387,
+        "oid": "CTA-3",
+        "project_id": 936,
+        "desc": "[此项检查]填写为<已做>，[检查日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "非空 + INCLUDE 条件核查": [
+      {
+        "id": 3143,
+        "oid": "SAE-16",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<导致死亡>，[死亡日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      },
+      {
+        "id": 3144,
+        "oid": "SAE-16",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<导致死亡>，[死亡日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      },
+      {
+        "id": 3149,
+        "oid": "SAE-18",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<其他>，[其他]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      }
+    ],
+    "跨访视跨表单-非空 + 条件": [
+      {
+        "id": 29463,
+        "oid": "AE-20",
+        "project_id": 936,
+        "desc": "[转归]填写为<痊愈>或<好转>或<持续但已稳定>或<死亡>，[结束时间]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "跨访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 60437,
+        "oid": "LBDNA-16",
+        "project_id": 1275,
+        "desc": "V45[是否进行HBV-DNA检查]填写为<是>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "跨访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 60439,
+        "oid": "LBDNA-15",
+        "project_id": 1275,
+        "desc": "V18[是否进行HBV-DNA检查]填写为<是>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "跨访视跨表单",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "非空 + 多条件/复杂函数": [
+      {
+        "id": 891454,
+        "oid": "LBBR-25",
+        "project_id": 936,
+        "desc": "[白细胞 WBC临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[白细胞 WBC单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      },
+      {
+        "id": 891455,
+        "oid": "LBCG-23",
+        "project_id": 936,
+        "desc": "[国际标准化比值INR临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[国际标准化比值INR单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      },
+      {
+        "id": 891456,
+        "oid": "LBCG-24",
+        "project_id": 936,
+        "desc": "[纤维蛋白原FIB临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[纤维蛋白原FIB单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      }
+    ],
+    "非空 + 单字段非空条件": [
+      {
+        "id": 29156,
+        "oid": "CRT-1",
+        "project_id": 1200,
+        "desc": "[辅助器械名称：连续性肾替代治疗（CRRT）：使用原因]不为空，[使用开始日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      },
+      {
+        "id": 29162,
+        "oid": "CRT-7",
+        "project_id": 1200,
+        "desc": "[辅助器械名称：连续性肾替代治疗（CRRT）：使用原因]不为空，[是否持续使用]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      },
+      {
+        "id": 29163,
+        "oid": "CRT-8",
+        "project_id": 1200,
+        "desc": "[主动脉内球囊反搏（IABP）：使用原因]不为空，[使用开始日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      }
+    ]
+  },
+  "topology_combinations_top_30": {
+    "普通表单目标 × 同访视同表单 × 单字段等值条件 × 1目标": {
+      "count": 46983,
+      "percent": 42.91
+    },
+    "可重复表单/字段组目标 × 同访视同表单（含可重复组） × 单字段等值条件 × 1目标": {
+      "count": 31942,
+      "percent": 29.17
+    },
+    "普通表单目标 × 无条件 × 无条件 × 1目标": {
+      "count": 20505,
+      "percent": 18.73
+    },
+    "可重复表单/字段组目标 × 无条件 × 无条件 × 1目标": {
+      "count": 7904,
+      "percent": 7.22
+    },
+    "可重复表单/字段组目标 × 跨访视跨表单 × 单字段等值条件 × 1目标": {
+      "count": 526,
+      "percent": 0.48
+    },
+    "普通表单目标 × 同访视同表单 × 含函数条件：INCLUDE × 1目标": {
+      "count": 500,
+      "percent": 0.46
+    },
+    "可重复表单/字段组目标 × 同访视同表单（含可重复组） × 含函数条件：INCLUDE × 1目标": {
+      "count": 438,
+      "percent": 0.4
+    },
+    "可重复表单/字段组目标 × 同访视同表单（含可重复组） × 多字段等值/逻辑组合条件 × 1目标": {
+      "count": 289,
+      "percent": 0.26
+    },
+    "普通表单目标 × 同访视同表单 × 单字段非空条件 × 1目标": {
+      "count": 204,
+      "percent": 0.19
+    },
+    "普通表单目标 × 同访视跨表单 × 单字段等值条件 × 1目标": {
+      "count": 158,
+      "percent": 0.14
+    },
+    "可重复表单/字段组目标 × 同访视跨表单 × 单字段等值条件 × 1目标": {
+      "count": 22,
+      "percent": 0.02
+    },
+    "普通表单目标 × 跨访视跨表单 × 含函数条件：INCLUDE × 1目标": {
+      "count": 8,
+      "percent": 0.01
+    },
+    "普通表单目标 × 跨访视跨表单 × 单字段等值条件 × 1目标": {
+      "count": 7,
+      "percent": 0.01
+    },
+    "普通表单目标 × 同访视跨表单 × 其他条件表达式 × 1目标": {
+      "count": 6,
+      "percent": 0.01
+    },
+    "可重复表单/字段组目标 × 跨访视跨表单 × 含函数条件：INCLUDE × 1目标": {
+      "count": 6,
+      "percent": 0.01
+    },
+    "可重复表单/字段组目标 × 同访视跨表单 × 多字段等值/逻辑组合条件 × 1目标": {
+      "count": 3,
+      "percent": 0.0
+    },
+    "普通表单目标 × 同访视同表单 × 其他条件表达式 × 1目标": {
+      "count": 1,
+      "percent": 0.0
+    },
+    "可重复表单/字段组目标 × 同访视同表单（含可重复组） × 其他条件表达式 × 1目标": {
+      "count": 1,
+      "percent": 0.0
+    }
+  },
+  "examples_by_forward_capability": {
+    "已支持：无条件必填": [
+      {
+        "id": 33,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 35,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      },
+      {
+        "id": 36,
+        "oid": "DS-1",
+        "project_id": 936,
+        "desc": "[入院日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "无条件",
+        "condition_shape": "无条件"
+      }
+    ],
+    "已支持：同表单单条件必填": [
+      {
+        "id": 1453,
+        "oid": "PE-4",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1454,
+        "oid": "PE-3",
+        "project_id": 936,
+        "desc": "[是否进行体格检查]填写为<已查>，[检查结果]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 1457,
+        "oid": "MH4-3",
+        "project_id": 936,
+        "desc": "[其他症状]填写为<有>，[如有请记录]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "已支持：显式路径跨表单/跨访视条件必填": [
+      {
+        "id": 2078,
+        "oid": "MH5-3",
+        "project_id": 936,
+        "desc": "[手术史]填写为<有>，[手术名称]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 2079,
+        "oid": "MH5-4",
+        "project_id": 936,
+        "desc": "[手术史]填写为<有>，[治疗时间]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      },
+      {
+        "id": 2387,
+        "oid": "CTA-3",
+        "project_id": 936,
+        "desc": "[此项检查]填写为<已做>，[检查日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "单字段等值条件"
+      }
+    ],
+    "已支持：INCLUDE 作为必填条件": [
+      {
+        "id": 3143,
+        "oid": "SAE-16",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<导致死亡>，[死亡日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      },
+      {
+        "id": 3144,
+        "oid": "SAE-16",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<导致死亡>，[死亡日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      },
+      {
+        "id": 3149,
+        "oid": "SAE-18",
+        "project_id": 936,
+        "desc": "[严重不良事件分类]填写为<其他>，[其他]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "含函数条件：INCLUDE"
+      }
+    ],
+    "部分支持：明确 AND 多条件必填": [
+      {
+        "id": 891454,
+        "oid": "LBBR-25",
+        "project_id": 936,
+        "desc": "[白细胞 WBC临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[白细胞 WBC单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      },
+      {
+        "id": 891455,
+        "oid": "LBCG-23",
+        "project_id": 936,
+        "desc": "[国际标准化比值INR临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[国际标准化比值INR单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      },
+      {
+        "id": 891456,
+        "oid": "LBCG-24",
+        "project_id": 936,
+        "desc": "[纤维蛋白原FIB临床评价]填写为<正常>或<异常但无临床意义>或<异常但有临床意义>，[纤维蛋白原FIB单位]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单（含可重复组）",
+        "condition_shape": "多字段等值/逻辑组合条件"
+      }
+    ],
+    "待实现：复杂条件表达式": [
+      {
+        "id": 19784,
+        "oid": "HAS-8",
+        "project_id": 1030,
+        "desc": "[年龄]＞65岁，[老年（如年龄>65岁，E）]未填写为1分，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "其他条件表达式"
+      },
+      {
+        "id": 61261,
+        "oid": "HAS-8",
+        "project_id": 1030,
+        "desc": "[年龄]＞65岁，[老年（如年龄>65岁，E）]未填写为1分，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "其他条件表达式"
+      },
+      {
+        "id": 62218,
+        "oid": "HAS-8",
+        "project_id": 1030,
+        "desc": "[年龄]＞65岁，[老年（如年龄>65岁，E）]未填写为1分，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视跨表单",
+        "condition_shape": "其他条件表达式"
+      }
+    ],
+    "已支持：非空作为必填条件": [
+      {
+        "id": 29156,
+        "oid": "CRT-1",
+        "project_id": 1200,
+        "desc": "[辅助器械名称：连续性肾替代治疗（CRRT）：使用原因]不为空，[使用开始日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      },
+      {
+        "id": 29162,
+        "oid": "CRT-7",
+        "project_id": 1200,
+        "desc": "[辅助器械名称：连续性肾替代治疗（CRRT）：使用原因]不为空，[是否持续使用]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      },
+      {
+        "id": 29163,
+        "oid": "CRT-8",
+        "project_id": 1200,
+        "desc": "[主动脉内球囊反搏（IABP）：使用原因]不为空，[使用开始日期]缺失，请核对。",
+        "target_count": 1,
+        "condition_relation": "同访视同表单",
+        "condition_shape": "单字段非空条件"
+      }
+    ]
+  },
+  "notes": [
+    "“已支持”仅指当前 DVP 正向构建器能按明确模板生成并提交 grammarCheck；不表示医学语义已审核。",
+    "跨表单/跨访视条件必须写成 [访视=...；表单=...；字段=...]，系统不会根据相同字段名猜测路径。",
+    "多条件当前支持以“且/并且”明确连接的 AND；嵌套、跨子句 OR 及其他函数条件仍需人工。",
+    "JSON 逆向编译可保留 IS_NA 与来源 conditionExp 的 token 结构，但仍要求当前项目中每个 selector 路径均能重新解析。",
+    "重复性通过 selector 节点 repeatability 判断；不依赖文本中的 ※ 标记。"
+  ]
+}

@@ -64,6 +64,7 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         'target_field_label': parsed.target_field,
         'condition_field_label': parsed.condition_field,
         'condition_value': parsed.condition_value,
+        'lab_normal_range_field': parsed.lab_normal_range_field,
         'comparison_operator': parsed.comparison_operator,
         'comparison_right_field': parsed.comparison_right_field,
         'comparison_right_visit': parsed.comparison_right_visit,
@@ -274,11 +275,8 @@ def _build_lab_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     # 从质疑描述判断使用 lbIsNormal 还是 notLbIsNormal
     use_not_lb = bool(re.search(r'不在|不在|异常|不符合', query))
 
-    # 从质疑描述提取正常值范围字段名
-    normal_range_field = '正常值范围'
-    nr_match = re.search(r'\[正常值范围\]|正常值范围', query)
-    if nr_match:
-        normal_range_field = '正常值范围'
+    # 优先使用解析出的实际范围字段名；旧记录没有该字段时才兼容原默认值。
+    normal_range_field = (parsed.lab_normal_range_field or '').strip() or '正常值范围'
 
     # 确定函数名
     func_name = 'notLbIsNormal' if use_not_lb else 'lbIsNormal'

@@ -24,9 +24,10 @@ def _unwrap_detail(detail: Any) -> dict:
     """兼容 detail、data.detail、data.rule 等不同 RDMP 响应包装。"""
     current = detail if isinstance(detail, dict) else {}
     for _ in range(3):
-        if any(key in current for key in ('content', 'ruleContent', 'targetObj', 'targetObject')):
+        # 网关根节点可能带空 targetObj/logicRule，占位字段不能阻止继续进入 detail。
+        if any(current.get(key) not in (None, '', {}) for key in ('content', 'ruleContent', 'targetObj', 'targetObject')):
             break
-        nested = next((current.get(key) for key in ('data', 'detail', 'rule') if isinstance(current.get(key), dict)), None)
+        nested = next((current.get(key) for key in ('data', 'detail', 'rule', 'logicRule') if isinstance(current.get(key), dict)), None)
         if not nested:
             break
         current = nested
@@ -107,12 +108,15 @@ def parse_rule_detail(detail: dict) -> dict:
     if not content and any(key in detail for key in ('queryExp', 'resultExp', 'targetObj', 'targetObject')):
         content = detail
     target = _as_object(_pick(content, 'targetObj', 'targetObject', 'target', 'targetSelector'))
+    if not target:
+        first_target = next((item for item in (content.get('targetObjs') or []) if isinstance(item, dict)), {})
+        target = _as_object(first_target.get('selectObj'))
     target_nodes = _selector_summary(target.get('selector') or target.get('targetSelector'))
     target_field = target_nodes[-1] if target_nodes else {}
     target_visit = next((node for node in target_nodes if node.get('node_type') == 2), {})
     target_form = next((node for node in target_nodes if node.get('node_type') == 3), {})
     selectors: list[dict] = []
-    for key in ('queryExp', 'conditionExp', 'resultExp'):
+    for key in ('queryExp', 'conditionExp', 'resultExp', 'targetObjs'):
         _find_selectors(content.get(key), selectors)
 
     query_text = _input_text(content.get('queryExp')) or _pick(content, 'queryDesc', 'queryDescription', 'query') or _pick(detail, 'desc', 'ruleDesc', 'description')

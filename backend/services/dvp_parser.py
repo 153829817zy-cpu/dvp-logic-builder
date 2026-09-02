@@ -10,15 +10,55 @@ from openpyxl import load_workbook
 COLUMN_ALIASES = {
     '序号': 'seq',
     '核查id': 'check_id',
+    '核查ID': 'check_id',
     '适用访视': 'visit',
     '数据库名称（表单名）': 'form_name',
     '数据库名称\n（表单名）': 'form_name',
     '核查变量标签': 'field_label',
     '核查变\n量标签': 'field_label',
+    '变量标签': 'field_label',
     '核查内容': 'check_content',
+    '核查描述': 'check_content',
     '质疑描述': 'query_desc',
+    '疑问描述': 'query_desc',
     '核查方式': 'check_method',
+    # 常见英文 DVP 模板（例如 sponsor/CRO 输出的 Edit Check 清单）
+    'sn': 'seq',
+    'no.': 'seq',
+    'edit check id': 'check_id',
+    'applicable visits': 'visit',
+    'visit': 'visit',
+    'domain': 'form_name',
+    'form name': 'form_name',
+    'form': 'form_name',
+    'label': 'field_label',
+    'variable label': 'field_label',
+    'edit check description': 'check_content',
+    'check description': 'check_content',
+    'query description': 'query_desc',
+    'query text': 'query_desc',
+    'check type': 'check_method',
 }
+
+
+def _find_dvp_sheet_and_header(workbook):
+    """定位真正的 DVP 数据页和标题行。
+
+    临床 DVP 通常包含封面、版本记录、签署页等；数据页也经常在标题上方保留
+    一到两行说明。因此不能假定“第一个工作表的第一行就是表头”。只接受命中
+    多个 DVP 标准列、且包含质疑描述列的行，避免把封面文字误识别为数据。
+    """
+    known = set(COLUMN_ALIASES.values())
+    for ws in workbook.worksheets:
+        for row_number, row in enumerate(ws.iter_rows(min_row=1, max_row=min(ws.max_row, 30), values_only=True), start=1):
+            headers = [str(cell).strip() if cell is not None else '' for cell in row]
+            mapped = set(_normalize_columns(headers).values())
+            if 'query_desc' in mapped and len(mapped & known) >= 4:
+                return ws, row_number, headers
+    # 向后兼容原始单 sheet / 第一行表头模板；后续仍会按原规则返回空行或报错。
+    ws = workbook[workbook.sheetnames[0]]
+    headers = [str(cell).strip() if cell is not None else '' for cell in next(ws.iter_rows(min_row=1, max_row=1, values_only=True), ())]
+    return ws, 1, headers
 
 
 @dataclass
@@ -42,6 +82,8 @@ class ParsedCheck:
     target_field: str
     condition_field: str = ''
     condition_value: str = ''
+    # 实验室函数的参考范围字段。必须使用 DVP/质疑描述中的实际字段名，不能写死。
+    lab_normal_range_field: str = ''
     # 条件必填的标准化子句；每个子句可携带显式访视/表单引用。
     condition_clauses: list[dict] = field(default_factory=list)
     comparison_operator: str = ''
@@ -121,19 +163,21 @@ def parse_dvp_excel(file_path: str) -> dict:
 def read_dvp_rows(file_path: str) -> list[DvpRow]:
     """仅读取 Excel 并返回 DvpRow 列表，不进行 LLM 分类。"""
     wb = load_workbook(file_path, read_only=True, data_only=True)
-    ws = wb[wb.sheetnames[0]]
-    raw_rows = list(ws.iter_rows(values_only=True))
-    wb.close()
-
-    if not raw_rows:
+    ws, header_row, headers = _find_dvp_sheet_and_header(wb)
+    if not headers:
+        wb.close()
         return []
-
-    headers = [str(c).strip() if c is not None else '' for c in raw_rows[0]]
     col_map = _normalize_columns(headers)
 
     rows: list[DvpRow] = []
-    for idx, record in enumerate(raw_rows[1:]):
-        row_num = idx + 1
+    for excel_row_index, record in enumerate(ws.iter_rows(min_row=header_row + 1, values_only=True), start=header_row + 1):
+        # 英文/中文双语模板可能连续放两行表头。若该行本身再次命中多个标准列，
+        # 它仍是表头而不是一条字段值恰好叫“疑问描述”的规则。
+        record_cells = [str(cell).strip() if cell is not None else '' for cell in record]
+        record_mapped = set(_normalize_columns(record_cells).values())
+        if 'query_desc' in record_mapped and len(record_mapped & set(COLUMN_ALIASES.values())) >= 4:
+            continue
+        row_num = excel_row_index - header_row
         rec = {}
         for j, col_name in enumerate(headers):
             mapped = col_map.get(col_name, col_name)
@@ -149,13 +193,14 @@ def read_dvp_rows(file_path: str) -> list[DvpRow]:
             check_content=_clean(rec.get('check_content')),
             query_desc=_clean(rec.get('query_desc')),
             check_method=_clean(rec.get('check_method')),
-            row_index=idx + 2,
+            row_index=excel_row_index,
         )
         if not row.query_desc and not row.field_label:
             continue
         if not row.query_desc:
             raise ValueError(f'DVP 第 {row.row_index} 行缺少质疑描述，无法生成逻辑规则')
         rows.append(row)
+    wb.close()
     return rows
 
 
@@ -294,6 +339,7 @@ def _fallback_classify(row: DvpRow, reason: str = '') -> ParsedCheck:
             target_field=lab_rx['target_field'],
             condition_field=lab_rx['condition_field'],
             condition_value=cv_full,
+            lab_normal_range_field=lab_rx.get('normal_range_field', ''),
             needs_manual=False,
             manual_reason='',
             confidence='medium',
@@ -717,6 +763,79 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
                 'comparison_right_auxiliary_visit': subtrahend.get('visit', ''),
                 'comparison_right_auxiliary_form': subtrahend.get('form', ''),
         }
+    # 两字段比较。仅匹配两个明确字段引用；数值差值表达式已在上方优先处理，
+    # 避免把 ``A != B - C`` 错识别为普通字段比较。
+    m = re.search(r'\[([^\]]+)\]\s*(?:填写)?\s*(不等于|等于|大于|小于)\s*\[([^\]]+)\]', desc)
+    if m:
+        raw_target, raw_right = m.group(1).strip(), m.group(3).strip()
+        target, right_ref = _parse_field_reference(raw_target), _parse_field_reference(raw_right)
+        if not (_is_safe_field_reference(raw_target, target) and _is_safe_field_reference(raw_right, right_ref)):
+            return {'_unsafe_template': '字段相等/不等比较的显式路径不完整'}
+        return {
+            'target_field': target['field'],
+            'comparison_operator': {
+                '不等于': 'FIELD_NOT_EQUAL',
+                '等于': 'FIELD_EQUAL',
+                '大于': 'FIELD_GREATER_THAN',
+                '小于': 'FIELD_LESS_THAN',
+            }[m.group(2)],
+            **_parse_comparison_reference(raw_right),
+        }
+    # 同表单多字段取值组合。只有整句从字段引用开始、字段之间只有连接词时，
+    # 才能确信全部字段沿用当前 DVP 行表单；如“既往病史[字段]...”这类自然
+    # 语言跨表前缀不自动推断其表单。
+    combo_matches = list(re.finditer(
+        r'\[([^\]]+)\]\s*(填写为|写为|填写)\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)'
+        r'(?P<choices>(?:\s*或\s*(?:<|＜)\s*[^>＞]+\s*(?:>|＞))*)',
+        desc,
+    ))
+    if len(combo_matches) >= 2 and not desc[:combo_matches[0].start()].strip():
+        connectors_safe = True
+        clauses = []
+        for index, match in enumerate(combo_matches):
+            if index:
+                connector = desc[combo_matches[index - 1].end():match.start()]
+                if not re.fullmatch(r'\s*[，,、且并且]+\s*', connector):
+                    connectors_safe = False
+                    break
+            values = [match.group(3).strip()]
+            values.extend(re.findall(r'或\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)', match.group('choices')))
+            if not all(values) or any(value.upper() in {'XXXX', 'XXX'} for value in values):
+                connectors_safe = False
+                break
+            clauses.append({'operator': 'EQUAL', 'field': match.group(1).strip(), 'value': '||'.join(values)})
+        if connectors_safe:
+            target = clauses.pop()
+            return {
+                'target_field': target['field'],
+                'comparison_operator': 'VALUE_COMBINATION_EQUAL',
+                'comparison_value': target['value'],
+                'condition_field': clauses[0]['field'],
+                'condition_value': clauses[0]['value'],
+                'condition_clauses': clauses,
+            }
+
+    # 单字段枚举值核查。若后续还有“字段填写为…”则它是联合条件，不能截断为
+    # 单字段规则；只有后续没有第二个取值字段时才安全构建。
+    m = re.search(r'\[([^\]]+)\]\s*(填写为|写为|填写|未填写为|不为)\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)', desc)
+    if m:
+        tail = desc[m.end():]
+        has_second_value_field = re.search(r'\[[^\]]+\]\s*(?:填写为|写为|填写|未填写为|不为)', tail)
+        # XXXX 是 DVP 对日期/数值的占位描述，绝不是一个可写入 EDC 的枚举值；
+        # 交给后续日期/区间模板处理。连续“或<值>”属于同一字段的多值枚举。
+        first_value = m.group(3).strip()
+        following_values = re.match(r'(?P<choices>(?:\s*或\s*(?:<|＜)\s*[^>＞]+\s*(?:>|＞))*)', tail)
+        values = [first_value]
+        if following_values:
+            values.extend(re.findall(r'或\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)', following_values.group('choices')))
+        if not has_second_value_field and all(value.strip().upper() not in {'XXXX', 'XXX'} for value in values):
+            values = [value.strip() for value in values if value.strip()]
+            if values:
+                return {
+                    'target_field': m.group(1).strip(),
+                    'comparison_operator': 'FIELD_NOT_EQUAL_VALUE' if m.group(2) in ('未填写为', '不为') else 'FIELD_EQUAL_VALUE',
+                    'comparison_value': '||'.join(values),
+                }
     # 多选/文本包含类。仅接受“包含/不包含”这两个明确词，避免把“填写为”
     # 或中文描述中的普通“含”误判为 RDMP include 函数。
     m = re.search(r'\[([^\]]+)\]\s*(不包含|未包含|包含)\s*(?:<|＜)\s*([^>＞]+)\s*(?:>|＞)', desc)
@@ -776,7 +895,22 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
             'comparison_upper_value': m.group(4),
             **right,
         }
-    m = re.search(r'\[([^\]]+)\]\s*(早于|晚于)\s*\[([^\]]+)\]', desc)
+    # 日期边界：允许 DVP 在字段与比较关系之间写“填写为<XXXX>”。偏移量明确
+    # 为“参照字段 ± N 天”时，保留相对天数，后续通过 timeDiff 比较实现。
+    date_prefix = r'\[([^\]]+)\]\s*(?:填写(?:为)?\s*(?:<[^>]*>|＜[^＞]*＞)\s*[，,]?\s*)?'
+    m = re.search(date_prefix + r'(早于|晚于)\s*\[([^\]]+)\]\s*([-+＋－])\s*(\d+(?:\.\d+)?)\s*天', desc)
+    if m:
+        offset = m.group(5)
+        if m.group(4) in ('-', '－'):
+            offset = f'-{offset}'
+        right = _parse_comparison_reference(m.group(3).strip())
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'DATE_BEFORE_FIELD_OFFSET' if m.group(2) == '早于' else 'DATE_AFTER_FIELD_OFFSET',
+            'comparison_value': offset,
+            **right,
+        }
+    m = re.search(date_prefix + r'(早于|晚于)\s*\[([^\]]+)\]', desc)
     if m:
         right = _parse_comparison_reference(m.group(3).strip())
         return {
@@ -784,11 +918,25 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
             'comparison_operator': 'DATE_BEFORE_FIELD' if m.group(2) == '早于' else 'DATE_AFTER_FIELD',
             **right,
         }
-    m = re.search(r'\[([^\]]+)\]\s*(大于|小于)\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)', desc)
+    # “不为同一天”只表达两个日期的日历日不相同，等价于 dateApart != 0。
+    # 同样允许字段后出现 DVP 常用的“填写为<XXXX>”占位描述。
+    m = re.search(date_prefix + r'(?:与\s*)?\[([^\]]+)\]\s*(?:不为|不是)\s*同一天', desc)
     if m:
         return {
             'target_field': m.group(1).strip(),
-            'comparison_operator': 'NUMBER_GT' if m.group(2) == '大于' else 'NUMBER_LT',
+            'comparison_operator': 'DATE_NOT_SAME_DAY',
+            **_parse_comparison_reference(m.group(2).strip()),
+        }
+    m = re.search(
+        r'\[([^\]]+)\]\s*(?:填写)?\s*(大于|小于|＞|＜|>=|<=|≥|≤)\s*'
+        r'(?:<|＜)?\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)?\s*(?:[^，,。；;\s]+)?',
+        desc,
+    )
+    if m:
+        operator = m.group(2)
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NUMBER_GT' if operator in ('大于', '＞', '>') else 'NUMBER_LT',
             'comparison_value': m.group(3),
         }
     m = re.search(r'\[([^\]]+)\]\s*不在\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)\s*(?:至|到|[-~～])\s*(?:<|＜)\s*(-?\d+(?:\.\d+)?)\s*(?:>|＞)', desc)
@@ -798,6 +946,22 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
             'comparison_operator': 'NUMBER_OUTSIDE_RANGE',
             'comparison_value': m.group(2),
             'comparison_upper_value': m.group(3),
+        }
+    # 临床 DVP 常把区间写在方括号中并带单位，例如
+    # “[收缩压]填写为<XXXX>，不在[90-140]mmHg范围内”。上下限均为显式数字，
+    # 因而可安全映射为 inRange/notInRange，单位只是展示文字不参与计算。
+    m = re.search(
+        r'\[([^\]]+)\]\s*(?:填写(?:为)?\s*(?:<[^>]*>|＜[^＞]*＞)\s*[，,]?\s*)?'
+        r'(不在|在)\s*[\[<＜]?\s*(-?\d+(?:\.\d+)?)\s*(?:至|到|[-~～])\s*'
+        r'(-?\d+(?:\.\d+)?)\s*[\]>＞]?\s*[^，,。；;]*?范围内',
+        desc,
+    )
+    if m:
+        return {
+            'target_field': m.group(1).strip(),
+            'comparison_operator': 'NUMBER_OUTSIDE_RANGE' if m.group(2) == '不在' else 'NUMBER_IN_RANGE',
+            'comparison_value': m.group(3),
+            'comparison_upper_value': m.group(4),
         }
     return None
 
@@ -911,6 +1075,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
         target_field = item.get('target_field') or ''
         condition_field = item.get('condition_field') or ''
         condition_value = item.get('condition_value') or ''
+        lab_normal_range_field = ''
         condition_clauses = []
         needs_manual = bool(item.get('needs_manual', check_type in ('COMPARISON', 'CUSTOM')))
         manual_reason = item.get('manual_reason') or ''
@@ -952,6 +1117,21 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
             comparison_left_auxiliary_field = comparison_left_auxiliary_visit = comparison_left_auxiliary_form = ''
             comparison_right_auxiliary_field = comparison_right_auxiliary_visit = comparison_right_auxiliary_form = ''
             comparison_value = comparison_upper_value = ''
+
+        # 实验室规则完全由质疑描述中的两个对象字段决定；LLM 只作为辅助，不能
+        # 用默认“正常值范围”覆盖实际 DVP 写出的“参考范围”等字段。
+        lab_rx = _regex_extract_lab_from_desc(row.query_desc)
+        if lab_rx:
+            check_type = 'LAB'
+            target_field = lab_rx['target_field']
+            condition_field = lab_rx['condition_field']
+            condition_value = lab_rx['condition_value']
+            if lab_rx.get('second_clinical_value'):
+                condition_value = f"{condition_value}||{lab_rx['second_clinical_value']}"
+            lab_normal_range_field = lab_rx.get('normal_range_field', '')
+            needs_manual = False
+            manual_reason = ''
+            confidence = 'high'
 
         activation_rx = _regex_extract_activation_from_desc(row.query_desc)
         if activation_rx and activation_rx.get('check_type') in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION'):
@@ -1030,6 +1210,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
                     if lab_rx.get('second_clinical_value'):
                         cv = f"{cv}||{lab_rx['second_clinical_value']}"
                     condition_value = condition_value or cv
+                    lab_normal_range_field = lab_normal_range_field or lab_rx.get('normal_range_field', '')
                     target_from_fallback = True
         if not target_field and check_type == 'REQUIRED' and row.field_label:
             target_field = row.field_label
@@ -1063,6 +1244,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
             target_field=target_field,
             condition_field=condition_field,
             condition_value=condition_value,
+            lab_normal_range_field=lab_normal_range_field,
             condition_clauses=condition_clauses,
             comparison_operator=comparison_operator,
             comparison_right_field=comparison_right_field,

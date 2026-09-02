@@ -120,6 +120,7 @@ def build_binary_expression(left: list[dict], operator: str, right: list[dict]) 
     symbols = {
         'LT': {'subType': 'LESS_THAN', 'code': '<'},
         'GT': {'subType': 'GREATER_THAN', 'code': '>'},
+        'EQUAL': {'subType': 'EQUAL', 'code': '='},
         'NOT_EQUAL': {'subType': 'NOT_EQUAL', 'code': '!='},
         'MINUS': {'subType': 'MINUS', 'code': '-'},
     }

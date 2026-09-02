@@ -1,0 +1,14 @@
+{
+  "source_file": "09完整规则.json",
+  "source_rule_count": 200000,
+  "source_project_count": 9,
+  "sample_ratio": 0.1,
+  "selected_project_count": 1,
+  "selected_project_ids": [
+    "1200"
+  ],
+  "selected_rule_count": 29428,
+  "output_file": "09完整规则_10%项目逆向构建.json",
+  "generated_at": "2026-08-26T06:13:18+00:00",
+  "selection_method": "按 project_id 的 SHA-256 稳定排序取前 N 个项目；保留每个选中项目的全部原始规则记录。"
+}

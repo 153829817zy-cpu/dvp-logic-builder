@@ -6,7 +6,7 @@ from services.rdmp_client import RdmpClient
 from services.rdmp_id_utils import as_rdmp_id
 from services.rdmp_sync import RdmpProjectSync
 from services.rule_ast_binding import build_current_project_bindings
-from services.rule_ast_compiler import compile_supported_logic_check
+from services.rule_ast_compiler import compile_supported_rule
 
 
 def preview_supported_rule(project: dict, manifest: dict, parsed_content: dict) -> dict:
@@ -42,7 +42,7 @@ def preview_supported_rule(project: dict, manifest: dict, parsed_content: dict) 
         snapshot_id=snapshot_id,
         visit_map=visit_map,
     )
-    detail = compile_supported_logic_check(ast, bindings)
+    detail = compile_supported_rule(ast, bindings)
     grammar = client.grammar_check(detail)
     grammar_data = grammar.get('data') or {}
     return {
