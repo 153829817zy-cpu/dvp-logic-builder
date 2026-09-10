@@ -1,23 +1,24 @@
 <template>
-  <div class="page-body rule-profile-page">
+  <div class="rule-profile-page">
     <section class="section-card profile-header">
-      <div>
-        <h3 class="section-title">规则画像</h3>
-        <p class="profile-subtitle">{{ summary?.source_label || '正在加载规则画像数据' }}；规则详情持久化后自动参与统计。</p>
-      </div>
-      <div class="profile-actions">
-        <el-button type="primary" :loading="accountSyncLoading" @click="startAccountSync">同步当前账号规则</el-button>
-        <el-button :loading="summaryLoading" @click="loadAll">刷新画像</el-button>
-      </div>
+      <SectionToolbar title="规则画像" :subtitle="`${summary?.source_label || '正在加载规则画像数据'}；规则详情持久化后自动参与统计。`">
+        <template #actions>
+          <el-button type="primary" :loading="accountSyncLoading" @click="startAccountSync">同步当前账号规则</el-button>
+          <el-button :loading="summaryLoading" @click="loadAll">刷新画像</el-button>
+        </template>
+      </SectionToolbar>
     </section>
 
-    <el-alert v-if="accountSync?.status === 'running'" type="info" :closable="false" show-icon class="account-sync-alert">
-      正在同步当前账号有权限的全部项目：{{ number(accountSync.completed_projects) }} / {{ number(accountSync.total_projects) }}。
-      <template v-if="accountSync.current_project_name">当前：{{ accountSync.current_project_name }}</template>
-    </el-alert>
-    <el-alert v-else-if="accountSync?.status === 'completed'" type="success" :closable="false" show-icon class="account-sync-alert">
-      最近全量同步完成：{{ number(accountSync.synced_projects) }} 个项目、{{ number(accountSync.synced_rules) }} 条规则；失败 {{ number(accountSync.failed_projects) }} 个项目。
-    </el-alert>
+    <TaskStatus
+      v-if="accountSync?.status"
+      title="账号规则同步"
+      :status="accountSync.status"
+      :completed="Number(accountSync.completed_projects || accountSync.synced_projects || 0)"
+      :total="Number(accountSync.total_projects || accountSync.synced_projects || 0)"
+      :succeeded="accountSync.status === 'completed' ? Number(accountSync.synced_projects || 0) : null"
+      :failed="accountSync.status === 'completed' ? Number(accountSync.failed_projects || 0) : null"
+      :current="accountSync.current_project_name || ''"
+    />
 
     <div v-loading="summaryLoading" class="profile-content">
       <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
@@ -42,7 +43,7 @@
 
         <section class="dashboard-grid detail-grid">
           <ProfileChart title="规则复杂程度" :total="`总数 ${number(summary.selected_rows)}`" :option="complexityOption" :has-data="complexityStats.length > 0" :height="260" @chart-click="onComplexityChartClick">
-            <el-popover placement="top-start" :width="440" trigger="hover" :show-after="120">
+            <el-popover placement="top-start" :width="440" trigger="click">
               <div class="complexity-definition">
                 <strong>复杂度定义（语义启发式评分）</strong>
                 <div class="complexity-levels"><span><b>简单</b>：得分 &lt; 3</span><span><b>中等</b>：3 ≤ 得分 &lt; 5</span><span><b>复杂</b>：5 ≤ 得分 &lt; 7</span><span><b>高复杂</b>：得分 ≥ 7</span></div>
@@ -67,9 +68,15 @@
               <el-select v-model="category" clearable placeholder="全部语义类型" style="width: 180px"><el-option v-for="item in categoryStats" :key="item.category" :label="item.label" :value="item.category" /></el-select>
               <el-select v-model="signalType" clearable placeholder="全部信号" style="width: 170px"><el-option v-for="item in signalStats" :key="item.signal_type" :label="item.label" :value="item.signal_type" /></el-select>
               <el-select v-model="complexityLevel" clearable placeholder="全部复杂度" style="width: 140px"><el-option v-for="item in complexityStats" :key="item.complexity_level" :label="item.label" :value="item.complexity_level" /></el-select>
+              <el-select v-model="missingType" clearable placeholder="全部缺失子类型" style="width: 190px"><el-option v-for="item in missingTypeStats" :key="item.missing_type" :label="item.label" :value="item.missing_type" /></el-select>
               <el-select v-model="projectId" clearable filterable placeholder="全部项目" style="width: 360px"><el-option v-for="item in projectStats" :key="item.project_id" :label="projectDisplayName(item)" :value="item.project_id" /></el-select>
               <el-input v-model="keyword" clearable placeholder="搜索 OID 或规则内容" style="width: 260px" />
             </div>
+          </div>
+          <div v-if="activeFilters.length" class="active-filters" aria-live="polite">
+            <span>当前筛选：</span>
+            <el-tag v-for="item in activeFilters" :key="item.key" closable @close="item.clear">{{ item.label }}</el-tag>
+            <el-button link type="primary" @click="clearAllFilters">清除全部</el-button>
           </div>
 
           <el-table v-loading="rulesLoading" :data="rules" border stripe size="small" max-height="520" empty-text="暂无匹配规则">
@@ -85,9 +92,18 @@
           </el-table>
           <el-pagination v-model:current-page="page" v-model:page-size="pageSize" layout="sizes, prev, pager, next, total" :page-sizes="[20, 50, 100, 200]" :total="ruleTotal" size="small" class="profile-pagination" @current-change="loadRules" @size-change="handleSizeChange" />
 
-          <el-dialog v-model="detailVisible" :title="selectedRuleDetail ? `${selectedRuleDetail.oid || selectedRuleDetail.rule_id} · 规则 JSON` : '规则 JSON'" width="min(960px, 92vw)" destroy-on-close>
+          <el-dialog v-model="detailVisible" :title="selectedRuleDetail ? `${selectedRuleDetail.oid || selectedRuleDetail.rule_id} · 规则详情` : '规则详情'" width="min(960px, 92vw)" destroy-on-close>
             <div v-loading="detailLoading" class="detail-dialog-body">
               <el-tabs v-if="selectedRuleDetail" v-model="detailTab">
+                <el-tab-pane label="业务摘要" name="summary">
+                  <el-descriptions :column="1" border size="small">
+                    <el-descriptions-item label="规则名称">{{ selectedRuleDetail.name || '-' }}</el-descriptions-item>
+                    <el-descriptions-item label="质疑文案">{{ selectedRuleDetail.parsed_content?.query_text || selectedRuleDetail.query_description || '-' }}</el-descriptions-item>
+                    <el-descriptions-item label="目标路径">{{ selectedRuleDetail.parsed_content?.target?.path || selectedRuleDetail.target_path || '-' }}</el-descriptions-item>
+                    <el-descriptions-item label="条件表达式">{{ selectedRuleDetail.parsed_content?.condition_expression || '-' }}</el-descriptions-item>
+                    <el-descriptions-item label="结果表达式">{{ selectedRuleDetail.parsed_content?.result_expression || '-' }}</el-descriptions-item>
+                  </el-descriptions>
+                </el-tab-pane>
                 <el-tab-pane label="构建 AST" name="ast"><pre class="detail-json">{{ formatJson(selectedRuleDetail.ast) }}</pre></el-tab-pane>
                 <el-tab-pane label="解析详情" name="parsed"><pre class="detail-json">{{ formatJson(selectedRuleDetail.parsed_content) }}</pre></el-tab-pane>
                 <el-tab-pane label="原始 RDMP JSON" name="raw"><pre class="detail-json">{{ formatJson(selectedRuleDetail.raw_detail) }}</pre></el-tab-pane>
@@ -102,9 +118,11 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import projectCatalog from '../../../Reference and Test Materials/08 项目信息.json'
 import ProfileChart from './ProfileChart.vue'
+import SectionToolbar from './SectionToolbar.vue'
+import TaskStatus from './TaskStatus.vue'
 import { ElMessage } from 'element-plus'
 import { fetchRuleProfile, fetchRuleProfileAccountSync, fetchRuleProfileRuleDetail, fetchRuleProfileRules, startRuleProfileAccountSync } from '../api'
 
@@ -135,6 +153,7 @@ const accountSync = ref(null)
 const accountSyncLoading = ref(false)
 let keywordTimer = null
 let accountSyncTimer = null
+let rulesRequestId = 0
 
 const COLORS = ['#2563eb', '#4f7ff2', '#14b8a6', '#7c5ce5', '#f59e0b', '#ef6b73', '#32a4dd', '#8b5cf6', '#25a56a', '#6b7a90']
 const COMPLEXITY_COLORS = ['#38bdf8', '#2563eb', '#7c5ce5', '#ef6b73']
@@ -171,6 +190,22 @@ const statItems = computed(() => [
   { label: summary.value?.data_source === 'rdmp_cache' ? '缓存规则' : '源历史记录', value: number(summary.value?.source_rows) }, { label: '入选项目', value: number(summary.value?.project_count) },
   { label: '画像基础规则', value: number(summary.value?.selected_rows) }, { label: '语义类型', value: number(summary.value?.category_counts?.length) },
 ])
+const activeFilters = computed(() => {
+  const configurations = [
+    { key: 'scene', value: scene.value, items: sceneStats.value, field: 'scene', clear: () => { scene.value = null } },
+    { key: 'category', value: category.value, items: categoryStats.value, field: 'category', clear: () => { category.value = '' } },
+    { key: 'signal', value: signalType.value, items: signalStats.value, field: 'signal_type', clear: () => { signalType.value = '' } },
+    { key: 'complexity', value: complexityLevel.value, items: complexityStats.value, field: 'complexity_level', clear: () => { complexityLevel.value = '' } },
+    { key: 'missing', value: missingType.value, items: missingTypeStats.value, field: 'missing_type', clear: () => { missingType.value = '' } },
+    { key: 'project', value: projectId.value, items: projectStats.value, field: 'project_id', clear: () => { projectId.value = null } },
+  ]
+  return configurations.flatMap((config) => {
+    if (config.value === '' || config.value === null || config.value === undefined) return []
+    const item = config.items.find((row) => row[config.field] === config.value)
+    const label = item?.label || (config.key === 'project' ? projectDisplayName(item || { project_id: config.value }) : String(config.value))
+    return [{ key: config.key, label, clear: config.clear }]
+  })
+})
 
 function tooltipFormatter(params) {
   const item = Array.isArray(params) ? params[0]?.data : params?.data
@@ -227,7 +262,7 @@ async function showRuleDetail(row) {
   detailVisible.value = true
   detailLoading.value = true
   selectedRuleDetail.value = null
-  detailTab.value = 'ast'
+  detailTab.value = 'summary'
   try {
     const response = await fetchRuleProfileRuleDetail(row.project_id, row.id)
     if (response.code !== 0) throw new Error(response.message || '加载规则详情失败')
@@ -276,35 +311,51 @@ async function loadSummary() {
 }
 async function loadRules() {
   if (!summary.value) return
+  const requestId = ++rulesRequestId
   rulesLoading.value = true
   try {
     const response = await fetchRuleProfileRules({ page: page.value, size: pageSize.value, keyword: keyword.value.trim() || undefined, category: category.value || undefined, signal_type: signalType.value || undefined, missing_type: missingType.value || undefined, complexity_level: complexityLevel.value || undefined, project_id: projectId.value || undefined, scene: scene.value === null || scene.value === '' ? undefined : scene.value })
     if (response.code !== 0) throw new Error(response.message || '加载规则列表失败')
+    if (requestId !== rulesRequestId) return
     rules.value = response.data.items || []; ruleTotal.value = response.data.total || 0
-  } catch (loadError) { rules.value = []; ruleTotal.value = 0; error.value = loadError.message || '加载规则列表失败' }
-  finally { rulesLoading.value = false }
+  } catch (loadError) {
+    if (requestId === rulesRequestId) {
+      rules.value = []; ruleTotal.value = 0; error.value = loadError.message || '加载规则列表失败'
+    }
+  } finally { if (requestId === rulesRequestId) rulesLoading.value = false }
 }
 async function loadAll() { await loadSummary(); if (summary.value) await loadRules() }
 function handleSizeChange() { page.value = 1; loadRules() }
+function clearAllFilters() {
+  scene.value = null
+  category.value = ''
+  signalType.value = ''
+  complexityLevel.value = ''
+  missingType.value = ''
+  projectId.value = null
+  keyword.value = ''
+}
 watch([category, signalType, missingType, complexityLevel, projectId, scene], () => { page.value = 1; loadRules() })
 watch(keyword, () => { clearTimeout(keywordTimer); keywordTimer = setTimeout(() => { page.value = 1; loadRules() }, 300) })
 watch(() => props.projectFilter?.revision, () => {
   const selectedId = Number(props.projectFilter?.projectId)
   if (selectedId) projectId.value = selectedId
 })
+onActivated(() => { if (accountSync.value?.status === 'running') loadAccountSyncState() })
+onDeactivated(() => { rulesRequestId += 1; stopAccountSyncPoll() })
 onBeforeUnmount(() => { clearTimeout(keywordTimer); stopAccountSyncPoll() })
 onMounted(() => { loadAll(); loadAccountSyncState() })
 </script>
 
 <style scoped>
 .rule-profile-page { height: 100%; overflow-x: hidden; overflow-y: auto; }
-.profile-header, .table-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }.profile-actions { display: flex; align-items: center; gap: 10px; }.account-sync-alert { margin-bottom: 16px; }
+.table-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .profile-subtitle { margin: 0; color: var(--muted-fg); font-size: 13px; }
 .profile-content { min-height: 260px; }.method-alert { margin-bottom: 16px; }.profile-stat-grid { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
 .dashboard-grid { display: grid; gap: 16px; margin-bottom: 16px; }.overview-grid { grid-template-columns: minmax(290px, .82fr) minmax(460px, 1.18fr); }.signal-grid { grid-template-columns: 1fr; }.detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }.project-chart { margin-bottom: 16px; }.rules-card { margin-bottom: 0; }
 .definition-trigger { margin: 0 0 2px 18px; padding: 2px 6px; border: 0; border-radius: 10px; color: var(--primary); background: var(--primary-soft); cursor: help; font: inherit; font-size: 11px; }
 .complexity-definition { color: var(--fg); font-size: 12px; line-height: 1.65; }.complexity-definition > strong { display: block; margin-bottom: 8px; font-size: 14px; }.complexity-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin-bottom: 8px; }.complexity-levels span { padding: 5px 8px; border-radius: var(--radius-sm); background: var(--muted); }.complexity-definition p { margin: 6px 0; color: var(--muted-fg); }.complexity-definition small { display: block; margin-top: 8px; color: var(--muted-fg); }
-.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }.rule-detail { padding: 12px 24px; }.profile-pagination { justify-content: flex-end; margin-top: 12px; }.detail-dialog-body { min-height: 120px; }.detail-json { max-height: 55vh; margin: 0; padding: 12px; overflow: auto; border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted-fg); font-size: 12px; }.active-filters .el-tag { min-width: auto; }.rule-detail { padding: 12px 24px; }.profile-pagination { justify-content: flex-end; margin-top: 12px; }.detail-dialog-body { min-height: 120px; }.detail-json { max-height: 55vh; margin: 0; padding: 12px; overflow: auto; border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 1180px) { .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .overview-grid, .detail-grid { grid-template-columns: 1fr; } .profile-header, .table-heading { align-items: stretch; flex-direction: column; } .profile-actions { justify-content: flex-end; } .filters { justify-content: flex-start; } .profile-stat-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
+@media (max-width: 900px) { .overview-grid, .detail-grid { grid-template-columns: 1fr; } .table-heading { align-items: stretch; flex-direction: column; } .filters { justify-content: flex-start; } .profile-stat-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
 </style>

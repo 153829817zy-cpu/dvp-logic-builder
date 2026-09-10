@@ -15,7 +15,7 @@ body {
 .page-header {
   background: var(--sidebar);
   color: var(--sidebar-fg);
-  padding: 12px 32px;
+  padding: 8px 28px;
   box-shadow: 0 8px 24px -12px oklch(0.25 0.1 263 / 0.45);
   position: relative;
   z-index: 10;
@@ -23,7 +23,7 @@ body {
 
 .page-header h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.3px;
   display: flex;
@@ -34,7 +34,7 @@ body {
 
 .page-header-subtitle {
   opacity: 0.75;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.5;
@@ -210,6 +210,9 @@ body {
 
 /* ── 移动端适配 ── */
 @media (max-width: 768px) {
+  .page-header { padding: 8px 12px; }
+  .page-header h1 { font-size: 16px; }
+  .page-header-subtitle { display: none; }
   .page-body {
     padding: 12px;
   }

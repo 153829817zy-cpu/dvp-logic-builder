@@ -28,3 +28,16 @@ backend/tmp*/
 # 系统文件
 .DS_Store
 *.log
+
+# 虚拟环境（测试用）
+.venv-test/
+
+# 运行时导出与部署产物
+json 文件/
+部署包/
+
+# 超大规则库数据（超过 GitHub 单文件 100MB 限制，不纳入版本库）
+Reference and Test Materials/09完整规则.json
+Reference and Test Materials/07 逻辑规则库.json
+Reference and Test Materials/06逻辑规则库.sql
+Reference and Test Materials/09完整规则_10%项目逆向构建.json

@@ -15,21 +15,39 @@
         </div>
 
         <nav class="sidebar-nav">
-          <div
-            v-for="item in menuItems"
+          <button
+            v-for="item in primaryMenuItems"
             :key="item.name"
+            type="button"
             class="sidebar-item"
             :class="{ active: activeTab === item.name }"
             :data-tip="item.label"
+            :aria-label="item.label"
+            :aria-current="activeTab === item.name ? 'page' : undefined"
             @click="activeTab = item.name"
           >
             <el-icon class="sidebar-item-icon" :size="18"><component :is="item.icon" /></el-icon>
             <span class="sidebar-item-label">{{ item.label }}</span>
-          </div>
+          </button>
+          <div class="sidebar-group-label"><span>其他</span></div>
+          <button
+            v-for="item in otherMenuItems"
+            :key="item.name"
+            type="button"
+            class="sidebar-item"
+            :class="{ active: activeTab === item.name }"
+            :data-tip="item.label"
+            :aria-label="item.label"
+            :aria-current="activeTab === item.name ? 'page' : undefined"
+            @click="activeTab = item.name"
+          >
+            <el-icon class="sidebar-item-icon" :size="18"><component :is="item.icon" /></el-icon>
+            <span class="sidebar-item-label">{{ item.label }}</span>
+          </button>
         </nav>
 
         <div class="sidebar-footer">
-          <button class="sidebar-item sidebar-collapse-btn" @click="sidebarCollapsed = !sidebarCollapsed" data-tip="收起菜单">
+          <button class="sidebar-item sidebar-collapse-btn" :aria-label="sidebarCollapsed ? '展开菜单' : '收起菜单'" @click="sidebarCollapsed = !sidebarCollapsed" data-tip="收起菜单">
             <svg class="icon-collapse" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             <span class="sidebar-item-label">收起菜单</span>
           </button>
@@ -38,52 +56,73 @@
 
       <!-- 内容区 -->
       <main class="app-content">
-        <ProjectPanel v-show="activeTab === 'projects'" @open-rdmp-rules="openRdmpRuleDetails" />
+        <KeepAlive><ProjectPanel v-if="activeTab === 'projects'" @open-rdmp-rules="openRdmpRuleDetails" @open-builder="openProjectBuilder" @open-project-detail="openProjectDetail" /></KeepAlive>
+        <ProjectBuilderPanel v-if="activeTab === 'project-builder' && builderProject" :project="builderProject" @back="activeTab = 'projects'" />
+        <ProjectDetailsPanel v-if="activeTab === 'project-details' && detailProject" :project="detailProject" @back="activeTab = 'projects'" />
         <RdmpRuleDetailsPanel v-if="activeTab === 'rdmp-rule-details' && rdmpRuleProject" :project="rdmpRuleProject" @back="activeTab = 'projects'" />
-        <RdmpProjectStatsPanel v-show="activeTab === 'stats'" @open-rule-profile="openProjectRuleProfile" />
-        <RuleProfilePanel v-show="activeTab === 'rule-profile'" :project-filter="ruleProfileFilter" />
-        <KnowledgePanel v-show="activeTab === 'knowledge'" :knowledge="knowledge" :loading="knowledgeLoading" />
-        <SettingsPanel v-show="activeTab === 'settings'" />
-        <AdminPanel v-show="activeTab === 'admin'" />
-        <FeedbackPanel v-show="activeTab === 'feedback'" />
+        <KeepAlive><RdmpProjectStatsPanel v-if="activeTab === 'stats'" @open-rule-profile="openProjectRuleProfile" /></KeepAlive>
+        <KeepAlive><RuleProfilePanel v-if="activeTab === 'rule-profile'" :project-filter="ruleProfileFilter" /></KeepAlive>
+        <KeepAlive><KnowledgePanel v-if="activeTab === 'knowledge'" :knowledge="knowledge" :loading="knowledgeLoading" /></KeepAlive>
+        <KeepAlive><SettingsPanel v-if="activeTab === 'settings'" /></KeepAlive>
+        <KeepAlive><AdminPanel v-if="activeTab === 'admin'" /></KeepAlive>
+        <KeepAlive><FeedbackPanel v-if="activeTab === 'feedback'" /></KeepAlive>
       </main>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { Folder, DataAnalysis, Reading, Setting, Monitor, ChatDotRound, Histogram } from '@element-plus/icons-vue'
 import { fetchKnowledge } from './api'
-import ProjectPanel from './components/ProjectPanel.vue'
-import RdmpProjectStatsPanel from './components/RdmpProjectStatsPanel.vue'
-import RuleProfilePanel from './components/RuleProfilePanel.vue'
-import RdmpRuleDetailsPanel from './components/RdmpRuleDetailsPanel.vue'
-import KnowledgePanel from './components/KnowledgePanel.vue'
-import SettingsPanel from './components/SettingsPanel.vue'
-import AdminPanel from './components/AdminPanel.vue'
-import FeedbackPanel from './components/FeedbackPanel.vue'
+import PanelLoading from './components/PanelLoading.vue'
+
+const lazyPanel = (loader) => defineAsyncComponent({ loader, delay: 120, loadingComponent: PanelLoading })
+const ProjectPanel = lazyPanel(() => import('./components/ProjectPanel.vue'))
+const ProjectBuilderPanel = lazyPanel(() => import('./components/ProjectBuilderPanel.vue'))
+const ProjectDetailsPanel = lazyPanel(() => import('./components/ProjectDetailsPanel.vue'))
+const RdmpProjectStatsPanel = lazyPanel(() => import('./components/RdmpProjectStatsPanel.vue'))
+const RuleProfilePanel = lazyPanel(() => import('./components/RuleProfilePanel.vue'))
+const RdmpRuleDetailsPanel = lazyPanel(() => import('./components/RdmpRuleDetailsPanel.vue'))
+const KnowledgePanel = lazyPanel(() => import('./components/KnowledgePanel.vue'))
+const SettingsPanel = lazyPanel(() => import('./components/SettingsPanel.vue'))
+const AdminPanel = lazyPanel(() => import('./components/AdminPanel.vue'))
+const FeedbackPanel = lazyPanel(() => import('./components/FeedbackPanel.vue'))
 
 const activeTab = ref(localStorage.getItem('dvp_active_tab') || 'projects')
 const sidebarCollapsed = ref(localStorage.getItem('dvp_sidebar_collapsed') === '1')
 const knowledge = ref(null)
 const knowledgeLoading = ref(false)
 const rdmpRuleProject = ref(null)
+const builderProject = ref(null)
+const detailProject = ref(null)
 const ruleProfileFilter = ref({ projectId: null, revision: 0 })
 
 const menuItems = [
   { name: 'projects', label: '规则构建', icon: Folder },
   { name: 'stats', label: '项目概览', icon: DataAnalysis },
   { name: 'rule-profile', label: '规则画像', icon: Histogram },
-  { name: 'knowledge', label: '学习总结', icon: Reading },
   { name: 'settings', label: '系统设置', icon: Setting },
-  { name: 'admin', label: '超级管理', icon: Monitor },
-  { name: 'feedback', label: '问题上报', icon: ChatDotRound },
+  { name: 'knowledge', label: '学习总结', icon: Reading, group: 'other' },
+  { name: 'admin', label: '超级管理', icon: Monitor, group: 'other' },
+  { name: 'feedback', label: '问题上报', icon: ChatDotRound, group: 'other' },
 ]
+const primaryMenuItems = menuItems.filter((item) => item.group !== 'other')
+const otherMenuItems = menuItems.filter((item) => item.group === 'other')
 
 function openRdmpRuleDetails(project) {
   rdmpRuleProject.value = project
   activeTab.value = 'rdmp-rule-details'
+}
+
+function openProjectBuilder(project) {
+  builderProject.value = project
+  activeTab.value = 'project-builder'
+}
+
+function openProjectDetail(project) {
+  detailProject.value = project
+  activeTab.value = 'project-details'
 }
 
 function openProjectRuleProfile(project) {
@@ -105,7 +144,10 @@ onMounted(async () => {
   }
 })
 
-watch(activeTab, (val) => localStorage.setItem('dvp_active_tab', val))
+watch(activeTab, (val) => {
+  const isMenuTab = menuItems.some((item) => item.name === val)
+  localStorage.setItem('dvp_active_tab', isMenuTab ? val : 'projects')
+})
 watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', val ? '1' : '0'))
 </script>
 
@@ -218,6 +260,26 @@ watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', v
   color: #fff;
 }
 
+.sidebar-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.sidebar-group-label {
+  margin: 14px 10px 6px;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sidebar.collapsed .sidebar-group-label {
+  height: 1px;
+  margin: 12px 8px 8px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
 .sidebar-item-icon {
   width: 20px;
   height: 20px;
@@ -292,5 +354,14 @@ watch(sidebarCollapsed, (val) => localStorage.setItem('dvp_sidebar_collapsed', v
   overflow-y: auto;
   padding: 24px;
   background: var(--bg);
+}
+
+@media (max-width: 768px) {
+  .sidebar { width: 56px; }
+  .sidebar-hd { height: 40px; padding: 0; justify-content: center; }
+  .sidebar-brand, .sidebar-group-label, .sidebar-item-label { display: none; }
+  .sidebar-item { justify-content: center; gap: 0; padding: 10px 0; }
+  .sidebar-footer { display: none; }
+  .app-content { padding: 12px; }
 }
 </style>

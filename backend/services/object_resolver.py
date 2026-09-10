@@ -1,7 +1,9 @@
 import copy
+import re
 from typing import Optional
 
 from services.rdmp_client import RdmpClient
+from services.visit_scope import ALL_EVENT_GROUPS, PLANNED_VISITS, visit_scope_mode
 
 
 STRUCT_TYPE_MAP = {
@@ -64,12 +66,27 @@ def resolve_field(
     visit_event_id: Optional[int] = None,
     project_id: Optional[int] = None,
     visit_map: Optional[dict[str, int]] = None,
+    field_oid: str = '',
+    form_oid: str = '',
+    group_oid: str = '',
+    visit_scope: str = '',
 ) -> dict:
     field_label = (field_label or '').strip()
     if not field_label:
         raise ObjectResolveError('字段标签为空')
 
-    if visit_event_id is None:
+    # ``*`` 只适用于 DVP 明确的全访视范围。不要把两个普通访视误放大为全项目；
+    # 也不要把同名字段的歧义当作通配范围。
+    scope_mode = (
+        visit_scope if visit_scope in (ALL_EVENT_GROUPS, PLANNED_VISITS)
+        else visit_scope_mode(visit_name)
+    )
+    all_visits = scope_mode in (ALL_EVENT_GROUPS, PLANNED_VISITS)
+    if all_visits:
+        visit_name = ''
+        visit_event_id = None
+
+    if visit_event_id is None and not all_visits:
         if visit_map is None and project_id is not None:
             visit_map = build_visit_map(
                 client,
@@ -88,10 +105,21 @@ def resolve_field(
         group_name=group_name,
         visit_name=visit_name,
         visit_event_id=visit_event_id,
+        field_oid=field_oid,
     )
+
+    if field_oid:
+        candidates = [
+            (score, item) for score, item in candidates
+            if str(item.get('oid') or '') == str(field_oid)
+            and _path_contains_oid(item, form_oid, node_type=3)
+            and _path_contains_oid(item, group_oid, node_type=4)
+        ]
 
     if not candidates:
         parts = [f'未找到字段「{field_label}」']
+        if field_oid:
+            parts.append(f'（已发布规则提示字段 OID：{field_oid}）')
         if form_name:
             parts.append(f'（表单：{form_name}）')
         if group_name:
@@ -101,6 +129,11 @@ def resolve_field(
         if visit_event_id is None and visit_name:
             parts.append('；访视未匹配，请检查 DVP 中的访视名称与 RDMP 是否一致')
         raise ObjectResolveError(''.join(parts))
+
+    if all_visits:
+        return _resolve_all_visits_field(
+            client, candidates, field_label, form_name, group_name, scope_mode=scope_mode,
+        )
 
     candidates.sort(key=lambda x: x[0], reverse=True)
     top_score = candidates[0][0]
@@ -116,6 +149,133 @@ def resolve_field(
             f'字段「{field_label}」存在 {len(top_candidates)} 个同等匹配对象，请补充表单、字段组或访视路径{suffix}'
         )
     return build_selector_element(client, top_candidates[0])
+
+
+def _resolve_all_visits_field(
+    client: RdmpClient,
+    candidates: list[tuple[int, dict]],
+    field_label: str,
+    form_name: str,
+    group_name: str,
+    *,
+    scope_mode: str,
+) -> dict:
+    """从同一结构的多个访视实例构造 RDMP 的全访视 selector。
+
+    不能只要名称相同就通配：候选必须全部是同一字段、同一表单/字段组结构，且至少
+    覆盖两个访视实例。若 RDMP 搜索已直接返回 ``*`` 路径，则优先原样使用该对象。
+    """
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    top_score = candidates[0][0]
+    top_items = [item for score, item in candidates if score == top_score]
+    wildcard_items = [item for item in top_items if _has_wildcard_path(item, scope_mode)]
+    if wildcard_items:
+        signatures = {_schema_signature(item) for item in wildcard_items}
+        if len(signatures) == 1:
+            return build_selector_element(client, wildcard_items[0])
+
+    signatures = {_schema_signature(item) for item in top_items}
+    if len(top_items) < 2 or len(signatures) != 1:
+        raise ObjectResolveError(
+            f'字段「{field_label}」不能安全生成全访视路径：目标表单、字段组或字段结构不唯一'
+            + (f'（表单：{form_name}）' if form_name else '')
+            + (f'（字段组：{group_name}）' if group_name else '')
+        )
+    if scope_mode == PLANNED_VISITS:
+        planned_items = [item for item in top_items if _is_planned_event_group(item)]
+        if not planned_items:
+            raise ObjectResolveError(
+                f'字段「{field_label}」未找到计划内访视对象，不能安全生成 JHNFS/* 目标路径'
+            )
+        return _make_all_visits_selector(client, planned_items[0], all_event_groups=False)
+    return _make_all_visits_selector(client, top_items[0], all_event_groups=True)
+
+
+def _has_wildcard_path(item: dict, scope_mode: str) -> bool:
+    path = str(item.get('fullShortPath') or '')
+    nodes = item.get('parentPathList') or []
+    has_wildcard_visit = '/*/' in path or any(
+        node.get('nodeType') == RdmpClient.VISIT_NODE_TYPE and node.get('oid') == '*'
+        for node in nodes if isinstance(node, dict)
+    )
+    if not has_wildcard_visit:
+        return False
+    if scope_mode == ALL_EVENT_GROUPS:
+        return path.startswith('*/*/')
+    return bool(re.match(r'^[^*/]+/\*/', path)) and not path.startswith('*/*/')
+
+
+def _is_planned_event_group(item: dict) -> bool:
+    """只在真实的计划内事件组下构造 ``JHNFS/*``，不猜测事件组 OID。"""
+    for node in item.get('parentPathList') or []:
+        if node.get('nodeType') != 1:
+            continue
+        oid = str(node.get('oid') or '')
+        name = str(node.get('cnName') or '')
+        return oid == 'JHNFS' or '计划内' in name
+    return False
+
+
+def _schema_signature(item: dict) -> tuple:
+    """去掉事件组/访视实例后的结构签名，用于拒绝跨表单同名字段。"""
+    nodes = list(item.get('parentPathList') or []) + [item]
+    return tuple(
+        (node.get('nodeType'), str(node.get('uid') or node.get('oid') or ''), str(node.get('oid') or ''))
+        for node in nodes
+        if isinstance(node, dict) and node.get('nodeType') not in (1, RdmpClient.VISIT_NODE_TYPE)
+    )
+
+
+def _make_all_visits_selector(client: RdmpClient, item: dict, *, all_event_groups: bool) -> dict:
+    """以 RDMP 搜索返回的真实节点为底稿，生成 ``*/*`` 或 ``JHNFS/*`` 范围。"""
+    selector = build_selector_element(client, item)
+    nodes = (selector.get('selector') or {}).get('list') or []
+    category_index = next((i for i, node in enumerate(nodes) if node.get('nodeType') == 1), None)
+    visit_index = next((i for i, node in enumerate(nodes) if node.get('nodeType') == RdmpClient.VISIT_NODE_TYPE), None)
+    if category_index is None or visit_index is None:
+        raise ObjectResolveError('RDMP 未返回事件组和访视节点，无法生成全访视目标路径')
+
+    for index, node in enumerate(nodes):
+        path = str(node.get('fullShortPath') or '')
+        if path:
+            segments = path.split('/')
+            if all_event_groups and len(segments) > category_index:
+                segments[category_index] = '*'
+            if len(segments) > visit_index:
+                segments[visit_index] = '*'
+            node['fullShortPath'] = '/'.join(segments)
+        tree_id = str(node.get('treeId') or '')
+        if tree_id:
+            parts = tree_id.split('~')
+            if all_event_groups and len(parts) > category_index + 1:
+                parts[category_index + 1] = '*'
+            if len(parts) > visit_index + 1:
+                parts[visit_index + 1] = '*'
+            node['treeId'] = '~'.join(parts)
+        tree_pid = str(node.get('treePid') or '')
+        if tree_pid:
+            parts = tree_pid.split('~')
+            if all_event_groups and len(parts) > category_index + 1:
+                parts[category_index + 1] = '*'
+            if len(parts) > visit_index + 1:
+                parts[visit_index + 1] = '*'
+            node['treePid'] = '~'.join(parts)
+
+    wildcard_indexes = (category_index, visit_index) if all_event_groups else (visit_index,)
+    for index in wildcard_indexes:
+        node = nodes[index]
+        node['oid'] = '*'
+        node['cnName'] = '所有'
+        node.pop('uid', None)
+        node.pop('id', None)
+        node['nodeChoseName'] = '*EG' if node.get('nodeType') == 1 else '*E'
+        node['asIcon'] = '*s'
+
+    names = [str(node.get('cnName') or node.get('oid') or '') for node in nodes]
+    for index, node in enumerate(nodes):
+        node['absoluteChinesePath'] = '/'.join(names[:index + 1])
+    selector['path'] = str(nodes[-1].get('fullShortPath') or '')
+    return selector
 
 
 def resolve_form(
@@ -314,6 +474,7 @@ def _collect_field_candidates(
     group_name: str,
     visit_name: str,
     visit_event_id: Optional[int],
+    field_oid: str = '',
 ) -> list[tuple[int, dict]]:
     candidates: list[tuple[int, dict]] = []
     seen_ids: set[tuple] = set()
@@ -329,13 +490,13 @@ def _collect_field_candidates(
                 str(item.get('id') or item.get('uid') or item.get('oid') or id(item)),
                 tuple(str(node.get('id') or node.get('uid') or node.get('oid') or node.get('cnName') or '') for node in path),
             )
-            score = _score_item(item, field_label, form_name, visit_name)
+            score = _score_item(item, field_label, form_name, visit_name, field_oid=field_oid)
             if score <= 0 or item_id in seen_ids:
                 continue
             seen_ids.add(item_id)
             candidates.append((score, item))
 
-    for keyword in _search_keywords(field_label, form_name):
+    for keyword in _search_keywords(field_label, form_name, field_oid):
         resp = client.search_objects(
             snapshot_id=snapshot_id,
             version_id=version_id,
@@ -393,6 +554,45 @@ def build_selector_element(client: RdmpClient, item: dict) -> dict:
     }
 
 
+def apply_relative_selector_template(selector: dict, template_path: str) -> dict:
+    """把当前快照重新解析出的 selector 改写为已发布规则的相对路径结构。
+
+    只接受 RDMP 的 ``$EG/$E/$F/$IG`` 上下文占位符。节点 OID/UID 均来自
+    ``selector`` 当前解析结果；模板只决定哪些层级使用“当前”，不会复用旧
+    selector 的 UID 或 contextKey。
+    """
+    path = str(template_path or '').strip()
+    if not path.startswith('$'):
+        return selector
+    segments = path.split('/')
+    result = copy.deepcopy(selector)
+    nodes = (result.get('selector') or {}).get('list') or []
+    if len(nodes) != len(segments):
+        raise ObjectResolveError('已发布规则的相对路径层级与当前对象结构不一致')
+
+    token_types = {'$EG': 1, '$E': 2, '$F': 3, '$IG': 4}
+    built: list[str] = []
+    for node, segment in zip(nodes, segments):
+        built.append(segment)
+        base_token = segment[:-3] if segment.endswith('[$]') else segment
+        expected_type = token_types.get(base_token)
+        if expected_type is not None:
+            if node.get('nodeType') != expected_type:
+                raise ObjectResolveError(f'相对路径节点 {segment} 与当前对象类型不一致')
+            node['cnName'] = '当前'
+            node['frontAuxiliarySymbols'] = '$'
+            node['behindAuxiliarySymbols'] = '[$]' if segment.endswith('[$]') else ''
+            node['nodeChoseName'] = segment
+            node['asIcon'] = '*s'
+            if expected_type in (1, 2):
+                node['oid'] = '*'
+                node.pop('uid', None)
+                node.pop('id', None)
+        node['fullShortPath'] = '/'.join(built)
+    result['path'] = path
+    return result
+
+
 def _flatten_visits(resp: dict) -> list[dict]:
     data = resp.get('data') or {}
     if isinstance(data.get('visitListRespList'), list):
@@ -402,20 +602,22 @@ def _flatten_visits(resp: dict) -> list[dict]:
     return []
 
 
-def _search_keywords(field_label: str, form_name: str) -> list[str]:
-    keys = [field_label]
+def _search_keywords(field_label: str, form_name: str, field_oid: str = '') -> list[str]:
+    keys = [field_oid, field_label] if field_oid else [field_label]
     if form_name and form_name not in field_label:
         keys.append(form_name)
     return keys
 
 
-def _score_item(item: dict, field_label: str, form_name: str, visit_name: str) -> int:
+def _score_item(item: dict, field_label: str, form_name: str, visit_name: str, *, field_oid: str = '') -> int:
     score = 0
     cn_name = (item.get('cnName') or '').strip()
     oid = (item.get('oid') or '').strip()
     abs_path = (item.get('absoluteChinesePath') or '').strip()
 
-    if cn_name == field_label:
+    if field_oid and oid == field_oid:
+        score += 200
+    elif cn_name == field_label:
         score += 100
     elif field_label in cn_name or cn_name in field_label:
         score += 60
@@ -425,7 +627,7 @@ def _score_item(item: dict, field_label: str, form_name: str, visit_name: str) -
         return 0
 
     if form_name:
-        if form_name in abs_path or _path_contains_form(item, form_name):
+        if _path_contains_form(item, form_name):
             score += 40
         else:
             # 表单名不匹配只轻微扣分，避免字段名完全匹配时被误过滤
@@ -437,13 +639,39 @@ def _score_item(item: dict, field_label: str, form_name: str, visit_name: str) -
     return score
 
 
+def _path_contains_oid(item: dict, oid: str, *, node_type: int) -> bool:
+    """空提示不限制；非空提示必须与当前快照返回的结构节点一致。"""
+    if not oid:
+        return True
+    return any(
+        node.get('nodeType') == node_type and str(node.get('oid') or '') == str(oid)
+        for node in item.get('parentPathList') or [] if isinstance(node, dict)
+    )
+
+
 def _path_contains_form(item: dict, form_name: str) -> bool:
+    variants = _form_name_variants(form_name)
     for node in item.get('parentPathList') or []:
-        if (node.get('cnName') or '').strip() == form_name:
-            return True
-        if form_name in (node.get('cnName') or ''):
+        name = (node.get('cnName') or '').strip()
+        node_variants = _form_name_variants(name)
+        if any(candidate in node_variants for candidate in variants):
             return True
     return False
+
+
+def _form_name_variants(name: str) -> set[str]:
+    """表单名称仅做确定性规范化，不把不相近的名称误认为同一表单。"""
+    raw = re.sub(r'\s+', '', str(name or '')).replace('（', '(').replace('）', ')')
+    if not raw:
+        return set()
+    values = {raw}
+    # DVP 常把“表”写在表单名末尾，而 RDMP 通常不带该后缀。
+    if raw.endswith('表') and len(raw) > 1:
+        values.add(raw[:-1])
+    # “血生化（V0）/血生化”是 DVP 对同类表单的精确枚举，分别与 RDMP 表单比较。
+    if '/' in raw:
+        values.update(part for part in raw.split('/') if part)
+    return values
 
 
 def _path_contains_group(item: dict, group_name: str) -> bool:

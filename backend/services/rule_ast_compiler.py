@@ -22,9 +22,12 @@ TIME_DATE_FUNCTIONS = {
 }
 SAFE_CONDITION_FUNCTIONS = TIME_DATE_FUNCTIONS | {'NOT_NA'}
 
-# 这些函数均来自 09 完整规则 JSON。逆向构建不重写其语义，只原样保留 token
-# 并重绑定 SELECTOR；未知函数仍明确拒绝，避免把未验证写法带入目标项目。
-REBINDABLE_RESULT_FUNCTIONS = TIME_DATE_FUNCTIONS | {
+GENERAL_EXPRESSION_FUNCTIONS = {
+    # 比较与空值
+    'EQUAL', 'NOT_EQUAL', 'IS_NA', 'NOT_NA',
+    # 数值与衍生计算（完整规则 JSON 中以 token 表达；此处不执行计算）
+    'PLUS', 'MINUS', 'MULTIPLY', 'DIVISION', 'FLOOR', 'BMI', 'GET_SCORE',
+    # 转换、范围、包含与站点函数
     'TO_TIME_STAMP',
     'TO_NUMBER',
     'IN_RANGE',
@@ -33,13 +36,11 @@ REBINDABLE_RESULT_FUNCTIONS = TIME_DATE_FUNCTIONS | {
     'NOT_INCLUDE',
     'GET_SITE_CODE',
 }
-REBINDABLE_CONDITION_FUNCTIONS = REBINDABLE_RESULT_FUNCTIONS | {
-    'NOT_NA',
-    'IS_NA',
-    'FLOOR',
-    'BMI',
-    'GET_SCORE',
-}
+
+# 这些函数均来自完整规则 JSON。逆向构建不重写其语义，只原样保留 token 并
+# 重绑定 SELECTOR；未知函数仍明确拒绝，避免把未验证写法带入目标项目。
+REBINDABLE_RESULT_FUNCTIONS = TIME_DATE_FUNCTIONS | GENERAL_EXPRESSION_FUNCTIONS
+REBINDABLE_CONDITION_FUNCTIONS = REBINDABLE_RESULT_FUNCTIONS
 
 _NUMBER_LITERAL = re.compile(r'^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$')
 _DATE_LITERAL = re.compile(r'^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?$')

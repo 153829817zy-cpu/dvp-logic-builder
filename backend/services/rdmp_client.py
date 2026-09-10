@@ -1,3 +1,6 @@
+import copy
+import json
+import threading
 import time
 from typing import Any, Optional
 
@@ -11,6 +14,10 @@ class RdmpApiError(Exception):
         self.payload = payload
 
 
+class RdmpAuthenticationError(RdmpApiError):
+    """RDMP 登录态失效，继续逐条试运行没有意义。"""
+
+
 class RdmpClient:
     VISIT_NODE_TYPE = 2
     ITEM_NODE_TYPE = 6
@@ -22,6 +29,9 @@ class RdmpClient:
         self.token = token.strip()
         self.timeout = timeout
         self._ctx_counter = 0
+        self._ctx_lock = threading.Lock()
+        self._object_cache: dict[str, dict] = {}
+        self._object_cache_lock = threading.RLock()
 
     def _headers(self) -> dict:
         headers = {'Content-Type': 'application/json'}
@@ -36,14 +46,27 @@ class RdmpClient:
             return f'{self.base_url}{path}'
         return f'{self.base_url}/api{path}'
 
+    @staticmethod
+    def _is_auth_error(data: dict) -> bool:
+        """兼容 RDMP 用 HTTP 200 返回“用户未登录”的业务鉴权错误。"""
+        message = str(data.get('message') or data.get('msg') or '').lower()
+        return any(marker in message for marker in (
+            '用户未登录', '未登录', '登录失效', '登录已超时', '登录超时',
+            'token失效', 'token 失效',
+            'not login', 'not logged in', 'token expired',
+        ))
+
     def _request(self, method: str, path: str, **kwargs) -> dict:
-        resp = requests.request(
-            method,
-            self._url(path),
-            headers=self._headers(),
-            timeout=self.timeout,
-            **kwargs,
-        )
+        try:
+            resp = requests.request(
+                method,
+                self._url(path),
+                headers=self._headers(),
+                timeout=self.timeout,
+                **kwargs,
+            )
+        except requests.RequestException as exc:
+            raise RdmpApiError(f'RDMP 网络请求失败: {exc}', 0) from exc
         try:
             data = resp.json()
         except Exception as exc:
@@ -52,9 +75,11 @@ class RdmpClient:
                 resp.status_code,
             ) from exc
 
-        if resp.status_code in (401, 403):
+        if resp.status_code in (401, 403) or self._is_auth_error(data):
             # Token 过期，尝试自动重新登录
-            if self._try_renew_token():
+            if not self._try_renew_token():
+                raise RdmpAuthenticationError('RDMP 登录已失效，请重新获取 Token 后再试运行', resp.status_code, data)
+            try:
                 resp = requests.request(
                     method,
                     self._url(path),
@@ -62,13 +87,17 @@ class RdmpClient:
                     timeout=self.timeout,
                     **kwargs,
                 )
-                try:
-                    data = resp.json()
-                except Exception as exc:
-                    raise RdmpApiError(
-                        f'RDMP 响应非 JSON: HTTP {resp.status_code}',
-                        resp.status_code,
-                    ) from exc
+            except requests.RequestException as exc:
+                raise RdmpApiError(f'RDMP 网络请求失败: {exc}', 0) from exc
+            try:
+                data = resp.json()
+            except Exception as exc:
+                raise RdmpApiError(
+                    f'RDMP 响应非 JSON: HTTP {resp.status_code}',
+                    resp.status_code,
+                ) from exc
+            if resp.status_code in (401, 403) or self._is_auth_error(data):
+                raise RdmpAuthenticationError('RDMP 登录已失效，请重新获取 Token 后再试运行', resp.status_code, data)
 
         if resp.status_code >= 400:
             raise RdmpApiError(
@@ -92,6 +121,13 @@ class RdmpClient:
             from models.llm_config_store import get_enabled_llm_config
 
             cfg = load_account_config()
+            # 用户可能在任务启动后刚刚于系统设置重新登录。优先复用新保存的
+            # Token，避免旧的长任务继续拿着过期 Token 做无效请求。
+            latest_token = (cfg.get('token') or '').strip()
+            if latest_token and latest_token != self.token:
+                self.token = latest_token
+                print('[info] 已切换为系统设置中最新的 RDMP Token')
+                return True
             username = (cfg.get('username') or '').strip()
             password = cfg.get('password') or ''
             llm_id = (cfg.get('captcha_llm_config_id') or '').strip()
@@ -148,7 +184,22 @@ class RdmpClient:
             payload['targetSelector'] = target_selector
         if visit_event_id:
             payload['visitEventId'] = visit_event_id
-        return self._request('POST', '/objectselector/promptlistinver', json=payload)
+
+        # 同一次试运行内，很多规则会反复解析同一个字段/表单。缓存 RDMP 原始
+        # 查询结果可避免数百次重复网络调用；返回副本，防止解析器修改共享数据。
+        cache_key = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
+        with self._object_cache_lock:
+            cached = self._object_cache.get(cache_key)
+            if cached is not None:
+                return copy.deepcopy(cached)
+
+        response = self._request('POST', '/objectselector/promptlistinver', json=payload)
+        with self._object_cache_lock:
+            # 为防止异常 DVP 产生无界缓存，保留当前运行中最近 2,000 个查询即可。
+            if len(self._object_cache) >= 2000:
+                self._object_cache.pop(next(iter(self._object_cache)))
+            self._object_cache[cache_key] = copy.deepcopy(response)
+        return response
 
     def grammar_check(self, detail: dict) -> dict:
         return self._request('POST', '/rule/grammarCheck', json=detail)
@@ -161,8 +212,9 @@ class RdmpClient:
         return data.get('data') or f'DVP_{int(time.time())}'
 
     def next_context_key(self) -> str:
-        self._ctx_counter += 1
-        return f'var{int(time.time() * 1000)}{self._ctx_counter}'
+        with self._ctx_lock:
+            self._ctx_counter += 1
+            return f'var{int(time.time() * 1000)}{self._ctx_counter}'
 
     @staticmethod
     def flatten_items(search_resp: dict) -> list[dict]:

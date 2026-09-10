@@ -29,6 +29,7 @@
     </el-table-column>
     <el-table-column prop="rule_oid" label="规则 OID" width="120" />
     <el-table-column prop="rule_name" label="规则名称" min-width="200" show-overflow-tooltip />
+    <el-table-column prop="source_kind_label" label="来源 Tab" width="100" align="center" />
     <el-table-column label="核查类型" width="130" align="center">
       <template #default="{ row }">
         <el-tag :class="typeTagClass(row.check_type)" size="small">{{ row.check_type_label }}</el-tag>

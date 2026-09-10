@@ -31,9 +31,11 @@ class GeneratedRuleEmbedded(EmbeddedDocument):
 
 
 class BuildRecord(Document):
+    project_id = fields.StringField(default='')
     filename = fields.StringField(required=True)
     total_rows = fields.IntField(default=0)
     type_stats = fields.DictField()
+    required_metrics = fields.DictField()
     rules = fields.ListField(EmbeddedDocumentField(GeneratedRuleEmbedded))
     created_at = fields.DateTimeField(default=datetime.utcnow)
 

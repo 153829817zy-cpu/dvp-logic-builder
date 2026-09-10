@@ -14,23 +14,82 @@ def _sanitize_oid_prefix(form_oid: str) -> str:
 
 def generate_rules(parsed_checks: list[dict]) -> list[dict]:
     form_counters: dict[str, int] = {}
-    results = []
+    # DVP 中的核查 ID 是用户可编辑字段，实际文件偶尔会出现重复。RDMP 要求
+    # 规则 OID 全局唯一，因此在生成草案阶段统一修正，保证预览和推送使用同一 OID。
+    explicit_oid_counts: dict[str, int] = {}
     for check in parsed_checks:
+        check_id = str(check.get('dvp_row', {}).get('check_id') or '').strip()
+        if check_id:
+            explicit_oid_counts[check_id] = explicit_oid_counts.get(check_id, 0) + 1
+
+    reserved_oids = set(explicit_oid_counts)
+    used_oids: set[str] = set()
+    explicit_oid_occurrences: dict[str, int] = {}
+    results = []
+    for position, check in enumerate(parsed_checks, start=1):
         row = check.get('dvp_row', {})
         if row.get('check_id'):
-            results.append(generate_single_rule(check, form_seq=0))
+            rule = generate_single_rule(check, form_seq=0)
+            original_oid = rule['rule_oid']
+            occurrence = explicit_oid_occurrences.get(original_oid, 0) + 1
+            explicit_oid_occurrences[original_oid] = occurrence
+            if occurrence > 1:
+                rule['rule_oid'] = _make_unique_duplicate_oid(
+                    original_oid, occurrence, reserved_oids, used_oids
+                )
+                rule['original_rule_oid'] = original_oid
+                rule['oid_adjustment'] = (
+                    f'DVP 核查ID「{original_oid}」重复，已自动调整为「{rule["rule_oid"]}」'
+                )
+            used_oids.add(rule['rule_oid'])
+            results.append(rule)
             continue
 
         form_oid = _sanitize_oid_prefix(row.get('form_oid', ''))
         if not form_oid:
+            if check.get('needs_manual'):
+                pending_oid = f'PENDING_{position:04d}'
+                while pending_oid in reserved_oids or pending_oid in used_oids:
+                    pending_oid = f'{pending_oid}_2'
+                rule = generate_single_rule(check, fallback_oid=pending_oid)
+                used_oids.add(rule['rule_oid'])
+                results.append(rule)
+                continue
             form_name = row.get('form_name') or '未填写表单名'
             raise ValueError(f'表单「{form_name}」缺少 RDMP 表单 OID，无法生成规则 OID')
         form_counters[form_oid] = form_counters.get(form_oid, 0) + 1
-        results.append(generate_single_rule(check, form_seq=form_counters[form_oid]))
+        rule = generate_single_rule(check, form_seq=form_counters[form_oid])
+        # 自动编号理论上不会重复；此处仍做保护，避免与 DVP 中已填写的核查 ID 冲突。
+        if rule['rule_oid'] in used_oids or rule['rule_oid'] in reserved_oids:
+            original_oid = rule['rule_oid']
+            rule['rule_oid'] = _make_unique_duplicate_oid(
+                original_oid, 2, reserved_oids, used_oids
+            )
+            rule['original_rule_oid'] = original_oid
+            rule['oid_adjustment'] = (
+                f'自动生成的规则 OID「{original_oid}」冲突，已调整为「{rule["rule_oid"]}」'
+            )
+        used_oids.add(rule['rule_oid'])
+        results.append(rule)
     return results
 
 
-def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
+def _make_unique_duplicate_oid(
+    original_oid: str,
+    occurrence: int,
+    reserved_oids: set[str],
+    used_oids: set[str],
+) -> str:
+    """为重复 OID 生成 RDMP 可接受且不与已有 ID 冲突的后缀。"""
+    suffix = max(occurrence, 2)
+    while True:
+        candidate = f'{original_oid}_{suffix:03d}'
+        if candidate not in reserved_oids and candidate not in used_oids:
+            return candidate
+        suffix += 1
+
+
+def generate_single_rule(check: dict, form_seq: int = 0, fallback_oid: str = '') -> dict:
     parsed = ParsedCheck(**{k: v for k, v in check.items() if k in _PARSED_CHECK_FIELDS})
     parsed.dvp_row = check.get('dvp_row', {})
     row = parsed.dvp_row
@@ -41,34 +100,58 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         oid = row['check_id']
     elif form_seq > 0 and form_oid:
         oid = f"{form_oid}_{str(form_seq).zfill(3)}"
+    elif fallback_oid:
+        oid = fallback_oid
     else:
         form_name = row.get('form_name') or '未填写表单名'
         raise ValueError(f'表单「{form_name}」缺少 RDMP 表单 OID，无法生成规则 OID')
     name = _build_rule_name(parsed, row)
+    if row.get('expanded_visit'):
+        name = f"{name}（{row['expanded_visit']}）"
     desc = row.get('query_desc', '')
+    if parsed.check_type == 'DERIVED_CALCULATE' and (not desc or desc.strip() == '/'):
+        desc = f"[{parsed.target_field}]由{'、'.join(parsed.derived_input_fields)}自动计算，请核对。"
     if not desc:
-        form_name = row.get('form_name') or '未填写表单名'
-        raise ValueError(f'表单「{form_name}」缺少质疑描述，无法生成逻辑规则')
+        # 读取器会把缺少质疑描述的源行保留为 CUSTOM/人工完善，便于用户定位
+        # 原 Excel 行。这里不能再让一条不完整记录中断整份 DVP 草案生成。
+        if parsed.needs_manual:
+            desc = f"DVP 第 {row.get('row_index', '')} 行缺少质疑描述，请人工补充。"
+            parsed.manual_reason = parsed.manual_reason or 'DVP 缺少质疑描述，无法生成逻辑规则'
+        else:
+            form_name = row.get('form_name') or '未填写表单名'
+            raise ValueError(f'表单「{form_name}」缺少质疑描述，无法生成逻辑规则')
     query_desc = desc
 
     rule = {
         'rule_oid': oid,
         'rule_name': name,
         'rule_desc': desc,
-        'scene': parsed.check_type if parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION') else 'LOGIC_CHECK',
-        'scene_label': {'INTABLE_ACTIVATION': '表内激活', 'DYNAMIC_ACTIVATION': '动态激活'}.get(parsed.check_type, '逻辑核查'),
+        'scene': parsed.check_type if parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION', 'DERIVED_CALCULATE') else 'LOGIC_CHECK',
+        'scene_label': {'INTABLE_ACTIVATION': '表内激活', 'DYNAMIC_ACTIVATION': '动态激活', 'DERIVED_CALCULATE': '衍生计算'}.get(parsed.check_type, '逻辑核查'),
         'check_type': parsed.check_type,
         'check_type_label': parsed.check_type_label,
+        'source_kind': row.get('source_kind', 'LOGIC_CHECK'),
+        'source_kind_label': {
+            'LOGIC_CHECK': '逻辑核查',
+            'DYNAMIC_RULE': '动态规则',
+            'OTHER_RULE': '其他规则',
+        }.get(row.get('source_kind', 'LOGIC_CHECK'), '逻辑核查'),
         'visit': row.get('visit', ''),
         'form_name': row.get('form_name', ''),
         'target_field_label': parsed.target_field,
+        'target_visit': parsed.target_visit,
+        'target_form': parsed.target_form,
+        'target_group': parsed.target_group,
         'condition_field_label': parsed.condition_field,
         'condition_value': parsed.condition_value,
         'lab_normal_range_field': parsed.lab_normal_range_field,
+        'lab_use_not_lb': parsed.lab_use_not_lb,
+        'lab_condition_operator': parsed.lab_condition_operator,
         'comparison_operator': parsed.comparison_operator,
         'comparison_right_field': parsed.comparison_right_field,
         'comparison_right_visit': parsed.comparison_right_visit,
         'comparison_right_form': parsed.comparison_right_form,
+        'comparison_right_group': parsed.comparison_right_group,
         'comparison_left_auxiliary_field': parsed.comparison_left_auxiliary_field,
         'comparison_left_auxiliary_visit': parsed.comparison_left_auxiliary_visit,
         'comparison_left_auxiliary_form': parsed.comparison_left_auxiliary_form,
@@ -99,8 +182,15 @@ def generate_single_rule(check: dict, form_seq: int = 0) -> dict:
         rule.update(_build_comparison_placeholder(parsed, query_desc))
     elif parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION'):
         rule.update(_build_activation_rule(parsed, query_desc))
+    elif parsed.check_type == 'DERIVED_CALCULATE':
+        rule.update(_build_derived_calculation_rule(parsed, query_desc))
     else:
         rule.update(_build_custom_placeholder(parsed, query_desc))
+
+    # 规则构建函数只负责生成表达式，不能覆盖上游设置的流转门禁。
+    if parsed.needs_manual:
+        rule['needs_manual'] = True
+        rule['manual_reason'] = parsed.manual_reason
 
     rule['detail'] = _build_detail_payload(rule, parsed)
     return rule
@@ -226,9 +316,75 @@ def _build_custom_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
     }
 
 
+def _build_derived_calculation_rule(parsed: ParsedCheck, query_desc: str) -> dict:
+    if parsed.derived_function == 'BMI' and parsed.derived_input_fields == ['身高', '体重']:
+        return {
+            'readable_rule': '[BMI] = BMI(身高, 体重)',
+            'logic_expression': 'BMI(身高, 体重) → BMI',
+            'result_expression': 'bmi(身高, 体重)',
+            'condition_expression': '',
+            'condition_iff': None,
+            'trigger_mode': 'derived',
+            'trigger_query': False,
+            'query_desc': query_desc,
+            'needs_manual': False,
+        }
+    if parsed.derived_function == 'ARITHMETIC' and parsed.derived_expression:
+        formula = _format_derived_expression(parsed.derived_expression)
+        return {
+            'readable_rule': f'[{parsed.target_field}] = {formula}',
+            'logic_expression': f'{formula} → {parsed.target_field}',
+            'result_expression': formula,
+            'condition_expression': '',
+            'condition_iff': None,
+            'trigger_mode': 'derived',
+            'trigger_query': False,
+            'query_desc': query_desc,
+            'needs_manual': False,
+        }
+    return {
+        'readable_rule': query_desc,
+        'logic_expression': '衍生计算公式待人工确认',
+        'result_expression': '<待完善>',
+        'condition_expression': '',
+        'condition_iff': None,
+        'trigger_mode': 'derived',
+        'trigger_query': False,
+        'query_desc': query_desc,
+        'needs_manual': True,
+        'manual_reason': '未识别的衍生计算函数或参数',
+    }
+
+
+def _format_derived_expression(tokens: list[dict]) -> str:
+    display = []
+    for token in tokens:
+        if token.get('kind') == 'FIELD':
+            display.append(f"[{token.get('value', '')}]")
+        else:
+            display.append(str(token.get('value') or ''))
+    return ''.join(display)
+
+
 def _build_activation_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     target = '、'.join(parsed.activation_targets) or _require_target(parsed)
-    condition = f"{parsed.condition_field}='{parsed.condition_value}'"
+    clauses = parsed.condition_clauses or [{
+        'operator': 'EQUAL', 'field': parsed.condition_field, 'value': parsed.condition_value,
+    }]
+    condition_parts = []
+    for clause in clauses:
+        field = str(clause.get('field') or '').strip()
+        operator = clause.get('operator') or 'EQUAL'
+        value = str(clause.get('value') or '').strip()
+        if operator == 'NOT_NA':
+            condition_parts.append(f'{field}不为空')
+        elif operator == 'INCLUDE':
+            condition_parts.append(f"{field}包含'{value}'")
+        elif operator == 'NOT_INCLUDE':
+            condition_parts.append(f"{field}不包含'{value}'")
+        else:
+            condition_parts.append(f"{field}='{value}'")
+    condition = ' 且 '.join(part for part in condition_parts if part) or f"{parsed.condition_field}='{parsed.condition_value}'"
     if parsed.check_type == 'INTABLE_ACTIVATION':
         action = '激活字段'
     elif parsed.activation_target_type == 'VISIT_FORMS':
@@ -272,8 +428,9 @@ def _build_lab_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     cond_field = (parsed.condition_field or '').strip()
     cond_val = (parsed.condition_value or '').strip()
 
-    # 从质疑描述判断使用 lbIsNormal 还是 notLbIsNormal
-    use_not_lb = bool(re.search(r'不在|不在|异常|不符合', query))
+    # 函数方向由解析器从“在/不在正常范围”提取。不能再从“异常”字样反推，
+    # 因为它也会出现在临床意义的枚举值中。
+    use_not_lb = parsed.lab_use_not_lb
 
     # 优先使用解析出的实际范围字段名；旧记录没有该字段时才兼容原默认值。
     normal_range_field = (parsed.lab_normal_range_field or '').strip() or '正常值范围'
@@ -291,11 +448,14 @@ def _build_lab_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     else:
         values = [cond_val.strip()] if cond_val.strip() else []
 
+    condition_operator = parsed.lab_condition_operator or 'NOT_EQUAL'
+    comparison = '==' if condition_operator == 'EQUAL' else '!='
+    connector = ' || ' if condition_operator == 'EQUAL' else ' && '
     if len(values) >= 2:
-        cond_parts = [f"{cond_field} != '{v}'" for v in values]
-        condition_exp = ' && '.join(cond_parts)
+        cond_parts = [f"{cond_field} {comparison} '{v}'" for v in values]
+        condition_exp = connector.join(cond_parts)
     elif len(values) == 1:
-        condition_exp = f"{cond_field} != '{values[0]}'"
+        condition_exp = f"{cond_field} {comparison} '{values[0]}'"
     else:
         # 兜底：从质疑描述正则提取
         condition_exp = ''
@@ -347,8 +507,9 @@ def _build_detail_payload(rule: dict, parsed: ParsedCheck) -> dict:
         'scene': 'LOGIC_CHECK',
         'targetObj': {
             'label': parsed.target_field,
-            'formName': parsed.dvp_row.get('form_name', ''),
-            'visit': parsed.dvp_row.get('visit', ''),
+            'formName': parsed.target_form or parsed.dvp_row.get('form_name', ''),
+            'visit': parsed.target_visit or parsed.dvp_row.get('visit', ''),
+            'groupName': parsed.target_group or None,
             'path': '<需在对象选择器中配置>',
             'attribute': 'value',
         },

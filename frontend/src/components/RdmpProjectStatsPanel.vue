@@ -1,33 +1,25 @@
 <template>
   <div class="stats-panel">
     <div class="section-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px">
-        <div>
-          <h3 class="section-title" style="margin: 0">RDMP 项目概览</h3>
-          <p v-if="lastRefreshedText" class="refresh-time">
-            当前展示上次刷新结果 · 刷新于 {{ lastRefreshedText }}
-          </p>
-        </div>
-        <el-button type="primary" :loading="loading" :disabled="loading" @click="loadStats">刷新统计</el-button>
-      </div>
+      <SectionToolbar title="RDMP 项目概览" :subtitle="lastRefreshedText ? `当前展示上次刷新结果 · 刷新于 ${lastRefreshedText}` : '尚未同步项目概览数据'">
+        <template #actions><el-button type="primary" :loading="loading" :disabled="loading" @click="loadStats">刷新统计</el-button></template>
+      </SectionToolbar>
 
       <el-alert v-if="!hasToken" type="warning" :closable="false" style="margin-bottom: 16px">
         请先在「系统设置」中配置 RDMP Token 后再刷新统计。
       </el-alert>
 
-      <!-- 进度条 -->
-      <div v-if="loading || progress.total > 0" style="margin-bottom: 16px">
-        <el-progress
-          :percentage="progressPercent"
-          :status="progressPercent >= 100 ? 'success' : ''"
-          :stroke-width="20"
-          :text-inside="true"
-          :format="(p) => `${progress.completed} / ${progress.total}（${p}%`"
-        />
-        <p v-if="loading" style="color: var(--muted-fg); font-size: 13px; margin-top: 8px">
-          正在并发获取项目统计数据{{ statsList.length ? '，当前仍展示上次刷新结果…' : '，请耐心等待…' }}
-        </p>
-      </div>
+      <TaskStatus
+        v-if="loading || lastRefreshedAt"
+        title="项目概览同步"
+        :status="loading ? 'running' : 'completed'"
+        :completed="loading ? progress.completed : statsList.length"
+        :total="loading ? progress.total : statsList.length"
+        :succeeded="loading ? null : validStats.length"
+        :failed="loading ? null : statsList.length - validStats.length"
+        :current="loading ? (statsList.length ? '正在保留并刷新上次结果' : '正在并发获取项目统计数据') : ''"
+        :refreshed-at="loading ? '' : lastRefreshedText"
+      />
 
       <div v-if="statsList.length" class="stat-grid overview-stat-grid">
         <div class="stat-item">
@@ -64,14 +56,23 @@
         size="small"
         empty-text="点击「刷新统计」获取项目概览"
       >
+        <el-table-column type="expand" width="44">
+          <template #default="{ row }">
+            <el-descriptions :column="3" border size="small" class="project-structure-detail">
+              <el-descriptions-item label="访视">{{ formatMetric(row.visit_count) }}</el-descriptions-item>
+              <el-descriptions-item label="CRF 表单">{{ formatMetric(row.form_count) }}</el-descriptions-item>
+              <el-descriptions-item label="字段组">{{ formatMetric(row.form_group_count) }}</el-descriptions-item>
+              <el-descriptions-item label="字段">{{ formatMetric(row.field_count) }}</el-descriptions-item>
+              <el-descriptions-item label="数据字典">{{ formatMetric(row.dictionary_count) }}</el-descriptions-item>
+              <el-descriptions-item label="检测项">{{ formatMetric(row.test_item_count) }}</el-descriptions-item>
+            </el-descriptions>
+          </template>
+        </el-table-column>
         <el-table-column prop="project_name" label="项目名称" min-width="200" show-overflow-tooltip />
         <el-table-column prop="project_id" label="项目ID" width="100" align="center" />
-        <el-table-column prop="visit_count" label="访视数" width="90" align="center" />
-        <el-table-column prop="form_count" label="表单数" width="90" align="center" />
-        <el-table-column prop="form_group_count" label="字段组数" width="100" align="center" />
-        <el-table-column prop="field_count" label="字段数" width="90" align="center" />
-        <el-table-column prop="dictionary_count" label="数据字典" width="100" align="center" />
-        <el-table-column prop="test_item_count" label="检测项" width="90" align="center" />
+        <el-table-column label="CRF 结构" min-width="180" align="center">
+          <template #default="{ row }">访 {{ formatMetric(row.visit_count) }} · 表 {{ formatMetric(row.form_count) }} · 字段 {{ formatMetric(row.field_count) }}</template>
+        </el-table-column>
         <el-table-column prop="rule_count" label="逻辑规则数" width="110" align="center" />
         <el-table-column label="状态" width="140" align="center">
           <template #default="{ row }">
@@ -137,6 +138,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import ProfileChart from './ProfileChart.vue'
+import SectionToolbar from './SectionToolbar.vue'
+import TaskStatus from './TaskStatus.vue'
 import { fetchLatestRdmpProjectStats, fetchRdmpProjectStatsStream, fetchRuleProfile, fetchRuleProfileProject } from '../api'
 
 const emit = defineEmits(['open-rule-profile'])
@@ -380,8 +383,7 @@ onMounted(() => {
 
 <style scoped>
 .stats-panel {
-  max-width: 1200px;
-  margin: 0 auto;
+  /* 与规则构建页面保持一致：不限制最大宽度，由 .app-content 统一约束 */
 }
 
 .stat-grid {
@@ -390,13 +392,6 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 .overview-stat-grid { margin: 0 0 16px; }.profile-coverage-value { font-size: 23px !important; }
-.refresh-time {
-  margin: 5px 0 0;
-  color: var(--muted-fg);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 .stat-item {
   flex: 1;
   min-width: 120px;
@@ -442,6 +437,7 @@ onMounted(() => {
   color: var(--muted-fg);
   font-size: 13px;
 }
+.project-structure-detail { margin: 10px 24px; }
 .project-profile-body { min-height: 180px; }.project-profile-note { margin-bottom: 16px; }.project-profile-stats { margin-bottom: 16px; }.profile-stat-ratio { margin-top: 5px; color: var(--muted-fg); font-size: 12px; }.project-profile-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }.project-profile-missing-chart { grid-column: 1 / -1; }.project-profile-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted-fg); font-size: 12px; }
 @media (max-width: 760px) { .project-profile-charts { grid-template-columns: 1fr; }.project-profile-footer { align-items: stretch; flex-direction: column; } }
 </style>

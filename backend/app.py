@@ -2,7 +2,9 @@ import json
 import os
 import traceback
 import uuid
-from datetime import datetime
+from queue import Empty, Queue
+from threading import Thread
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_file, stream_with_context
@@ -23,6 +25,7 @@ from services.cursor_agent_service import (
     save_agent_config,
 )
 from services.rule_generator import generate_rules
+from services.required_rule_metrics import summarize_required_rules
 from services.rdmp_rule_pusher import push_dvp_to_rdmp
 from services.feedback_store import (
     ATTACH_DIR,
@@ -39,6 +42,7 @@ from models.build_record_store import (
     get_build_record,
     list_build_records,
 )
+from models.push_record_store import create_push_record, get_push_record, list_push_records
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = MAX_CONTENT_LENGTH
@@ -721,7 +725,31 @@ def latest_rdmp_project_stats():
 @app.route('/api/projects', methods=['GET'])
 def list_projects_api():
     from services.project_store import list_projects
-    return jsonify({'code': 0, 'data': list_projects()})
+    projects = list_projects()
+    project_ids = [project['id'] for project in projects]
+    metrics = {project_id: {'total_rules': 0, 'week_rules': 0} for project_id in project_ids}
+    try:
+        now = datetime.now(timezone(timedelta(hours=8)))
+        week_start = (now - timedelta(days=now.weekday())).date()
+        for record in BuildRecord.objects(project_id__in=project_ids):
+            project_id = record.project_id
+            rule_count = len(record.rules or [])
+            metrics[project_id]['total_rules'] += rule_count
+            created_at = record.created_at
+            if created_at.tzinfo is None:
+                created_at = created_at.replace(tzinfo=timezone.utc)
+            if created_at.astimezone(now.tzinfo).date() >= week_start:
+                metrics[project_id]['week_rules'] += rule_count
+    except Exception as exc:
+        print(f'[warn] MongoDB 读取项目构建指标失败，降级到 JSON: {exc}')
+        from models.build_record_store import build_metrics_by_project
+        metrics = build_metrics_by_project(project_ids)
+
+    for project in projects:
+        stats = metrics[project['id']]
+        stats['saved_minutes'] = stats['total_rules'] * 5
+        project['build_stats'] = stats
+    return jsonify({'code': 0, 'data': projects})
 
 
 @app.route('/api/projects/<project_id>', methods=['GET'])
@@ -1032,8 +1060,47 @@ def _attach_form_oids(parsed_checks: list[dict], project: dict | None):
         (expanded_checks, form_mapping)
     """
     from services.form_resolver import resolve_batch
-    result = resolve_batch(parsed_checks, project)
+    from services.project_store import load_manifest, resolve_project_path
+    from services.visit_scope_expander import expand_visit_scoped_checks
+    selector_hints = {}
+    if project:
+        try:
+            manifest = load_manifest(resolve_project_path(project))
+            rdmp = manifest.get('rdmp') or {}
+            from services.rule_selector_hints import load_rule_selector_hints
+            selector_hints = load_rule_selector_hints(
+                resolve_project_path(project),
+                project_id=int(rdmp['project_id']),
+                version_id=int(rdmp['version_id']),
+                snapshot_id=int(rdmp['snapshot_id']),
+            )
+        except (KeyError, TypeError, ValueError, FileNotFoundError):
+            selector_hints = {}
+    result = resolve_batch(
+        expand_visit_scoped_checks(parsed_checks, selector_hints=selector_hints), project,
+    )
     return result['expanded_checks'], result.get('form_mapping', {})
+
+
+def _next_step_checks(parsed_checks: list[dict]) -> tuple[list[dict], list[dict]]:
+    """待人工完善规则仅展示在当前步骤，不参与后续构建、试运行或创建。"""
+    from services.pipeline_filter import split_next_step_checks
+    return split_next_step_checks(parsed_checks)
+
+
+def _manual_rule_briefs(pending_manual_checks: list[dict]) -> list[dict]:
+    """提取待人工完善规则的简要信息，供前端气泡展示原因。"""
+    briefs = []
+    for check in pending_manual_checks:
+        row = check.get('dvp_row') or {}
+        briefs.append({
+            'seq': row.get('seq'),
+            'check_type': check.get('check_type', ''),
+            'check_type_label': check.get('check_type_label', ''),
+            'target_field': check.get('target_field', ''),
+            'manual_reason': check.get('manual_reason') or '需人工完善',
+        })
+    return briefs
 
 
 
@@ -1070,7 +1137,9 @@ def parse_dvp():
     try:
         parsed = parse_dvp_excel(save_path)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
+        # 预览是当前步骤，必须完整展示自动和待人工完善规则，供用户处理。
         rules = generate_rules(parsed['parsed_checks'])
+        required_metrics = summarize_required_rules(parsed['parsed_checks'], rules)
         return jsonify({
             'code': 0,
             'data': {
@@ -1086,6 +1155,7 @@ def parse_dvp():
                 'rows': parsed['rows'],
                 'parsed_checks': parsed['parsed_checks'],
                 'rules': rules,
+                'required_metrics': required_metrics,
                 'form_mapping': form_mapping,
             },
         })
@@ -1113,7 +1183,7 @@ def parse_dvp_stream():
 
     def generate():
         try:
-            from services.dvp_parser import read_dvp_rows, classify_dvp_rows
+            from services.dvp_parser import read_dvp_rows, _fallback_classify
             rows = read_dvp_rows(save_path)
             total = len(rows)
             yield f"data: {json.dumps({'type': 'total', 'total': total}, ensure_ascii=False)}\n\n"
@@ -1125,36 +1195,24 @@ def parse_dvp_stream():
             def on_progress(completed, t):
                 pass  # 进度在每批结束后由 yield 推送
 
-            # 分批分类，每批结束后推送进度
-            # 单批过大时，模型输出与首个 SSE 事件间隔都可能过长，前端/网关会将
-            # 长连接误判为中断。10 条兼顾上下文质量与可见进度。
+            # 分批本地解析，避免外部 AI/代理超时让 SSE 长时间停在 0 条。
             batch_size = 10
             all_parsed_checks = []
-            classification_source = 'llm'
-            classification_error = ''
+            classification_source = 'local'
+            classification_error = '已使用本地确定性规则模板解析；未覆盖的复杂写法已标记为需人工完善。'
 
             for start in range(0, total, batch_size):
                 batch = rows[start:start + batch_size]
                 yield f"data: {json.dumps({'type': 'progress', 'completed': len(all_parsed_checks), 'total': total, 'phase': 'classifying'}, ensure_ascii=False)}\n\n"
-                try:
-                    from services.dvp_parser import classify_rows_with_llm_batched
-                    batch_results = classify_rows_with_llm_batched(batch, batch_size=batch_size)
-                except Exception as llm_exc:
-                    classification_error = f'LLM 分类失败: {llm_exc}'
-                    try:
-                        from services.cursor_agent_service import classify_rows_with_cursor, CursorNotConfiguredError
-                        batch_results = classify_rows_with_cursor(batch)
-                        classification_source = 'cursor_sdk'
-                        classification_error = f'LLM 不可用已降级为 Cursor SDK（{llm_exc}）'
-                    except Exception as exc2:
-                        classification_source = 'fallback'
-                        classification_error = f'LLM 和 Cursor 均失败: {exc2}'
-                        from services.dvp_parser import _fallback_classify
-                        batch_results = [_fallback_classify(r, classification_error) for r in batch]
+                batch_results = [_fallback_classify(r) for r in batch]
 
                 all_parsed_checks.extend(batch_results)
                 completed = len(all_parsed_checks)
                 yield f"data: {json.dumps({'type': 'progress', 'completed': completed, 'total': total}, ensure_ascii=False)}\n\n"
+
+            # 预览必须在本地模板解析完成后立即可用。AI 补充依赖外部模型，
+            # 网络超时时不能让用户误以为 Excel 解析失败或无限停在 100%。
+            classification_error = '已使用本地确定性规则模板解析；复杂写法已标记为需人工完善。'
 
             # 构建完整结果
             from dataclasses import asdict as _asdict
@@ -1164,7 +1222,9 @@ def parse_dvp_stream():
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
+            # 预览保留全部规则；门禁从“本地构建草案”开始生效。
             rules = generate_rules(parsed_checks_dicts)
+            required_metrics = summarize_required_rules(parsed_checks_dicts, rules)
 
             result_data = {
                 'filename': _dvp_display_filename(safe_name),
@@ -1179,6 +1239,7 @@ def parse_dvp_stream():
                 'rows': [_asdict(r) for r in rows],
                 'parsed_checks': parsed_checks_dicts,
                 'rules': rules,
+                'required_metrics': required_metrics,
                 'form_mapping': form_mapping,
             }
             yield f"data: {json.dumps({'type': 'done', 'data': result_data}, ensure_ascii=False)}\n\n"
@@ -1208,7 +1269,9 @@ def build_dvp():
     try:
         parsed = parse_dvp_excel(save_path)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
-        rules = generate_rules(parsed['parsed_checks'])
+        executable_checks, pending_manual_checks = _next_step_checks(parsed['parsed_checks'])
+        rules = generate_rules(executable_checks)
+        required_metrics = summarize_required_rules(parsed['parsed_checks'], rules)
 
         record = None
         try:
@@ -1230,9 +1293,11 @@ def build_dvp():
                 for r in rules
             ]
             record = BuildRecord(
+                project_id=project_id or '',
                 filename=_dvp_display_filename(safe_name),
                 total_rows=parsed['total_rows'],
                 type_stats=parsed['type_stats'],
+                required_metrics=required_metrics,
                 rules=embedded_rules,
                 created_at=datetime.utcnow(),
             )
@@ -1241,10 +1306,12 @@ def build_dvp():
             print(f'[warn] MongoDB 保存构建记录失败，降级到 JSON: {db_exc}')
             try:
                 record = create_build_record(
+                    project_id=project_id,
                     filename=_dvp_display_filename(safe_name),
                     total_rows=parsed['total_rows'],
                     type_stats=parsed['type_stats'],
                     rules=rules,
+                    required_metrics=required_metrics,
                 )
             except Exception as json_exc:
                 print(f'[warn] JSON 保存构建记录也失败: {json_exc}')
@@ -1265,12 +1332,14 @@ def build_dvp():
                 'summary': {
                     'total_rows': parsed['total_rows'],
                     'type_stats': parsed['type_stats'],
-                    'auto_count': sum(1 for r in rules if not r.get('needs_manual')),
-                    'manual_count': sum(1 for r in rules if r.get('needs_manual')),
+                    'auto_count': len(rules),
+                    'manual_count': len(pending_manual_checks),
                 },
+                'excluded_manual_count': len(pending_manual_checks),
                 'classification_source': parsed.get('classification_source'),
                 'classification_error': parsed.get('classification_error'),
                 'rules': rules,
+                'required_metrics': required_metrics,
                 'form_mapping': form_mapping,
             },
         })
@@ -1298,7 +1367,7 @@ def build_dvp_stream():
 
     def generate():
         try:
-            from services.dvp_parser import read_dvp_rows, classify_rows_with_llm_batched, _fallback_classify
+            from services.dvp_parser import read_dvp_rows, _fallback_classify
             from dataclasses import asdict as _asdict
 
             rows = read_dvp_rows(save_path)
@@ -1309,28 +1378,21 @@ def build_dvp_stream():
                 yield f"data: {json.dumps({'type': 'error', 'message': '空文件'}, ensure_ascii=False)}\n\n"
                 return
 
-            batch_size = 30
+            batch_size = 10
             all_parsed_checks = []
-            classification_source = 'llm'
-            classification_error = ''
+            classification_source = 'local'
+            classification_error = '已使用本地确定性规则模板解析；未覆盖的复杂写法已标记为需人工完善。'
 
             for start in range(0, total, batch_size):
                 batch = rows[start:start + batch_size]
-                try:
-                    batch_results = classify_rows_with_llm_batched(batch, batch_size=batch_size)
-                except Exception as llm_exc:
-                    classification_error = f'LLM 分类失败: {llm_exc}'
-                    try:
-                        from services.cursor_agent_service import classify_rows_with_cursor, CursorNotConfiguredError
-                        batch_results = classify_rows_with_cursor(batch)
-                        classification_source = 'cursor_sdk'
-                    except Exception:
-                        classification_source = 'fallback'
-                        batch_results = [_fallback_classify(r, classification_error) for r in batch]
+                batch_results = [_fallback_classify(r) for r in batch]
 
                 all_parsed_checks.extend(batch_results)
                 completed = len(all_parsed_checks)
                 yield f"data: {json.dumps({'type': 'progress', 'completed': completed, 'total': total, 'phase': 'classify'}, ensure_ascii=False)}\n\n"
+
+            # 构建沿用预览的本地确定性结果，不能因外部 AI 超时而阻塞草案生成。
+            classification_error = '已使用本地确定性规则模板解析；复杂写法已标记为需人工完善。'
 
             yield f"data: {json.dumps({'type': 'progress', 'completed': total, 'total': total, 'phase': 'save'}, ensure_ascii=False)}\n\n"
 
@@ -1340,7 +1402,9 @@ def build_dvp_stream():
 
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
-            rules = generate_rules(parsed_checks_dicts)
+            executable_checks, pending_manual_checks = _next_step_checks(parsed_checks_dicts)
+            rules = generate_rules(executable_checks)
+            required_metrics = summarize_required_rules(parsed_checks_dicts, rules)
 
             record = None
             try:
@@ -1362,9 +1426,11 @@ def build_dvp_stream():
                     for r in rules
                 ]
                 record = BuildRecord(
+                    project_id=project_id or '',
                     filename=_dvp_display_filename(safe_name),
                     total_rows=total,
                     type_stats=type_stats,
+                    required_metrics=required_metrics,
                     rules=embedded_rules,
                     created_at=datetime.utcnow(),
                 )
@@ -1373,10 +1439,12 @@ def build_dvp_stream():
                 print(f'[warn] MongoDB 保存构建记录失败，降级到 JSON: {db_exc}')
                 try:
                     record = create_build_record(
+                        project_id=project_id,
                         filename=_dvp_display_filename(safe_name),
                         total_rows=total,
                         type_stats=type_stats,
                         rules=rules,
+                        required_metrics=required_metrics,
                     )
                 except Exception as json_exc:
                     print(f'[warn] JSON 保存构建记录也失败: {json_exc}')
@@ -1395,12 +1463,14 @@ def build_dvp_stream():
                 'summary': {
                     'total_rows': total,
                     'type_stats': type_stats,
-                    'auto_count': sum(1 for r in rules if not r.get('needs_manual')),
-                    'manual_count': sum(1 for r in rules if r.get('needs_manual')),
+                    'auto_count': len(rules),
+                    'manual_count': len(pending_manual_checks),
                 },
+                'excluded_manual_count': len(pending_manual_checks),
                 'classification_source': classification_source,
                 'classification_error': classification_error,
                 'rules': rules,
+                'required_metrics': required_metrics,
                 'form_mapping': form_mapping,
             }
             yield f"data: {json.dumps({'type': 'done', 'data': result_data}, ensure_ascii=False)}\n\n"
@@ -1497,7 +1567,9 @@ def _rdmp_params_from_request():
             raise ValueError('本地项目不存在')
         manifest = load_manifest(resolve_project_path(project))
         rdmp = manifest.get('rdmp') or {}
-        token = (rdmp.get('token') or get_effective_rdmp_token()).strip()
+        # 账号重新登录会刷新全局 Token；项目 manifest 中的 Token 只是初始化时快照，
+        # 可能已经过期。始终优先使用当前账号 Token，避免“已重新登录仍提示未登录”。
+        token = (get_effective_rdmp_token() or rdmp.get('token') or '').strip()
         if not token:
             raise ValueError('缺少 RDMP Token')
         for key in ('project_id', 'version_id', 'snapshot_id'):
@@ -1510,6 +1582,7 @@ def _rdmp_params_from_request():
             'version_id': int(rdmp['version_id']),
             'snapshot_id': int(rdmp['snapshot_id']),
             'dry_run': dry_run,
+            'local_project_id': local_project_id,
         }
 
     from models.account_config_store import get_effective_rdmp_base_url, get_effective_rdmp_token
@@ -1543,7 +1616,22 @@ def _rdmp_params_from_request():
         'version_id': version_id,
         'snapshot_id': snapshot_id,
         'dry_run': dry_run,
+        'local_project_id': '',
     }
+
+
+def _load_push_selector_hints(project, rdmp_params):
+    """只读取与当前项目/版本/快照一致的已发布规则路径提示。"""
+    if not project:
+        return {}
+    from services.project_store import resolve_project_path
+    from services.rule_selector_hints import load_rule_selector_hints
+    return load_rule_selector_hints(
+        resolve_project_path(project),
+        project_id=rdmp_params['project_id'],
+        version_id=rdmp_params['version_id'],
+        snapshot_id=rdmp_params['snapshot_id'],
+    )
 
 
 @app.route('/api/dvp/push', methods=['POST'])
@@ -1554,7 +1642,7 @@ def push_dvp():
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
     try:
-        save_path, delete_after, safe_name, _, project = _resolve_dvp_input()
+        save_path, delete_after, safe_name, local_project_id, project = _resolve_dvp_input()
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1569,10 +1657,11 @@ def push_dvp():
         # 先解析 DVP 并生成规则草案（与构建预览保持一致，避免重复 OID）
         parsed = parse_dvp_excel(save_path)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
-        rules = generate_rules(parsed['parsed_checks'])
+        executable_checks, pending_manual_checks = _next_step_checks(parsed['parsed_checks'])
+        rules = generate_rules(executable_checks)
 
         data = push_dvp_to_rdmp(
-            parsed['parsed_checks'],
+            executable_checks,
             rules,
             base_url=rdmp_params['base_url'],
             token=rdmp_params['token'],
@@ -1580,7 +1669,25 @@ def push_dvp():
             version_id=rdmp_params['version_id'],
             snapshot_id=rdmp_params['snapshot_id'],
             dry_run=rdmp_params['dry_run'],
+            selector_hints=_load_push_selector_hints(project, rdmp_params),
         )
+        required_metrics = summarize_required_rules(parsed['parsed_checks'], rules, data['results'])
+        data['required_metrics'] = required_metrics
+        data['summary']['required_metrics'] = required_metrics
+        data['summary']['excluded_manual'] = len(pending_manual_checks)
+        data['summary']['excluded_manual_rules'] = _manual_rule_briefs(pending_manual_checks)
+        data['excluded_manual_count'] = len(pending_manual_checks)
+        try:
+            record = create_push_record(
+                filename=_dvp_display_filename(safe_name),
+                local_project_id=local_project_id,
+                dry_run=rdmp_params['dry_run'],
+                summary=data['summary'],
+                results=data['results'],
+            )
+            data['push_record_id'] = record['id']
+        except Exception as store_exc:
+            print(f'[warn] 保存推送结果失败: {store_exc}')
         msg = '试运行完成' if rdmp_params['dry_run'] else '推送完成'
         data['form_mapping'] = form_mapping
         return jsonify({'code': 0, 'message': msg, 'data': data})
@@ -1600,7 +1707,7 @@ def push_dvp_stream():
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
     try:
-        save_path, delete_after, safe_name, _, project = _resolve_dvp_input()
+        save_path, delete_after, safe_name, local_project_id, project = _resolve_dvp_input()
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1613,7 +1720,7 @@ def push_dvp_stream():
 
     def generate():
         try:
-            from services.dvp_parser import read_dvp_rows, classify_rows_with_llm_batched, _fallback_classify
+            from services.dvp_parser import read_dvp_rows, _fallback_classify
             from dataclasses import asdict as _asdict
 
             # 阶段1：解析 Excel
@@ -1626,43 +1733,41 @@ def push_dvp_stream():
                 return
 
             # 阶段2：分批分类
-            batch_size = 30
+            batch_size = 10
             all_parsed_checks = []
-            classification_source = 'llm'
-            classification_error = ''
+            classification_source = 'local'
+            classification_error = '已使用本地确定性规则模板解析；未覆盖的复杂写法已标记为需人工完善。'
 
             for start in range(0, total, batch_size):
                 batch = rows[start:start + batch_size]
-                try:
-                    batch_results = classify_rows_with_llm_batched(batch, batch_size=batch_size)
-                except Exception as llm_exc:
-                    classification_error = f'LLM 分类失败: {llm_exc}'
-                    try:
-                        from services.cursor_agent_service import classify_rows_with_cursor, CursorNotConfiguredError
-                        batch_results = classify_rows_with_cursor(batch)
-                        classification_source = 'cursor_sdk'
-                    except Exception:
-                        classification_source = 'fallback'
-                        batch_results = [_fallback_classify(r, classification_error) for r in batch]
+                batch_results = [_fallback_classify(r) for r in batch]
 
                 all_parsed_checks.extend(batch_results)
                 completed = len(all_parsed_checks)
                 yield f"data: {json.dumps({'type': 'progress', 'completed': completed, 'total': total, 'phase': 'classify'}, ensure_ascii=False)}\n\n"
 
+            # 试运行/推送不再重新等待外部 AI；仅使用已验证的本地模板结果。
+            classification_error = '已使用本地确定性规则模板解析；复杂写法已标记为需人工完善。'
+
             # 阶段3：生成规则
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
-            rules = generate_rules(parsed_checks_dicts)
+            executable_checks, pending_manual_checks = _next_step_checks(parsed_checks_dicts)
+            rules = generate_rules(executable_checks)
 
             # 阶段4：逐条推送
-            push_total = len(parsed_checks_dicts)
+            push_total = len(executable_checks)
             yield f"data: {json.dumps({'type': 'total', 'total': push_total, 'phase': 'push'}, ensure_ascii=False)}\n\n"
 
             from services.rdmp_rule_pusher import push_dvp_to_rdmp
-            push_results_so_far = []
+            progress_queue = Queue()
+            outcome = {}
 
             def on_push_progress(completed, t, result):
-                push_results_so_far.append({
+                progress_queue.put({
+                    'event_type': 'progress',
+                    'completed': completed,
+                    'total': t,
                     'seq': result.seq,
                     'rule_oid': result.rule_oid,
                     'rule_name': result.rule_name,
@@ -1671,21 +1776,72 @@ def push_dvp_stream():
                     'message': result.message,
                 })
 
-            data = push_dvp_to_rdmp(
-                parsed_checks_dicts,
-                rules,
-                base_url=rdmp_params['base_url'],
-                token=rdmp_params['token'],
-                project_id=rdmp_params['project_id'],
-                version_id=rdmp_params['version_id'],
-                snapshot_id=rdmp_params['snapshot_id'],
-                dry_run=rdmp_params['dry_run'],
-                on_progress=on_push_progress,
-            )
+            def on_push_status(stage, message, item):
+                progress_queue.put({
+                    'event_type': 'status',
+                    'stage': stage,
+                    'message': message,
+                    'item': item,
+                })
 
-            # 每条推送完成后推送进度
-            for idx, pr in enumerate(push_results_so_far):
-                yield f"data: {json.dumps({'type': 'progress', 'completed': idx + 1, 'total': push_total, 'phase': 'push', 'item': pr}, ensure_ascii=False)}\n\n"
+            def run_push():
+                try:
+                    outcome['data'] = push_dvp_to_rdmp(
+                        executable_checks,
+                        rules,
+                        base_url=rdmp_params['base_url'],
+                        token=rdmp_params['token'],
+                        project_id=rdmp_params['project_id'],
+                        version_id=rdmp_params['version_id'],
+                        snapshot_id=rdmp_params['snapshot_id'],
+                        dry_run=rdmp_params['dry_run'],
+                        on_progress=on_push_progress,
+                        on_status=on_push_status,
+                        selector_hints=_load_push_selector_hints(project, rdmp_params),
+                    )
+                except Exception as exc:
+                    outcome['error'] = exc
+                    outcome['traceback'] = traceback.format_exc()
+                finally:
+                    progress_queue.put(None)
+
+            Thread(target=run_push, daemon=True).start()
+            pushed_count = 0
+            while True:
+                try:
+                    item = progress_queue.get(timeout=10)
+                except Empty:
+                    # 防止网关/浏览器将长耗时 RDMP 请求误判为连接中断。
+                    yield f"data: {json.dumps({'type': 'status', 'phase': 'push', 'stage': 'waiting', 'completed': pushed_count, 'total': push_total, 'message': '仍在等待 RDMP 响应；单条请求最长等待 20 秒。'}, ensure_ascii=False)}\n\n"
+                    continue
+                if item is None:
+                    break
+                if item.get('event_type') == 'status':
+                    yield f"data: {json.dumps({'type': 'status', 'phase': 'push', **item}, ensure_ascii=False)}\n\n"
+                    continue
+                pushed_count = item['completed']
+                yield f"data: {json.dumps({'type': 'progress', 'completed': pushed_count, 'total': item['total'], 'phase': 'push', 'item': item}, ensure_ascii=False)}\n\n"
+
+            if outcome.get('error'):
+                raise outcome['error']
+            data = outcome['data']
+            required_metrics = summarize_required_rules(parsed_checks_dicts, rules, data['results'])
+            data['required_metrics'] = required_metrics
+            data['summary']['required_metrics'] = required_metrics
+            data['summary']['excluded_manual'] = len(pending_manual_checks)
+            data['summary']['excluded_manual_rules'] = _manual_rule_briefs(pending_manual_checks)
+            data['excluded_manual_count'] = len(pending_manual_checks)
+            try:
+                record = create_push_record(
+                    filename=_dvp_display_filename(safe_name),
+                    local_project_id=local_project_id,
+                    dry_run=rdmp_params['dry_run'],
+                    summary=data['summary'],
+                    results=data['results'],
+                )
+                data['push_record_id'] = record['id']
+            except Exception as store_exc:
+                print(f'[warn] 保存推送结果失败: {store_exc}')
 
             data['form_mapping'] = form_mapping
             yield f"data: {json.dumps({'type': 'done', 'data': data, 'dry_run': rdmp_params['dry_run']}, ensure_ascii=False)}\n\n"
@@ -1698,15 +1854,35 @@ def push_dvp_stream():
     return Response(stream_with_context(generate()), mimetype='text/event-stream')
 
 
+@app.route('/api/dvp/push-history', methods=['GET'])
+def push_history():
+    project_id = (request.args.get('project_id') or '').strip() or None
+    records = list_push_records(project_id, limit=20)
+    for record in records:
+        record['created_at'] = format_beijing_time(record['created_at'])
+    return jsonify({'code': 0, 'data': records})
+
+
+@app.route('/api/dvp/push-history/<record_id>', methods=['GET'])
+def push_history_detail(record_id):
+    record = get_push_record(record_id)
+    if not record:
+        return jsonify({'code': 404, 'message': '推送记录不存在'}), 404
+    record['created_at'] = format_beijing_time(record['created_at'])
+    return jsonify({'code': 0, 'data': record})
+
+
 @app.route('/api/dvp/history', methods=['GET'])
 def build_history():
+    project_id = (request.args.get('project_id') or '').strip()
     try:
-        records = BuildRecord.objects().limit(20)
+        records = BuildRecord.objects(project_id=project_id).limit(20) if project_id else BuildRecord.objects().limit(20)
         data = [{
             'id': str(r.id),
             'filename': r.filename,
             'total_rows': r.total_rows,
             'type_stats': r.type_stats,
+            'required_metrics': r.required_metrics or {},
             'rule_count': len(r.rules),
             'created_at': format_beijing_time(r.created_at),
         } for r in records]
@@ -1714,7 +1890,7 @@ def build_history():
     except Exception as exc:
         print(f'[warn] MongoDB 读取历史失败，降级到 JSON: {exc}')
         try:
-            data = list_build_records(limit=20)
+            data = list_build_records(limit=20, project_id=project_id or None)
             for item in data:
                 item['created_at'] = format_beijing_time(item['created_at'])
             return jsonify({'code': 0, 'data': data})
@@ -1746,6 +1922,7 @@ def build_history_detail(record_id):
                 'filename': record.filename,
                 'total_rows': record.total_rows,
                 'type_stats': record.type_stats,
+                'required_metrics': record.required_metrics or {},
                 'created_at': format_beijing_time(record.created_at),
                 'rules': rules,
             },
@@ -1763,6 +1940,7 @@ def build_history_detail(record_id):
                     'filename': record['filename'],
                     'total_rows': record['total_rows'],
                     'type_stats': record['type_stats'],
+                    'required_metrics': record.get('required_metrics', {}),
                     'created_at': format_beijing_time(record['created_at']),
                     'rules': record.get('rules', []),
                 },

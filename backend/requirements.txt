@@ -5,7 +5,8 @@ openpyxl==3.1.5
 pandas==2.2.3
 python-dotenv==1.0.1
 werkzeug==3.0.4
-requests==2.32.3
+# 支持 local.env 中的 socks5 / socks5h 代理，避免大模型分类降级为本地兜底。
+requests[socks]==2.32.3
 cryptography==43.0.3
 cursor-sdk>=0.1.0
 gunicorn==23.0.0

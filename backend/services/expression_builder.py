@@ -120,14 +120,53 @@ def build_binary_expression(left: list[dict], operator: str, right: list[dict]) 
     symbols = {
         'LT': {'subType': 'LESS_THAN', 'code': '<'},
         'GT': {'subType': 'GREATER_THAN', 'code': '>'},
+        'LTE': {'subType': 'LESS_THAN_OR_EQUAL', 'code': '<='},
+        'GTE': {'subType': 'GREATER_THAN_OR_EQUAL', 'code': '>='},
         'EQUAL': {'subType': 'EQUAL', 'code': '='},
         'NOT_EQUAL': {'subType': 'NOT_EQUAL', 'code': '!='},
+        'PLUS': {'subType': 'PLUS', 'code': '+'},
         'MINUS': {'subType': 'MINUS', 'code': '-'},
+        'MULTIPLY': {'subType': 'MULTIPLY', 'code': '*'},
+        'DIVISION': {'subType': 'DIVISION', 'code': '/'},
     }
     symbol = symbols.get(operator)
     if not symbol:
         raise ValueError(f'不支持的二元表达式操作符: {operator}')
     return [*left, {'type': 'SYMBOL', **symbol}, *right]
+
+
+def build_arithmetic_expression(tokens: list[dict], field_selectors: dict[str, dict]) -> list[dict]:
+    """把 DVP 已解析的受限四则运算 token 编译为 RDMP conditionExp。
+
+    字段不存在或 token 非法时抛错，调用方会将该条标为失败，不会创建一个
+    语义不完整的衍生规则。
+    """
+    operator_map = {
+        '+': {'subType': 'PLUS', 'code': '+'},
+        '-': {'subType': 'MINUS', 'code': '-'},
+        '*': {'subType': 'MULTIPLY', 'code': '*'},
+        '/': {'subType': 'DIVISION', 'code': '/'},
+    }
+    expression: list[dict] = []
+    for token in tokens:
+        kind = token.get('kind')
+        value = str(token.get('value') or '')
+        if kind == 'FIELD':
+            selector = field_selectors.get(value)
+            if not selector:
+                raise ValueError(f'衍生公式字段「{value}」未解析到 RDMP 对象')
+            expression.append(_clone_selector(selector))
+        elif kind == 'NUMBER':
+            expression.append({'type': 'INPUT', 'content': value})
+        elif kind == 'OPERATOR' and value in operator_map:
+            expression.append({'type': 'SYMBOL', **operator_map[value]})
+        elif kind == 'LPAREN':
+            expression.append({'type': 'INPUT', 'content': '('})
+        elif kind == 'RPAREN':
+            expression.append({'type': 'INPUT', 'content': ')'})
+        else:
+            raise ValueError(f'不支持的衍生公式 token: {kind}:{value}')
+    return expression
 
 
 def build_date_apart_expression(left_selector: dict, right_selector: dict) -> list[dict]:
@@ -167,6 +206,8 @@ def build_numeric_comparison_expression(left_selector: dict, operator: str, valu
     symbol = {
         'GT': {'subType': 'GREATER_THAN', 'code': '>'},
         'LT': {'subType': 'LESS_THAN', 'code': '<'},
+        'GTE': {'subType': 'GREATER_THAN_OR_EQUAL', 'code': '>='},
+        'LTE': {'subType': 'LESS_THAN_OR_EQUAL', 'code': '<='},
     }.get(operator)
     if not symbol:
         raise ValueError(f'不支持的数值比较操作符: {operator}')
@@ -268,6 +309,28 @@ def build_activation_detail(*, scene: str, target_objs: list[dict], condition_ex
     return {
         'scene': scene,
         'targetObjs': target_objs,
+        'completeNlp': None,
+        'conditionExp': condition_exp,
+        'conditionExpStr': '',
+    }
+
+
+def build_bmi_expression(height_selector: dict, weight_selector: dict) -> list[dict]:
+    """构建 RDMP 已验证的 bmi(身高, 体重) 衍生计算表达式。"""
+    return [
+        {'type': 'FUNCTION', 'subType': 'BMI', 'expCode': 'bmi'},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+        _clone_selector(height_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        _clone_selector(weight_selector),
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+    ]
+
+
+def build_derived_calculate_detail(*, target_obj: dict, condition_exp: list[dict]) -> dict:
+    return {
+        'scene': 'DERIVED_CALCULATE',
+        'targetObj': target_obj,
         'completeNlp': None,
         'conditionExp': condition_exp,
         'conditionExpStr': '',

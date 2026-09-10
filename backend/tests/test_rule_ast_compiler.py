@@ -17,13 +17,19 @@ from services.rule_ast_compiler import (
     rebind_expression,
     unbound_reference_inputs,
 )
-from services.dvp_parser import DvpRow, _fallback_classify
+from services.dvp_parser import (
+    DvpRow, ParsedCheck, _fallback_classify, classify_dvp_rows,
+    enrich_local_checks_with_llm,
+)
 from services.expression_builder import (
     build_and_expression, build_group_expression, build_include_expression, build_or_expression,
 )
-from services.object_resolver import ObjectResolveError, resolve_field, resolve_visit
-from services.rdmp_rule_pusher import PushResult, push_one_rule
+from services.object_resolver import ObjectResolveError, apply_relative_selector_template, resolve_field, resolve_visit
+from services.rdmp_rule_pusher import PushResult, push_dvp_to_rdmp, push_one_rule
 from services.rule_generator import generate_single_rule
+from services.visit_scope_expander import expand_visit_scoped_checks
+from services.visit_scope import ALL_EVENT_GROUPS, PLANNED_VISITS, is_all_visit_scope, visit_scope_mode
+from services.pipeline_filter import split_next_step_checks
 
 
 def source_selector(uid: str, field: str) -> dict:
@@ -104,6 +110,296 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertNotIn('source-start', rendered)
         self.assertNotIn('source-end', rendered)
         self.assertEqual(rebound[0]['subType'], 'TIME_DIFF')
+
+    @patch('services.dvp_parser.classify_rows_with_llm_batched')
+    def test_rules_first_only_sends_unmatched_entries_to_ai(self, classify_with_llm):
+        required_row = DvpRow(seq=1, check_id='REQ', visit='V1', form_name='表单', query_desc='[姓名]缺失，请核对。')
+        custom_row = DvpRow(seq=2, check_id='CUSTOM', visit='V1', form_name='表单', query_desc='复杂跨表规则')
+        local_checks = [_fallback_classify(required_row), _fallback_classify(custom_row)]
+        classify_with_llm.return_value = [ParsedCheck(
+            check_type='COMPARISON', check_type_label='比较/范围核查', target_field='检查结果',
+            comparison_operator='NUMBER_GT', comparison_value='10', needs_manual=False,
+            dvp_row={'seq': 2, 'check_id': 'CUSTOM', 'visit': 'V1', 'form_name': '表单'},
+        )]
+
+        outcome = enrich_local_checks_with_llm([required_row, custom_row], local_checks)
+
+        self.assertEqual(classify_with_llm.call_args.args[0], [custom_row])
+        self.assertEqual(local_checks[0].check_type, 'REQUIRED')
+        self.assertEqual(local_checks[1].check_type, 'COMPARISON')
+        self.assertEqual(outcome['enriched_count'], 1)
+
+    @patch('services.rdmp_rule_pusher.build_visit_map', return_value={})
+    @patch('services.rdmp_rule_pusher.push_one_rule')
+    def test_dry_run_uses_bounded_parallelism_and_keeps_result_order(self, push_one, _build_visit_map):
+        def mark_dry_run(*args, **kwargs):
+            kwargs['result'].status = 'dry_run_ok'
+            kwargs['result'].grammar_valid = True
+
+        push_one.side_effect = mark_dry_run
+        checks = [
+            {
+                'check_type': 'REQUIRED', 'needs_manual': False,
+                'dvp_row': {'seq': index, 'visit': 'V1', 'form_name': '表单'},
+            }
+            for index in range(1, 5)
+        ]
+        rules = [
+            {'rule_oid': f'R{index}', 'rule_name': f'规则{index}', 'readable_rule': ''}
+            for index in range(1, 5)
+        ]
+        progress, statuses = [], []
+
+        with patch('services.rdmp_rule_pusher.RdmpClient.get_project_basic', return_value={}):
+            outcome = push_dvp_to_rdmp(
+                checks, rules, base_url='http://rdmp.test', token='token', project_id=1,
+                version_id=2, snapshot_id=3, dry_run=True,
+                on_progress=lambda completed, total, result: progress.append((completed, total, result.rule_oid)),
+                on_status=lambda stage, message, item: statuses.append(stage),
+            )
+
+        self.assertEqual(outcome['summary']['dry_run_ok'], 4)
+        self.assertEqual([item['rule_oid'] for item in outcome['results']], ['R1', 'R2', 'R3', 'R4'])
+        self.assertEqual(sorted(item[0] for item in progress), [1, 2, 3, 4])
+        self.assertIn('prepare', statuses)
+        self.assertEqual(push_one.call_count, 4)
+
+    def test_multi_visit_scope_expands_same_visit_rules_with_unique_oids(self):
+        checks = [{
+            'check_type': 'REQUIRED', 'target_visit': '', 'comparison_right_visit': '',
+            'dvp_row': {'check_id': 'VS-1', 'visit': 'V0 基线、V1 手术日', 'form_name': '生命体征'},
+        }]
+
+        expanded = expand_visit_scoped_checks(checks)
+
+        self.assertEqual([item['dvp_row']['check_id'] for item in expanded], ['VS-1_V0', 'VS-1_V1'])
+        self.assertEqual([item['target_visit'] for item in expanded], ['V0 基线', 'V1 手术日'])
+        self.assertEqual([item['dvp_row']['source_check_id'] for item in expanded], ['VS-1', 'VS-1'])
+
+    def test_all_visit_scope_keeps_one_rule_for_wildcard_selector(self):
+        checks = [{
+            'check_type': 'REQUIRED', 'target_visit': '',
+            'dvp_row': {
+                'check_id': 'VS-1', 'form_name': '生命体征',
+                'visit': '筛选期V1\n访视期V2\n访视期V3\n访视期V4\n访视期V5\n访视期V6\n访视期V7\n脱落访视',
+            },
+        }]
+
+        expanded = expand_visit_scoped_checks(checks)
+
+        self.assertTrue(is_all_visit_scope(checks[0]['dvp_row']['visit']))
+        self.assertEqual(len(expanded), 1)
+        self.assertEqual(expanded[0]['dvp_row']['visit_scope'], ALL_EVENT_GROUPS)
+
+    def test_published_wildcard_hint_prevents_finite_visit_expansion(self):
+        query = '[血常规]缺失，请核对。'
+        checks = [{
+            'check_type': 'REQUIRED', 'target_visit': '',
+            'dvp_row': {
+                'check_id': 'LBBR-1', 'form_name': '血常规',
+                'visit': '筛选期V1\n访视期V3\n脱落访视/计划外访视', 'query_desc': query,
+            },
+        }]
+        hints = {'LBBR-1': {
+            'query_text': query,
+            'target': {'path': '*/*/lbbr/lbbr/BRPERF', 'field_oid': 'BRPERF'},
+        }}
+
+        expanded = expand_visit_scoped_checks(checks, selector_hints=hints)
+
+        self.assertEqual(len(expanded), 1)
+        self.assertEqual(expanded[0]['dvp_row']['check_id'], 'LBBR-1')
+        self.assertEqual(expanded[0]['dvp_row']['visit_scope'], ALL_EVENT_GROUPS)
+        self.assertEqual(expanded[0]['dvp_row']['selector_template_source'], 'PUBLISHED_RULE')
+
+    def test_changed_dvp_text_does_not_reuse_published_wildcard_scope(self):
+        checks = [{
+            'check_type': 'REQUIRED', 'target_visit': '',
+            'dvp_row': {
+                'check_id': 'LBBR-1', 'form_name': '血常规',
+                'visit': '筛选期V1、访视期V3', 'query_desc': '[检查日期]缺失，请核对。',
+            },
+        }]
+        hints = {'LBBR-1': {
+            'query_text': '[血常规]缺失，请核对。',
+            'target': {'path': '*/*/lbbr/lbbr/BRPERF', 'field_oid': 'BRPERF'},
+        }}
+
+        expanded = expand_visit_scoped_checks(checks, selector_hints=hints)
+
+        self.assertEqual(len(expanded), 2)
+
+    def test_resolve_field_builds_all_visit_selector_only_for_same_schema(self):
+        def item(visit: str):
+            return {
+                'id': f'item-{visit}', 'uid': 'uid-vsperf', 'oid': 'VSPERF',
+                'cnName': '是否进行生命体征检查', 'nodeType': 6,
+                'fullShortPath': f'JHNFS/{visit}/vs/vs/VSPERF',
+                'parentPathList': [
+                    {'id': 'cat', 'oid': 'JHNFS', 'cnName': '计划内访视', 'nodeType': 1, 'fullShortPath': 'JHNFS', 'treeId': '1~JHNFS'},
+                    {'id': visit, 'oid': visit, 'cnName': visit, 'nodeType': 2, 'fullShortPath': f'JHNFS/{visit}', 'treeId': f'2~JHNFS~{visit}'},
+                    {'id': 'form', 'uid': 'form-vs', 'oid': 'vs', 'cnName': '生命体征', 'nodeType': 3, 'fullShortPath': f'JHNFS/{visit}/vs', 'treeId': f'3~JHNFS~{visit}~form'},
+                    {'id': 'group', 'uid': 'group-vs', 'oid': 'vs', 'cnName': '生命体征', 'nodeType': 4, 'fullShortPath': f'JHNFS/{visit}/vs/vs', 'treeId': f'4~JHNFS~{visit}~form~vs'},
+                ],
+                'treeId': f'6~JHNFS~{visit}~form~vs~VSPERF',
+            }
+
+        client = Mock()
+        client.search_objects.return_value = {'data': {'itemList': []}}
+        client.flatten_items.return_value = [item('V1'), item('V2'), item('V3'), item('V4')]
+        client.next_context_key.return_value = 'target-vsperf'
+
+        selector = resolve_field(
+            client, snapshot_id=3, version_id=2, project_id=1,
+            field_label='是否进行生命体征检查', form_name='生命体征',
+            visit_name='V1\nV2\nV3\nV4\n脱落访视', visit_map={},
+        )
+
+        self.assertEqual(selector['path'], '*/*/vs/vs/VSPERF')
+        self.assertEqual([node['oid'] for node in selector['selector']['list'][:2]], ['*', '*'])
+
+    def test_resolve_field_honors_published_visit_scope_with_finite_dvp_text(self):
+        def item(visit: str):
+            return {
+                'id': f'item-{visit}', 'uid': 'uid-brperf', 'oid': 'BRPERF',
+                'cnName': '血常规', 'nodeType': 6,
+                'fullShortPath': f'JHNFS/{visit}/lbbr/lbbr/BRPERF',
+                'parentPathList': [
+                    {'nodeType': 1, 'oid': 'JHNFS', 'cnName': '计划内访视'},
+                    {'nodeType': 2, 'oid': visit, 'cnName': visit},
+                    {'nodeType': 3, 'oid': 'lbbr', 'cnName': '血常规'},
+                    {'nodeType': 4, 'oid': 'lbbr', 'cnName': '血常规'},
+                ],
+            }
+
+        client = Mock()
+        client.search_objects.return_value = {'data': {'itemList': []}}
+        client.flatten_items.return_value = [item('V1'), item('V3'), item('EXIT')]
+        client.next_context_key.return_value = 'target-brperf'
+
+        selector = resolve_field(
+            client, snapshot_id=3, version_id=2, project_id=1,
+            field_label='血常规', form_name='血常规',
+            visit_name='筛选期V1\n访视期V3\n脱落访视/计划外访视',
+            visit_scope=ALL_EVENT_GROUPS, field_oid='BRPERF',
+            form_oid='lbbr', group_oid='lbbr', visit_map={},
+        )
+
+        self.assertEqual(selector['path'], '*/*/lbbr/lbbr/BRPERF')
+
+    def test_rebuilds_published_relative_condition_path_from_current_selector(self):
+        selector = {
+            'type': 'SELECTOR', 'contextKey': 'new-context',
+            'path': '*/*/lbbr/lbbr/BRPERF', 'structType': 'ITEM',
+            'selector': {'properties': 1, 'list': [
+                {'nodeType': 1, 'oid': '*', 'cnName': '所有', 'fullShortPath': '*'},
+                {'nodeType': 2, 'oid': '*', 'cnName': '所有', 'fullShortPath': '*/*'},
+                {'nodeType': 3, 'oid': 'lbbr', 'uid': 'new-form', 'cnName': '血常规', 'fullShortPath': '*/*/lbbr'},
+                {'nodeType': 4, 'oid': 'lbbr', 'uid': 'new-group', 'cnName': '血常规', 'fullShortPath': '*/*/lbbr/lbbr'},
+                {'nodeType': 6, 'oid': 'BRPERF', 'uid': 'new-field', 'cnName': '血常规', 'fullShortPath': '*/*/lbbr/lbbr/BRPERF'},
+            ]},
+        }
+
+        relative = apply_relative_selector_template(
+            selector, '$EG/$E/$F/$IG/BRPERF',
+        )
+
+        self.assertEqual(relative['path'], '$EG/$E/$F/$IG/BRPERF')
+        self.assertEqual(relative['contextKey'], 'new-context')
+        self.assertEqual(
+            [node.get('uid') for node in relative['selector']['list'][2:]],
+            ['new-form', 'new-group', 'new-field'],
+        )
+        self.assertEqual(
+            [node['cnName'] for node in relative['selector']['list'][:4]],
+            ['当前', '当前', '当前', '当前'],
+        )
+
+    def test_resolve_field_uses_published_oid_hint_for_same_named_candidates(self):
+        def item(oid: str):
+            return {
+                'id': oid, 'uid': f'uid-{oid}', 'oid': oid, 'cnName': '其他', 'nodeType': 6,
+                'fullShortPath': f'JHNFS/V1/mh4/mh4/{oid}',
+                'parentPathList': [
+                    {'nodeType': 1, 'oid': 'JHNFS', 'cnName': '计划内访视'},
+                    {'nodeType': 2, 'oid': 'V1', 'cnName': '筛选期'},
+                    {'nodeType': 3, 'oid': 'mh4', 'cnName': '现病史'},
+                    {'nodeType': 4, 'oid': 'mh4', 'cnName': '现病史'},
+                ],
+            }
+        client = Mock()
+        client.search_objects.return_value = {'data': {'itemList': []}}
+        client.flatten_items.return_value = [item('MH4CODOT'), item('MH4SEVOT'), item('MH4PO3')]
+        client.next_context_key.return_value = 'target-other'
+
+        resolved = resolve_field(
+            client, snapshot_id=3, version_id=2, field_label='其他', form_name='现病史',
+            visit_name='V1', visit_event_id=1, field_oid='MH4SEVOT', form_oid='mh4', group_oid='mh4',
+        )
+
+        self.assertEqual(resolved['path'], 'JHNFS/V1/mh4/mh4/MH4SEVOT')
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_push_required_rule_applies_verified_target_oid_hint(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=1, check_id='MH4-4', visit='V1', form_name='现病史',
+            query_desc='[损伤原因]填写为<其他>，[其他]缺失，请核对。',
+        ))
+        resolve_field.return_value = bound_selector('other', '其他')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        hint = {
+            'target': {
+                'field_oid': 'MH4CODOT', 'form_oid': 'mh4', 'group_oid': 'mh4',
+                'path': '*/*/mh4/mh4/MH4CODOT',
+            },
+            'conditions': [{
+                'field_oid': 'MH4COD', 'form_oid': 'mh4', 'group_oid': 'mh4',
+                'visit_oid': 'V1', 'path': 'JHNFS/V1/mh4/mh4/MH4COD',
+            }],
+        }
+
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result,
+            visit_map={'V1': 1}, rule_hint=hint,
+        )
+
+        self.assertEqual(resolve_field.call_args_list[0].kwargs['field_oid'], 'MH4CODOT')
+        self.assertEqual(resolve_field.call_args_list[1].kwargs['field_oid'], 'MH4COD')
+        self.assertEqual(resolve_field.call_args_list[0].kwargs['visit_scope'], ALL_EVENT_GROUPS)
+        self.assertEqual(resolve_field.call_args_list[1].kwargs['visit_scope'], '')
+        self.assertEqual(result.status, 'dry_run_ok')
+
+    def test_planned_visit_scope_generates_jhnfs_wildcard_only(self):
+        self.assertEqual(visit_scope_mode('V1\nV2\nV3\nV4'), PLANNED_VISITS)
+
+    def test_explicit_cross_visit_rule_is_not_expanded(self):
+        checks = [{
+            'check_type': 'COMPARISON', 'target_visit': '', 'comparison_right_visit': 'V2 随访',
+            'dvp_row': {'check_id': 'DATE-1', 'visit': 'V0 基线、V1 手术日', 'form_name': '表单'},
+        }]
+
+        self.assertEqual(expand_visit_scoped_checks(checks), checks)
+
+    def test_pending_manual_rule_does_not_flow_to_next_step(self):
+        executable, pending = split_next_step_checks([
+            {'check_type': 'REQUIRED', 'needs_manual': False},
+            {'check_type': 'CUSTOM', 'needs_manual': True},
+        ])
+
+        self.assertEqual([check['check_type'] for check in executable], ['REQUIRED'])
+        self.assertEqual([check['check_type'] for check in pending], ['CUSTOM'])
+
+    @patch('services.dvp_parser.classify_rows_with_llm_batched')
+    def test_classify_defaults_to_local_templates_without_waiting_for_llm(self, classify_with_llm):
+        result = classify_dvp_rows([
+            DvpRow(seq=1, check_id='CUSTOM', visit='V1', form_name='表单', query_desc='复杂跨表规则'),
+        ])
+
+        classify_with_llm.assert_not_called()
+        self.assertEqual(result['classification_source'], 'local')
+        self.assertEqual(result['parsed_checks'][0]['check_type'], 'CUSTOM')
 
     def test_binding_key_distinguishes_same_named_fields_in_different_repeating_groups(self):
         first = source_selector('dose-a', '剂量')
@@ -193,6 +489,35 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertIn('target-value', str(detail))
         self.assertNotIn('source-value', str(detail))
         self.assertEqual(compile_supported_logic_check(ast, bindings), detail)
+
+    def test_compile_rebinds_verified_arithmetic_tokens_without_executing_them(self):
+        target = source_selector('bmi', 'BMI')
+        height = source_selector('height', '身高')
+        weight = source_selector('weight', '体重')
+        ast = build_rule_ast({
+            'scene': 'LOGIC_CHECK', 'targetObj': target, 'iff': False, 'triggerQuery': True,
+            'resultExp': [
+                weight, {'type': 'SYMBOL', 'subType': 'DIVISION', 'code': '/'},
+                {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+                height, {'type': 'SYMBOL', 'subType': 'DIVISION', 'code': '/'},
+                {'type': 'INPUT', 'content': '100'},
+                {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+                {'type': 'SYMBOL', 'subType': 'MULTIPLY', 'code': '*'},
+                {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+                height, {'type': 'SYMBOL', 'subType': 'DIVISION', 'code': '/'},
+                {'type': 'INPUT', 'content': '100'},
+                {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+            ],
+        }, query_text='BMI 由身高和体重计算。')
+        bindings = {
+            binding_key(ast['target']): bound_selector('bmi', 'BMI'),
+            binding_key(build_rule_ast({'targetObj': height})['target']): bound_selector('height', '身高'),
+            binding_key(build_rule_ast({'targetObj': weight})['target']): bound_selector('weight', '体重'),
+        }
+        detail = compile_rebindable_logic_check(ast, bindings)
+        self.assertIn('DIVISION', [item.get('subType') for item in detail['resultExp']])
+        self.assertIn('MULTIPLY', [item.get('subType') for item in detail['resultExp']])
+        self.assertNotIn('source-', str(detail))
 
     def test_compile_rejects_unknown_rebind_function(self):
         target = source_selector('value', '检测值')
@@ -934,6 +1259,141 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual(parsed.comparison_operator, 'NUMBER_OUTSIDE_RANGE')
         self.assertEqual((parsed.comparison_value, parsed.comparison_upper_value), ('90', '140'))
 
+    def test_parses_bracketed_numeric_range_when_placeholder_and_range_both_have_units(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=57, check_id='RANGE-UNIT-PARSE', visit='V1', form_name='人口学资料',
+            query_desc='[身高]填写为<XXX>（cm），不在[140-200]（cm）范围内，请核对。',
+        ))
+        self.assertEqual(parsed.check_type, 'COMPARISON')
+        self.assertEqual(parsed.target_field, '身高')
+        self.assertEqual(parsed.comparison_operator, 'NUMBER_OUTSIDE_RANGE')
+        self.assertEqual((parsed.comparison_value, parsed.comparison_upper_value), ('140', '200'))
+
+    def test_parses_percentage_range_and_date_comparison_with_dvp_punctuation(self):
+        range_rule = _fallback_classify(DvpRow(
+            seq=57, check_id='PERCENT-RANGE', visit='V1', form_name='造影结果',
+            query_desc='[狭窄程度]不在（70%-99%）范围内，请核对。',
+        ))
+        self.assertEqual(range_rule.comparison_operator, 'NUMBER_OUTSIDE_RANGE')
+        self.assertEqual((range_rule.comparison_value, range_rule.comparison_upper_value), ('70', '99'))
+
+        date_rule = _fallback_classify(DvpRow(
+            seq=58, check_id='DATE-PUNCTUATION', visit='V1', form_name='量表',
+            query_desc='[评分日期]，早于本访视[访视日期]，请核对。',
+        ))
+        self.assertEqual(date_rule.comparison_operator, 'DATE_BEFORE_FIELD')
+        self.assertEqual((date_rule.target_field, date_rule.comparison_right_field), ('评分日期', '访视日期'))
+
+    def test_parses_dvp_not_equal_aliases_and_date_without_placeholder_value(self):
+        direct = _fallback_classify(DvpRow(
+            seq=58, check_id='NOT-EQUAL-ALIAS', visit='V1', form_name='手术基本信息',
+            query_desc='[靶病变数量]填写不为<1>，请核对。',
+        ))
+        self.assertEqual((direct.comparison_operator, direct.comparison_value), ('FIELD_NOT_EQUAL_VALUE', '1'))
+
+        should_not = _fallback_classify(DvpRow(
+            seq=59, check_id='SHOULD-NOT-EQUAL', visit='V1', form_name='妊娠试验',
+            query_desc='[如果否，请说明]不应填写为<未查(ND)>，请核对。',
+        ))
+        self.assertEqual(should_not.comparison_operator, 'FIELD_NOT_EQUAL_VALUE')
+
+        date_rule = _fallback_classify(DvpRow(
+            seq=60, check_id='DATE-EMPTY-PLACEHOLDER', visit='V1', form_name='严重不良事件',
+            query_desc='[是，请填写日期]填写为，早于[发生日期]，请核对。',
+        ))
+        self.assertEqual(date_rule.comparison_operator, 'DATE_BEFORE_FIELD')
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_pushes_explicit_field_mismatch(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=61, check_id='FIELD-MISMATCH', visit='V1', form_name='器械缺陷',
+            query_desc='[发生日期]，与[穿刺开始日期]不一致，请核对。',
+        ))
+        self.assertEqual(parsed.comparison_operator, 'FIELD_NOT_EQUAL')
+        resolve_field.side_effect = [bound_selector('event-date', '发生日期'), bound_selector('puncture-date', '穿刺开始日期')]
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result, visit_map={'V1': 1},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertIn('NOT_EQUAL', [item.get('subType') for item in client.grammar_check.call_args.args[0]['resultExp']])
+
+    @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_pushes_bracketed_cross_form_value_combination_by_explicit_paths(self, resolve_field, resolve_code):
+        parsed = _fallback_classify(DvpRow(
+            seq=59, check_id='CROSS-FORM-COMBO', visit='V2', form_name='当前表单',
+            query_desc=(
+                '[V1筛选期][妊娠检查][检查结果]填写为<阳性>，'
+                '[V1筛选期][入选标准][入选标准10]填写为<否>，请核对。'
+            ),
+        ))
+        self.assertEqual(parsed.comparison_operator, 'VALUE_COMBINATION_EQUAL')
+        self.assertEqual((parsed.target_field, parsed.target_visit, parsed.target_form), ('入选标准10', 'V1筛选期', '入选标准'))
+        self.assertEqual(parsed.condition_clauses[0]['field'], '检查结果')
+        self.assertEqual(parsed.condition_clauses[0]['form'], '妊娠检查')
+
+        resolve_field.side_effect = [
+            bound_selector('criterion', '入选标准10'), bound_selector('pregnancy', '检查结果'),
+        ]
+        resolve_code.side_effect = lambda _client, **kwargs: (kwargs['display_value'], '')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result,
+            visit_map={'V1筛选期': 11, 'V2': 12},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(resolve_field.call_args_list[0].kwargs['form_name'], '入选标准')
+        self.assertEqual(resolve_field.call_args_list[0].kwargs['visit_name'], 'V1筛选期')
+        self.assertEqual(resolve_field.call_args_list[1].kwargs['form_name'], '妊娠检查')
+        self.assertEqual(resolve_field.call_args_list[1].kwargs['visit_name'], 'V1筛选期')
+
+    @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_pushes_enum_condition_with_target_not_equal(self, resolve_field, resolve_code):
+        parsed = _fallback_classify(DvpRow(
+            seq=60, check_id='ENUM-NOT-EQUAL', visit='V1', form_name='手术记录',
+            query_desc='[组别]填写为<试验组>，[手术方式]填写不为<导航手术>，请核对。',
+        ))
+        self.assertEqual(parsed.comparison_operator, 'VALUE_COMBINATION_NOT_EQUAL')
+        self.assertEqual(parsed.condition_clauses[0]['operator'], 'EQUAL')
+        resolve_field.side_effect = [bound_selector('operation', '手术方式'), bound_selector('group', '组别')]
+        resolve_code.side_effect = lambda _client, **kwargs: (kwargs['display_value'], '')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result, visit_map={'V1': 1},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        detail = client.grammar_check.call_args.args[0]
+        self.assertIn('NOT_EQUAL', [item.get('subType') for item in detail['resultExp']])
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_parses_and_pushes_symbolic_two_field_comparison(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=58, check_id='BP-COMPARE', visit='V1', form_name='生命体征',
+            query_desc='[舒张压]≥[收缩压]，请核对。',
+        ))
+        self.assertEqual(parsed.check_type, 'COMPARISON')
+        self.assertEqual(parsed.target_field, '舒张压')
+        self.assertEqual(parsed.comparison_operator, 'FIELD_GREATER_THAN_OR_EQUAL')
+        self.assertEqual(parsed.comparison_right_field, '收缩压')
+        resolve_field.side_effect = [bound_selector('dia', '舒张压'), bound_selector('sys', '收缩压')]
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result, visit_map={'V1': 1},
+        )
+        detail = client.grammar_check.call_args.args[0]
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertIn('GREATER_THAN_OR_EQUAL', [item.get('subType') for item in detail['resultExp']])
+
     @patch('services.rdmp_rule_pusher.resolve_field')
     def test_pushes_single_field_value_rule_without_losing_multiple_values(self, resolve_field):
         parsed = _fallback_classify(DvpRow(
@@ -959,6 +1419,29 @@ class RuleAstCompilerTests(unittest.TestCase):
             query_desc='既往病史[是否入组]填写为<是>，[一般入选标准]填写为<否>，请核对。',
         ))
         self.assertEqual(parsed.check_type, 'CUSTOM')
+
+    @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_pushes_or_joined_value_combination(self, resolve_field, resolve_code):
+        parsed = _fallback_classify(DvpRow(
+            seq=59, check_id='OR-COMBO-PUSH', visit='V1', form_name='入排标准',
+            query_desc='[脊柱肿瘤]填写为<有>，或[脊柱结核]填写为<有>，[排除标准2]填写为<否>，请核对。',
+        ))
+        self.assertEqual(parsed.comparison_operator, 'VALUE_COMBINATION_EQUAL')
+        self.assertEqual([x['join_with_previous'] for x in parsed.condition_clauses], ['AND', 'OR'])
+        resolve_field.side_effect = [
+            bound_selector('exclude', '排除标准2'), bound_selector('tumor', '脊柱肿瘤'), bound_selector('tb', '脊柱结核'),
+        ]
+        resolve_code.side_effect = lambda _client, **kwargs: (kwargs['display_value'], '')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True, result=result, visit_map={'V1': 1},
+        )
+        detail = client.grammar_check.call_args.args[0]
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertIn('OR', [item.get('subType') for item in detail['conditionExp']])
 
     @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
     @patch('services.rdmp_rule_pusher.resolve_field')
@@ -1006,6 +1489,50 @@ class RuleAstCompilerTests(unittest.TestCase):
         detail = client.grammar_check.call_args.args[0]
         self.assertIn('NOT_LB_IS_NORMAL', [item.get('subType') for item in detail['resultExp']])
 
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_builds_lab_normality_function_for_direct_clinical_significance_values(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=56, check_id='LAB-DIRECT-SIGNIFICANCE', visit='V1', form_name='血常规',
+            query_desc=(
+                '[结果]填写为<XXX>，在正常值范围内，'
+                '[临床意义判定]填写为<异常无临床意义>或<异常有临床意义>，请核对。'
+            ),
+        ))
+        self.assertEqual(parsed.check_type, 'LAB')
+        self.assertFalse(parsed.lab_use_not_lb)
+        self.assertEqual(parsed.lab_condition_operator, 'EQUAL')
+        self.assertEqual(parsed.condition_value, '异常无临床意义||异常有临床意义')
+
+        draft = generate_single_rule(asdict(parsed))
+        self.assertIn('lbIsNormal', draft['result_expression'])
+        self.assertIn("临床意义判定 == '异常无临床意义'", draft['condition_expression'])
+
+        resolve_field.side_effect = [
+            bound_selector('result', '结果'), bound_selector('range', '正常值范围'),
+            bound_selector('significance', '临床意义判定'),
+        ]
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), draft, project_id=1, version_id=2, snapshot_id=3,
+            dry_run=True, result=result, visit_map={'V1': 1},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        detail = client.grammar_check.call_args.args[0]
+        self.assertIn('LB_IS_NORMAL', [item.get('subType') for item in detail['resultExp']])
+        self.assertIn('OR', [item.get('subType') for item in detail['conditionExp']])
+        self.assertNotIn('NOT_EQUAL', [item.get('subType') for item in detail['conditionExp']])
+
+    def test_builds_not_lb_is_normal_for_abnormal_result_with_normal_significance(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=57, check_id='LAB-ABNORMAL-SIGNIFICANCE', visit='V1', form_name='血常规',
+            query_desc='[结果]填写为<XXX>，不在正常值范围内，[临床意义判定]填写为<正常>，请核对。',
+        ))
+        self.assertEqual(parsed.check_type, 'LAB')
+        self.assertTrue(parsed.lab_use_not_lb)
+        self.assertEqual(parsed.lab_condition_operator, 'EQUAL')
+        self.assertIn('notLbIsNormal', generate_single_rule(asdict(parsed))['result_expression'])
+
     @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
     @patch('services.rdmp_rule_pusher.resolve_field')
     def test_push_builds_cross_form_not_na_include_and_conditions(self, resolve_field, resolve_code):
@@ -1040,6 +1567,124 @@ class RuleAstCompilerTests(unittest.TestCase):
             [item['subType'] for item in detail['conditionExp'] if item.get('type') == 'FUNCTION'],
             ['NOT_NA', 'INCLUDE'],
         )
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_builds_bmi_derived_calculation_from_explicit_dvp_formula(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=13, check_id='BMI', visit='筛选期', form_name='人口学资料', field_label='BMI',
+            check_content='[BMI]=[体重]÷（[身高]/100*[身高]/100）。', query_desc='/',
+        ))
+        self.assertEqual(parsed.check_type, 'DERIVED_CALCULATE')
+        self.assertEqual(parsed.derived_input_fields, ['身高', '体重'])
+        draft = generate_single_rule(asdict(parsed), form_seq=0)
+        self.assertEqual(draft['scene'], 'DERIVED_CALCULATE')
+        self.assertFalse(draft['needs_manual'])
+
+        resolve_field.side_effect = [
+            bound_selector('bmi', 'BMI'), bound_selector('height', '身高'), bound_selector('weight', '体重'),
+        ]
+        client = Mock()
+        client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), draft, project_id=1, version_id=2, snapshot_id=3,
+            dry_run=True, result=result, visit_map={'筛选期': 1},
+        )
+        detail = client.grammar_check.call_args.args[0]
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(detail['scene'], 'DERIVED_CALCULATE')
+        self.assertEqual([item['subType'] for item in detail['conditionExp'] if item.get('type') == 'FUNCTION'], ['BMI'])
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_builds_explicit_arithmetic_derived_calculation(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=14, check_id='SCORE', visit='筛选期', form_name='量表评估', field_label='总评分',
+            check_content='[总评分] = ([疼痛评分]+[活动评分])*2-[扣减分]。', query_desc='/',
+        ))
+        self.assertEqual(parsed.check_type, 'DERIVED_CALCULATE')
+        self.assertEqual(parsed.derived_function, 'ARITHMETIC')
+        self.assertEqual(parsed.derived_input_fields, ['疼痛评分', '活动评分', '扣减分'])
+        draft = generate_single_rule(asdict(parsed), form_seq=0)
+        self.assertEqual(draft['result_expression'], '([疼痛评分]+[活动评分])*2-[扣减分]')
+        self.assertFalse(draft['needs_manual'])
+
+        resolve_field.side_effect = [
+            bound_selector('total', '总评分'), bound_selector('pain', '疼痛评分'),
+            bound_selector('activity', '活动评分'), bound_selector('deduct', '扣减分'),
+        ]
+        client = Mock()
+        client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), draft, project_id=1, version_id=2, snapshot_id=3,
+            dry_run=True, result=result, visit_map={'筛选期': 1},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        detail = client.grammar_check.call_args.args[0]
+        self.assertEqual(detail['scene'], 'DERIVED_CALCULATE')
+        self.assertEqual(
+            [item['subType'] for item in detail['conditionExp'] if item.get('type') == 'SYMBOL'],
+            ['PLUS', 'MULTIPLY', 'MINUS'],
+        )
+
+    def test_does_not_guess_natural_language_derived_calculation(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=15, check_id='SCORE-MANUAL', visit='筛选期', form_name='量表评估', field_label='总评分',
+            check_content='总评分为疼痛评分和活动评分的加总。', query_desc='请核对。',
+        ))
+        self.assertNotEqual(parsed.check_type, 'DERIVED_CALCULATE')
+
+    def test_does_not_build_self_referential_derived_calculation(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=16, check_id='SCORE-LOOP', visit='筛选期', form_name='量表评估', field_label='总评分',
+            check_content='[总评分]=[总评分]+[附加分]。', query_desc='请核对。',
+        ))
+        self.assertNotEqual(parsed.check_type, 'DERIVED_CALCULATE')
+
+    def test_source_dynamic_sheet_rule_is_not_misclassified_as_comparison(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=1, check_id='DYN-001', visit='V1', form_name='入组情况', field_label='是否入组',
+            query_desc='是否入组=是，触发随访表。', source_kind='DYNAMIC_RULE',
+            activation_target_visit='V2\nV3', activation_target_form='随访表', activation_target_field='NA',
+        ))
+        self.assertEqual((parsed.check_type, parsed.activation_target_type), ('DYNAMIC_ACTIVATION', 'FORM'))
+        self.assertEqual(parsed.activation_targets, ['随访表', '随访表'])
+        self.assertEqual(parsed.activation_target_visits, ['V2', 'V3'])
+        self.assertEqual(generate_single_rule(asdict(parsed))['scene'], 'DYNAMIC_ACTIVATION')
+
+    def test_source_dynamic_sheet_event_rule_stays_manual(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=2, check_id='DYN-002', visit='新增试验参与者', form_name='试验参与者信息',
+            field_label='试验参与者信息', query_desc='新增试验参与者的信息提交后，触发所有表单。',
+            source_kind='DYNAMIC_RULE', activation_target_visit='V1',
+            activation_target_form='除[入组结果]外所有表单', activation_target_field='NA',
+        ))
+        self.assertTrue(parsed.needs_manual)
+        self.assertEqual(parsed.check_type, 'CUSTOM')
+        self.assertIn('提交事件', parsed.manual_reason)
+
+    def test_source_dynamic_not_empty_condition_uses_not_na_token_semantics(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=3, check_id='DYN-003', visit='V1', form_name='量表', field_label='是否进行评测',
+            query_desc='[是否进行评测]=<>，触发字段：[总分|评测日期]。', source_kind='DYNAMIC_RULE',
+            activation_target_visit='V1', activation_target_form='量表',
+            activation_target_field='总分|评测日期',
+        ))
+        self.assertEqual(parsed.check_type, 'INTABLE_ACTIVATION')
+        self.assertEqual(parsed.condition_clauses[0]['operator'], 'NOT_NA')
+        self.assertEqual(parsed.activation_targets, ['总分', '评测日期'])
+        draft = generate_single_rule(asdict(parsed))
+        self.assertIn('是否进行评测不为空', draft['logic_expression'])
+
+    def test_missing_query_description_keeps_manual_draft_instead_of_aborting(self):
+        parsed = _fallback_classify(DvpRow(
+            seq=4, check_id='DYN-004', visit='V1', form_name='量表', field_label='是否进行评测',
+            query_desc='', source_kind='DYNAMIC_RULE', activation_target_form='量表',
+            activation_target_field='总分', row_index=50,
+        ))
+        draft = generate_single_rule(asdict(parsed))
+        self.assertTrue(draft['needs_manual'])
+        self.assertIn('第 50 行缺少质疑描述', draft['rule_desc'])
 
 
 if __name__ == '__main__':

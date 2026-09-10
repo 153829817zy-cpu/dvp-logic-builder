@@ -39,7 +39,11 @@
       "Bash(unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy)",
       "Bash(/Users/admin/Downloads/Automated Logic Validation/backend/venv-mac-py312/bin/pip install *)",
       "Bash(git push *)",
-      "Bash(git -c http.version=HTTP/1.1 push)"
+      "Bash(git -c http.version=HTTP/1.1 push)",
+      "Bash(sort -k5 -h)",
+      "Bash(pip3 install *)",
+      "Bash(git add *)",
+      "Bash(awk '{print $1}')"
     ]
   }
 }

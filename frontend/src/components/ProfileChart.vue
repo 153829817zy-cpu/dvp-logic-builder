@@ -25,8 +25,14 @@
 </template>
 
 <script setup>
-import 'echarts'
+import { use } from 'echarts/core'
+import { BarChart, PieChart, TreemapChart } from 'echarts/charts'
+import { GridComponent, GraphicComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
 import VChart from 'vue-echarts'
+
+// 只注册规则画像实际使用的图表与组件，避免把完整 ECharts 打入图片画像页。
+use([BarChart, PieChart, TreemapChart, GridComponent, GraphicComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 
 defineProps({
   title: { type: String, required: true },

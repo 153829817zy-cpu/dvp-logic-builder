@@ -1,5 +1,29 @@
 [
   {
+    "id": "240cfc8a9ba7",
+    "name": "北京芯智达",
+    "local_path": "/Users/admin/Downloads/Automated Logic Validation/backend/tmp/240cfc8a9ba7",
+    "rdmp_project_id": 1701,
+    "rdmp_project_name": "北脑一号-芯智达-BB-202512016",
+    "rdmp_version_id": 2012091143499640832,
+    "rdmp_snapshot_id": 2026900986328543232,
+    "init_status": "ready",
+    "created_at": "2026-09-09T08:41:08.237579",
+    "updated_at": "2026-09-09T08:46:09.367454"
+  },
+  {
+    "id": "bc6ac9a3c00b",
+    "name": "春风化雨",
+    "local_path": "/Users/admin/Downloads/Automated Logic Validation/backend/tmp/bc6ac9a3c00b",
+    "rdmp_project_id": 1718,
+    "rdmp_project_name": "脊柱外科手术导航定位系统-春风化雨-BB-202601006",
+    "rdmp_version_id": 2039230749349040128,
+    "rdmp_snapshot_id": 2048651248646750208,
+    "init_status": "ready",
+    "created_at": "2026-09-07T02:07:28.278024",
+    "updated_at": "2026-09-07T02:09:18.486314"
+  },
+  {
     "id": "aa7516b84764",
     "name": "5-评价复刻射频",
     "local_path": "/Users/admin/Downloads/Automated Logic Validation/backend/tmp/aa7516b84764",
@@ -34,32 +58,6 @@
     "init_status": "failed",
     "created_at": "2026-07-29T08:06:20.029201",
     "updated_at": "2026-08-21T07:19:15.935758",
-    "error": "项目 manifest 不存在"
-  },
-  {
-    "id": "6174a954b38c",
-    "name": "测试华镁",
-    "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\6174a954b38c",
-    "rdmp_project_id": 1570,
-    "rdmp_project_name": "依维莫司冠状动脉钴铬支架系统-华镁生物-BB-202511024(FIM）",
-    "rdmp_version_id": 2003028845971689472,
-    "rdmp_snapshot_id": 2005520895878119424,
-    "init_status": "failed",
-    "created_at": "2026-06-26T10:56:16.740774",
-    "updated_at": "2026-08-17T07:37:53.419572",
-    "error": "项目 manifest 不存在"
-  },
-  {
-    "id": "905792131f8f",
-    "name": "44",
-    "local_path": "D:\\医默\\AI创新\\自动逻辑核查编写\\自动逻辑核查编写\\backend\\tmp\\905792131f8f",
-    "rdmp_project_id": 1465,
-    "rdmp_project_name": "测试项目-模板",
-    "rdmp_version_id": 1976894008915447808,
-    "rdmp_snapshot_id": 2064183458581655552,
-    "init_status": "failed",
-    "created_at": "2026-06-26T09:32:57.981100",
-    "updated_at": "2026-08-17T07:52:15.233298",
     "error": "项目 manifest 不存在"
   }
 ]

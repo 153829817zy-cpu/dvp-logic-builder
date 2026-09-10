@@ -181,8 +181,8 @@ onMounted(load)
 </script>
 
 <style scoped>
-.rule-profile-page { padding: 24px; max-width: 1560px; margin: 0 auto; overflow-y: auto; height: 100%; }
+.rule-profile-page { overflow-y: auto; height: 100%; }
 .profile-hero, .rules-heading, .hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .profile-hero { margin-bottom: 16px; }.section-title { margin: 0; }.profile-subtitle { margin: 6px 0 0; color: var(--muted-fg); font-size: 13px; }.profile-alert { margin-bottom: 16px; }.rules-card { margin-bottom: 0; }.profile-pagination { margin-top: 14px; justify-content: flex-end; }.rule-detail { padding: 12px; }.detail-title { margin: 20px 0 8px; }.preview-summary { margin-top: 16px; }.detail-json { max-height: calc(100vh - 360px); overflow: auto; margin: 0; padding: 12px; background: var(--bg); border-radius: 6px; color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-@media (max-width: 768px) { .rule-profile-page { padding: 16px; }.profile-hero, .rules-heading { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 768px) { .profile-hero, .rules-heading { align-items: flex-start; flex-direction: column; } }
 </style>

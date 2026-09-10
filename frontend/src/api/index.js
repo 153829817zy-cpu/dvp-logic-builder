@@ -138,6 +138,34 @@ export async function fetchRdmpProjectStatsStream(baseUrl, onEvent) {
         } catch (_) { /* ignore */ }
       }
     }
+    // 响应结束时，最后一个 SSE 事件可能尚未在本轮读取中以空行分隔。
+    // 不处理残留 buffer 会丢失最终 done/error 事件，使页面永久停留在解析中。
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      for (const part of buffer.split('\n\n')) {
+        if (!part.trim()) continue
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
+    // 流结束时最后一个 SSE 事件不一定恰好以空行结尾；必须再处理缓冲区，
+    // 否则服务端已经发出的 done 事件会被前端丢弃，界面会永久停在 100%。
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      for (const part of buffer.split('\n\n')) {
+        if (!part.trim()) continue
+        const line = part.split('\n').find((l) => l.startsWith('data: '))
+        if (!line) continue
+        try {
+          const event = JSON.parse(line.slice(6))
+          onEvent?.(event)
+        } catch (_) { /* ignore */ }
+      }
+    }
   } finally {
     try { reader.releaseLock() } catch (_) { /* ignore */ }
   }
@@ -197,11 +225,21 @@ export function parseDvpFile({ file, projectId, dvpFilename }) {
   return request.post('/dvp/parse', appendDvpSource(new FormData(), { file, projectId, dvpFilename }), { timeout: 600000 })
 }
 
-export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEvent) {
+/**
+ * 解析 DVP 的 SSE 流。
+ *
+ * ``options.controller`` 由调用页面持有，因此可在用户终止时真正中断 fetch；
+ * ``waitForResume`` 用于在两条 SSE 事件之间暂停读取，恢复后再继续处理。
+ */
+export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEvent, options = {}) {
   const formData = new FormData()
   appendDvpSource(formData, { file, projectId, dvpFilename })
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 600000)
+  const controller = options.controller || new AbortController()
+  let timedOut = false
+  const timeoutId = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, 600000)
   let resp
   try {
     resp = await fetch('/api/dvp/parse-stream', {
@@ -211,7 +249,9 @@ export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEve
     })
   } catch (e) {
     clearTimeout(timeoutId)
-    throw new Error(e.name === 'AbortError' ? '请求超时，请重试' : (e.message || '网络请求失败'))
+    throw new Error(e.name === 'AbortError'
+      ? (timedOut ? '请求超时，请重试' : '解析已终止')
+      : (e.message || '网络请求失败'))
   }
   clearTimeout(timeoutId)
   if (!resp.ok) {
@@ -225,6 +265,15 @@ export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEve
   const reader = resp.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
+  async function dispatchPart(part) {
+    const line = part.split('\n').find((l) => l.startsWith('data: '))
+    if (!line) return
+    try {
+      const event = JSON.parse(line.slice(6))
+      await options.waitForResume?.()
+      onEvent?.(event)
+    } catch (_) { /* 忽略格式不完整的 SSE 片段 */ }
+  }
   try {
     while (true) {
       const { done, value } = await reader.read()
@@ -233,13 +282,13 @@ export async function parseDvpFileStream({ file, projectId, dvpFilename }, onEve
       const parts = buffer.split('\n\n')
       buffer = parts.pop() || ''
       for (const part of parts) {
-        const line = part.split('\n').find((l) => l.startsWith('data: '))
-        if (!line) continue
-        try {
-          const event = JSON.parse(line.slice(6))
-          onEvent?.(event)
-        } catch (_) { /* ignore */ }
+        await dispatchPart(part)
       }
+    }
+    // 服务端最后一个 done/error 事件不一定恰好以空行结束，流关闭后仍需处理。
+    buffer += decoder.decode()
+    for (const part of buffer.split('\n\n')) {
+      if (part.trim()) await dispatchPart(part)
     }
   } finally {
     try { reader.releaseLock() } catch (_) { /* ignore */ }
@@ -284,8 +333,8 @@ export async function buildDvpRulesStream({ file, projectId, dvpFilename }, onEv
   }
 }
 
-export function fetchBuildHistory() {
-  return request.get('/dvp/history')
+export function fetchBuildHistory(projectId) {
+  return request.get('/dvp/history', { params: { project_id: projectId } })
 }
 
 export function fetchBuildDetail(id) {
@@ -294,6 +343,14 @@ export function fetchBuildDetail(id) {
 
 export function deleteBuildHistory(id) {
   return request.delete(`/dvp/history/${id}`)
+}
+
+export function fetchPushHistory(projectId) {
+  return request.get('/dvp/push-history', { params: { project_id: projectId } })
+}
+
+export function fetchPushHistoryDetail(id) {
+  return request.get(`/dvp/push-history/${id}`)
 }
 
 export function fetchRdmpConfig() {

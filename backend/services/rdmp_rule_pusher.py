@@ -1,4 +1,6 @@
 from dataclasses import dataclass, field, asdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
 from typing import Any, Optional
 
 from services.dvp_parser import ParsedCheck
@@ -28,10 +30,15 @@ from services.expression_builder import (
     build_numeric_comparison_expression,
     build_range_expression,
     build_activation_detail,
+    build_arithmetic_expression,
+    build_bmi_expression,
+    build_derived_calculate_detail,
 )
-from services.object_resolver import ObjectResolveError, build_visit_map, resolve_field, resolve_form, resolve_item_group, resolve_forms_in_visit, resolve_forms_in_visit_range
+from services.object_resolver import ObjectResolveError, apply_relative_selector_template, build_visit_map, resolve_field, resolve_form, resolve_item_group, resolve_forms_in_visit, resolve_forms_in_visit_range
 from services.codelist_resolver import CodelistResolveError, resolve_codelist_value_with_grammar
-from services.rdmp_client import RdmpApiError, RdmpClient
+from services.rdmp_client import RdmpApiError, RdmpAuthenticationError, RdmpClient
+from services.rule_selector_hints import condition_hint, hint_matches_draft
+from services.visit_scope import scope_from_selector_path
 
 
 @dataclass
@@ -59,20 +66,42 @@ def push_dvp_to_rdmp(
     snapshot_id: int,
     dry_run: bool = False,
     on_progress=None,
+    on_status=None,
+    selector_hints: Optional[dict[str, dict]] = None,
 ) -> dict:
     """推送已构建的规则草案到 RDMP。
 
     不再内部重新解析 DVP，直接复用构建阶段已生成的 parsed_checks 和 rules，
     确保 OID 与预览一致，避免重复 OID 问题。
     """
-    client = RdmpClient(base_url, token)
-    results: list[PushResult] = []
+    # 试运行为交互式操作；单个 RDMP 请求不能无限占用整个 503 条队列。
+    def report_status(stage: str, message: str, *, index: Optional[int] = None, check: Optional[dict] = None):
+        if not on_status:
+            return
+        row = (check or {}).get('dvp_row', {})
+        on_status(stage, message, {
+            'index': index,
+            'seq': row.get('seq'),
+            'rule_oid': (check or {}).get('rule_oid', ''),
+            'rule_name': (check or {}).get('rule_name', ''),
+            'check_type': (check or {}).get('check_type', ''),
+        })
+
+    client = RdmpClient(base_url, token, timeout=20)
+    results_by_index: list[Optional[PushResult]] = [None] * len(parsed_checks)
+    report_status('auth', '正在验证 RDMP 登录状态…')
+    # 必须在 503 条规则之前快速失败；build_visit_map 对部分接口异常会降级为空映射，
+    # 不适合作为登录态依据。
+    client.get_project_basic(project_id)
+    report_status('auth_ok', 'RDMP 登录状态有效，正在读取项目结构…')
+    report_status('prepare', '正在读取 RDMP 访视、表单和字段结构…')
     visit_map = build_visit_map(
         client,
         project_id=project_id,
         version_id=version_id,
         snapshot_id=snapshot_id,
     )
+    report_status('ready', f'RDMP 结构读取完成，准备逐条{ "试运行" if dry_run else "创建" }规则。')
 
     # 本地 OID 去重检测
     seen_oids: dict[str, int] = {}
@@ -86,8 +115,15 @@ def push_dvp_to_rdmp(
         if oid:
             seen_oids[oid] = idx
 
-    for idx, check in enumerate(parsed_checks):
+    def process_one(idx: int, check: dict) -> tuple[int, PushResult]:
         draft = rules[idx] if idx < len(rules) else {}
+        check = {**check, 'rule_oid': draft.get('rule_oid', ''), 'rule_name': draft.get('rule_name', '')}
+        report_status(
+            'running',
+            f'正在{ "试运行" if dry_run else "创建" }第 {idx + 1}/{len(parsed_checks)} 条规则…',
+            index=idx + 1,
+            check=check,
+        )
         row = check.get('dvp_row', {})
         result = PushResult(
             seq=row.get('seq'),
@@ -97,38 +133,90 @@ def push_dvp_to_rdmp(
             readable_rule=draft.get('readable_rule', ''),
         )
 
+        source_oid = str(
+            row.get('source_check_id') or draft.get('original_rule_oid')
+            or row.get('check_id') or draft.get('rule_oid') or ''
+        )
+        rule_hint = (selector_hints or {}).get(source_oid)
+        if not hint_matches_draft(rule_hint, draft.get('query_desc') or draft.get('rule_desc') or ''):
+            rule_hint = None
+
         if check.get('needs_manual'):
             result.status = 'skipped'
             result.message = check.get('manual_reason') or draft.get('manual_reason') or '需人工完善'
-            results.append(result)
-            if on_progress:
-                on_progress(idx + 1, len(parsed_checks), result)
-            continue
+            return idx, result
 
-        try:
-            push_one_rule(
-                client,
-                check,
-                draft,
-                project_id=project_id,
-                version_id=version_id,
-                snapshot_id=snapshot_id,
-                dry_run=dry_run,
-                result=result,
-                visit_map=visit_map,
-            )
-        except (ObjectResolveError, RdmpApiError, ValueError) as exc:
-            result.status = 'failed'
-            result.message = str(exc)
-            result.errors.append(str(exc))
-        except Exception as exc:
-            result.status = 'failed'
-            result.message = f'未知错误: {exc}'
-            result.errors.append(str(exc))
+        for attempt in range(2):
+            try:
+                push_one_rule(
+                    client,
+                    check,
+                    draft,
+                    project_id=project_id,
+                    version_id=version_id,
+                    snapshot_id=snapshot_id,
+                    dry_run=dry_run,
+                    result=result,
+                    visit_map=visit_map,
+                    rule_hint=rule_hint,
+                )
+                return idx, result
+            except RdmpAuthenticationError as exc:
+                # 运行中 Token 再次失效时立即结束当前条目；下一次启动会先做鉴权预检。
+                result.status = 'failed'
+                result.message = str(exc)
+                result.errors.append(str(exc))
+                return idx, result
+            except RdmpApiError as exc:
+                retryable = exc.status_code in (0, 408, 425, 429, 500, 502, 503, 504)
+                if retryable and attempt == 0:
+                    report_status('retrying', f'第 {idx + 1} 条 RDMP 请求异常，正在重试一次…', index=idx + 1, check=check)
+                    time.sleep(0.5)
+                    continue
+                result.status = 'failed'
+                result.message = str(exc)
+                result.errors.append(str(exc))
+                return idx, result
+            except (ObjectResolveError, ValueError) as exc:
+                result.status = 'failed'
+                result.message = str(exc)
+                result.errors.append(str(exc))
+                return idx, result
+            except Exception as exc:
+                result.status = 'failed'
+                result.message = f'未知错误: {exc}'
+                result.errors.append(str(exc))
+                return idx, result
 
-        results.append(result)
+        # 防御性回退：上面的路径均会 return，避免未初始化结果进入统计。
+        result.status = 'failed'
+        result.message = 'RDMP 试运行未返回结果'
+        result.errors.append(result.message)
+        return idx, result
+
+    completed = 0
+
+    def collect(index: int, result: PushResult):
+        nonlocal completed
+        results_by_index[index] = result
+        completed += 1
         if on_progress:
-            on_progress(idx + 1, len(parsed_checks), result)
+            on_progress(completed, len(parsed_checks), result)
+
+    if dry_run:
+        # 试运行不写入 RDMP，可安全地以小并发预检；共享同一次运行的对象缓存。
+        with ThreadPoolExecutor(max_workers=3, thread_name_prefix='rdmp-dry-run') as executor:
+            futures = [executor.submit(process_one, idx, check) for idx, check in enumerate(parsed_checks)]
+            for future in as_completed(futures):
+                index, result = future.result()
+                collect(index, result)
+    else:
+        # 正式创建保持串行，规避 RDMP 并发写入引发的规则顺序和上下文问题。
+        for idx, check in enumerate(parsed_checks):
+            index, result = process_one(idx, check)
+            collect(index, result)
+
+    results = [result for result in results_by_index if result is not None]
 
     summary = {
         'total': len(results),
@@ -144,7 +232,6 @@ def push_dvp_to_rdmp(
         'results': [asdict(r) for r in results],
     }
 
-
 def push_one_rule(
     client: RdmpClient,
     check: dict,
@@ -156,6 +243,7 @@ def push_one_rule(
     dry_run: bool,
     result: PushResult,
     visit_map: Optional[dict] = None,
+    rule_hint: Optional[dict] = None,
 ) -> None:
     parsed = ParsedCheck(**{k: v for k, v in check.items() if k in _PARSED_CHECK_FIELDS})
     parsed.dvp_row = check.get('dvp_row', {})
@@ -167,16 +255,27 @@ def push_one_rule(
             dry_run=dry_run, result=result, visit_map=visit_map,
         )
         return
+    if parsed.check_type == 'DERIVED_CALCULATE':
+        _push_derived_calculation_rule(
+            client, parsed, draft, project_id=project_id, version_id=version_id, snapshot_id=snapshot_id,
+            dry_run=dry_run, result=result, visit_map=visit_map,
+        )
+        return
 
     target = resolve_field(
         client,
         snapshot_id=snapshot_id,
         version_id=version_id,
         field_label=parsed.target_field,
-        form_name=row.get('form_name', ''),
-        visit_name=row.get('visit', ''),
+        form_name=parsed.target_form or row.get('form_name', ''),
+        group_name=parsed.target_group or '',
+        visit_name=parsed.target_visit or row.get('visit', ''),
         project_id=project_id,
         visit_map=visit_map,
+        **_hint_kwargs(
+            (rule_hint or {}).get('target'),
+            fallback_scope=str(row.get('visit_scope') or ''),
+        ),
     )
 
     result_exp = build_is_na_expression(target)
@@ -195,7 +294,8 @@ def push_one_rule(
             'value': parsed.condition_value,
         }]
         condition_terms = []
-        for clause in clauses:
+        for clause_index, clause in enumerate(clauses):
+            clause_hint = condition_hint(rule_hint, clause_index)
             cond = resolve_field(
                 client,
                 snapshot_id=snapshot_id,
@@ -206,6 +306,13 @@ def push_one_rule(
                 visit_name=clause.get('visit') or row.get('visit', ''),
                 project_id=project_id,
                 visit_map=visit_map,
+                **_hint_kwargs(
+                    clause_hint,
+                    fallback_scope=str(row.get('visit_scope') or ''),
+                ),
+            )
+            cond = apply_relative_selector_template(
+                cond, str((clause_hint or {}).get('path') or ''),
             )
             operator = clause.get('operator', 'EQUAL')
             if operator not in ('EQUAL', 'NOT_NA', 'INCLUDE', 'NOT_INCLUDE'):
@@ -272,9 +379,10 @@ def push_one_rule(
             project_id=project_id,
             visit_map=visit_map,
         )
-        # 3. 判断使用 lbIsNormal 还是 notLbIsNormal
+        # 3. 函数方向由已解析的“在/不在正常范围”决定；不能依据质疑文字里的
+        # “异常”二字判断，因为它可能只是临床意义的枚举值。
         draft_result = draft.get('result_expression', '')
-        use_not_lb = 'notLbIsNormal' in draft_result
+        use_not_lb = parsed.lab_use_not_lb or 'notLbIsNormal' in draft_result
         if use_not_lb:
             result_exp = build_not_lb_is_normal_expression(inspect_result, normal_range)
         else:
@@ -293,15 +401,19 @@ def push_one_rule(
                 visit_map=visit_map,
             )
             cond_val = parsed.condition_value or ''
-            # 条件值是"不为"的关系（!=）
-            if '||' in cond_val:
-                # 多个值：临床评估 != '值1' && != '值2' && ...；不能截断为前两个。
-                values = [v.strip() for v in cond_val.split('||') if v.strip()]
+            values = [value.strip() for value in cond_val.split('||') if value.strip()]
+            if not values:
+                raise ValueError('实验室临床意义缺少条件值')
+            if parsed.lab_condition_operator == 'EQUAL':
+                # JSON 中条件表达式可使用 EQUAL；多个“填写为”值表示任一值命中。
+                condition_exp = build_or_expression([
+                    build_equal_expression(clinical_field, f"'{value}'") for value in values
+                ])
+            else:
+                # 多个“不为”值必须同时成立，不能误用 OR。
                 condition_exp = build_and_expression([
                     build_not_equal_expression(clinical_field, f"'{value}'") for value in values
                 ])
-            else:
-                condition_exp = build_not_equal_expression(clinical_field, f"'{cond_val}'")
             iff = True
         else:
             condition_exp = None
@@ -309,11 +421,15 @@ def push_one_rule(
 
     elif parsed.check_type == 'COMPARISON':
         operator = parsed.comparison_operator
-        if operator in ('FIELD_EQUAL', 'FIELD_NOT_EQUAL', 'FIELD_GREATER_THAN', 'FIELD_LESS_THAN'):
+        if operator in (
+            'FIELD_EQUAL', 'FIELD_NOT_EQUAL', 'FIELD_GREATER_THAN', 'FIELD_LESS_THAN',
+            'FIELD_GREATER_THAN_OR_EQUAL', 'FIELD_LESS_THAN_OR_EQUAL',
+        ):
             reference = resolve_field(
                 client, snapshot_id=snapshot_id, version_id=version_id,
                 field_label=parsed.comparison_right_field,
                 form_name=parsed.comparison_right_form or row.get('form_name', ''),
+                group_name=parsed.comparison_right_group or '',
                 visit_name=parsed.comparison_right_visit or row.get('visit', ''),
                 project_id=project_id, visit_map=visit_map,
             )
@@ -323,6 +439,8 @@ def push_one_rule(
                     'FIELD_NOT_EQUAL': 'NOT_EQUAL',
                     'FIELD_GREATER_THAN': 'GT',
                     'FIELD_LESS_THAN': 'LT',
+                    'FIELD_GREATER_THAN_OR_EQUAL': 'GTE',
+                    'FIELD_LESS_THAN_OR_EQUAL': 'LTE',
                 }[operator], [reference],
             )
             condition_exp = build_and_expression([build_not_na_expression(target), build_not_na_expression(reference)])
@@ -332,6 +450,7 @@ def push_one_rule(
                 client, snapshot_id=snapshot_id, version_id=version_id,
                 field_label=parsed.comparison_right_field,
                 form_name=parsed.comparison_right_form or row.get('form_name', ''),
+                group_name=parsed.comparison_right_group or '',
                 visit_name=parsed.comparison_right_visit or row.get('visit', ''),
                 project_id=project_id, visit_map=visit_map,
             )
@@ -367,8 +486,12 @@ def push_one_rule(
                 ]
             condition_exp = build_and_expression([build_not_na_expression(target), build_not_na_expression(reference)])
             iff = False
-        elif operator in ('NUMBER_GT', 'NUMBER_LT'):
-            result_exp = build_numeric_comparison_expression(target, 'GT' if operator == 'NUMBER_GT' else 'LT', parsed.comparison_value)
+        elif operator in ('NUMBER_GT', 'NUMBER_LT', 'NUMBER_GTE', 'NUMBER_LTE'):
+            comparison_symbol = {
+                'NUMBER_GT': 'GT', 'NUMBER_LT': 'LT',
+                'NUMBER_GTE': 'GTE', 'NUMBER_LTE': 'LTE',
+            }[operator]
+            result_exp = build_numeric_comparison_expression(target, comparison_symbol, parsed.comparison_value)
             condition_exp = build_not_na_expression(target)
             iff = False
         elif operator in ('FIELD_EQUAL_VALUE', 'FIELD_NOT_EQUAL_VALUE'):
@@ -384,9 +507,9 @@ def push_one_rule(
             result_exp = build_and_expression(value_terms) if operator == 'FIELD_NOT_EQUAL_VALUE' else build_or_expression(value_terms)
             condition_exp = build_not_na_expression(target)
             iff = False
-        elif operator == 'VALUE_COMBINATION_EQUAL':
-            # 解析器仅在每个字段均明确属于当前 DVP 行表单时生成此类型。前置
-            # 字段取值全部满足、目标字段取值命中时才触发质疑。
+        elif operator in ('VALUE_COMBINATION_EQUAL', 'VALUE_COMBINATION_NOT_EQUAL'):
+            # 解析器只允许前置字段为等于条件；最后一个目标字段可以是等于或
+            # 不等于。路径由 DVP 显式给出时，每个字段按各自的访视/表单解析。
             clauses = parsed.condition_clauses or []
             if not clauses:
                 raise ValueError('多字段取值组合缺少前置条件')
@@ -394,8 +517,9 @@ def push_one_rule(
             for clause in clauses:
                 condition = resolve_field(
                     client, snapshot_id=snapshot_id, version_id=version_id,
-                    field_label=clause.get('field', ''), form_name=row.get('form_name', ''),
-                    visit_name=row.get('visit', ''), project_id=project_id, visit_map=visit_map,
+                    field_label=clause.get('field', ''), form_name=clause.get('form') or row.get('form_name', ''),
+                    group_name=clause.get('group') or '', visit_name=clause.get('visit') or row.get('visit', ''),
+                    project_id=project_id, visit_map=visit_map,
                 )
                 values = [value.strip() for value in str(clause.get('value') or '').split('||') if value.strip()]
                 if clause.get('operator') != 'EQUAL' or not values:
@@ -432,7 +556,11 @@ def push_one_rule(
                 def _make_detail_for_value(value: str) -> dict:
                     return build_logic_check_detail(
                         target_obj=target,
-                        result_exp=build_equal_expression(target, f"'{value}'"),
+                        result_exp=(
+                            build_not_equal_expression(target, f"'{value}'")
+                            if operator == 'VALUE_COMBINATION_NOT_EQUAL'
+                            else build_equal_expression(target, f"'{value}'")
+                        ),
                         query_exp=query_exp,
                         condition_exp=build_not_na_expression(target),
                         iff=False,
@@ -448,10 +576,29 @@ def push_one_rule(
                 except CodelistResolveError as cle:
                     mapped_target_values.append(raw_value)
                     result.message = (result.message + '；' if result.message else '') + f'CodeList 编码映射失败，回退原始值: {cle}'
-            result_exp = build_or_expression([
-                build_equal_expression(target, f"'{value}'") for value in mapped_target_values
-            ])
-            condition_exp = build_and_expression(condition_terms)
+            target_terms = [
+                (
+                    build_not_equal_expression(target, f"'{value}'")
+                    if operator == 'VALUE_COMBINATION_NOT_EQUAL'
+                    else build_equal_expression(target, f"'{value}'")
+                )
+                for value in mapped_target_values
+            ]
+            # “不为 A 或 B”的 DVP 语义是同时不等于 A、B；“为 A 或 B”则是
+            # 任选其一。不能把两种多值关系统一为 OR。
+            result_exp = (
+                build_and_expression(target_terms)
+                if operator == 'VALUE_COMBINATION_NOT_EQUAL'
+                else build_or_expression(target_terms)
+            )
+            # 规则描述中“或”连接的前置取值条件必须保留 OR 语义；此前统一
+            # 连接为 AND 会把“脊柱肿瘤有 或 脊柱结核有”错误收窄为两者同时有。
+            if len(condition_terms) > 1 and all(
+                clause.get('join_with_previous') == 'OR' for clause in clauses[1:]
+            ):
+                condition_exp = build_or_expression(condition_terms)
+            else:
+                condition_exp = build_and_expression(condition_terms)
             iff = False
         elif operator in ('TIME_WITHIN_DAY_BEFORE', 'TIME_WITHIN_DAY_AFTER'):
             reference = resolve_field(
@@ -612,6 +759,91 @@ def push_one_rule(
     result.message = '已创建到 RDMP 规则列表'
     if create_resp.get('data') is True:
         result.rdmp_rule_id = None
+
+
+def _hint_kwargs(hint: Optional[dict], *, fallback_scope: str = '') -> dict:
+    """仅传入结构 OID；UID/contextKey 必须由当前快照重新生成。"""
+    if not hint:
+        return {'visit_scope': fallback_scope} if fallback_scope else {}
+    hint_scope = scope_from_selector_path(hint.get('path') or '')
+    if not hint_scope and str(hint.get('visit_oid') or '') == '*':
+        # 条件 selector 常写成 $EG/$E/...，其 * 表示“相对于当前目标实例”。
+        # 解析候选时沿用目标规则已验证的范围，随后再改写为相对路径。
+        hint_scope = fallback_scope
+    return {
+        'field_oid': str(hint.get('field_oid') or ''),
+        'form_oid': str(hint.get('form_oid') or ''),
+        'group_oid': str(hint.get('group_oid') or ''),
+        # 通配范围属于 selector 结构的一部分；固定访视提示不能继承目标字段的
+        # fallback_scope，避免把跨访视条件错误扩大为所有访视。
+        'visit_scope': hint_scope,
+    }
+
+
+def _push_derived_calculation_rule(
+    client: RdmpClient,
+    parsed: ParsedCheck,
+    draft: dict,
+    *,
+    project_id: int,
+    version_id: int,
+    snapshot_id: int,
+    dry_run: bool,
+    result: PushResult,
+    visit_map: Optional[dict],
+) -> None:
+    """推送已由样本验证的 BMI 或显式四则运算衍生计算规则。"""
+    row = parsed.dvp_row
+    resolve_kwargs = {
+        'snapshot_id': snapshot_id,
+        'version_id': version_id,
+        'form_name': row.get('form_name', ''),
+        'visit_name': row.get('visit', ''),
+        'project_id': project_id,
+        'visit_map': visit_map,
+    }
+    target = resolve_field(client, field_label=parsed.target_field, **resolve_kwargs)
+    if parsed.derived_function == 'BMI' and parsed.derived_input_fields == ['身高', '体重']:
+        height = resolve_field(client, field_label='身高', **resolve_kwargs)
+        weight = resolve_field(client, field_label='体重', **resolve_kwargs)
+        condition_exp = build_bmi_expression(height, weight)
+        calculation_label = 'BMI'
+    elif parsed.derived_function == 'ARITHMETIC' and parsed.derived_expression:
+        field_selectors = {
+            label: resolve_field(client, field_label=label, **resolve_kwargs)
+            for label in parsed.derived_input_fields
+        }
+        condition_exp = build_arithmetic_expression(parsed.derived_expression, field_selectors)
+        calculation_label = '四则运算'
+    else:
+        raise ValueError('暂不支持该衍生计算函数或参数')
+    detail = build_derived_calculate_detail(
+        target_obj=target,
+        condition_exp=condition_exp,
+    )
+    grammar_data = (client.grammar_check(detail).get('data') or {})
+    result.grammar_valid = grammar_data.get('validOrNot')
+    if not result.grammar_valid:
+        result.status = 'failed'
+        result.message = grammar_data.get('completeSentence') or f'{calculation_label}衍生计算语法校验未通过'
+        return
+    if dry_run:
+        result.status = 'dry_run_ok'
+        result.message = f'{calculation_label}衍生计算语法校验通过（试运行，未创建）'
+        return
+    oid = draft.get('rule_oid') or client.generate_rule_oid()
+    client.create_rule(build_create_rule_payload(
+        oid=oid,
+        name=draft.get('rule_name', ''),
+        desc=draft.get('rule_desc', ''),
+        project_id=project_id,
+        version_id=version_id,
+        snapshot_id=snapshot_id,
+        detail=detail,
+    ))
+    result.status = 'success'
+    result.rule_oid = oid
+    result.message = f'{calculation_label}衍生计算规则已创建到 RDMP'
 
 
 def _push_activation_rule(

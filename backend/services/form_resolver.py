@@ -11,6 +11,7 @@
 
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,7 +30,7 @@ class FormMatch:
     rdmp_form_name: str         # RDMP formName
     rdmp_form_oid: str          # RDMP 表单 OID
     rdmp_form_id: str           # RDMP 表单 id
-    match_level: str            # "exact" | "bracket_split" | "lab_structural" | "substring"
+    match_level: str            # "exact" | "normalized_exact" | "bracket_split" | ...
     is_lab_capable: bool = False
 
 
@@ -113,6 +114,15 @@ def _pick(row: dict, *keys: str) -> str:
     return ''
 
 
+def _normalized_form_name(value: str) -> str:
+    """规范换行、HTML 换行实体、全角标点及多余空格，用于确定性名称匹配。"""
+    text = unicodedata.normalize('NFKC', value or '')
+    text = re.sub(r'&#(?:10|13);?', ' ', text, flags=re.IGNORECASE)
+    text = text.replace('\xa0', ' ').replace('，', ',').replace('；', ';')
+    text = re.sub(r'\s+', ' ', text).strip().lower()
+    return re.sub(r'\s*([,;()])\s*', r'\1', text)
+
+
 # ── LAB 结构自动发现 ──
 
 def _discover_lab_forms(fields: list[dict]) -> list[dict]:
@@ -194,6 +204,24 @@ def resolve_form_oid(
             is_lab_capable=_is_lab_capable(fid, ctx),
         )]
 
+    # ── Level 1.5: 换行、HTML 实体和全角标点归一后精确匹配 ──
+    normalized = _normalized_form_name(fn)
+    normalized_matches = [
+        fm for name, fm in ctx.name_index.items()
+        if _normalized_form_name(name) == normalized
+    ]
+    if len(normalized_matches) == 1:
+        fm = normalized_matches[0]
+        fid = str(fm.get('id') or '')
+        return [FormMatch(
+            dvp_form_name=fn,
+            rdmp_form_name=_pick(fm, 'formName', 'name'),
+            rdmp_form_oid=_pick(fm, 'oid', 'formOid'),
+            rdmp_form_id=fid,
+            match_level='normalized_exact',
+            is_lab_capable=_is_lab_capable(fid, ctx),
+        )]
+
     # ── Level 2: 括号拆分 ──
     sub_names = extract_bracket_subnames(fn)
     matched: list[FormMatch] = []
@@ -269,13 +297,17 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
     ctx = build_resolution_context(project)
     if ctx is None or (not ctx.name_index and not ctx.lab_capable_forms):
         missing = _collect_missing_forms(parsed_checks)
-        if missing:
-            names = '、'.join(dict.fromkeys(missing))
-            raise ValueError(
-                f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}'
-            )
-        # 空项目但也没有需要匹配的 — 直接返回
-        return {'expanded_checks': list(parsed_checks), 'form_mapping': {}}
+        missing_names = list(dict.fromkeys(missing))
+        expanded = [
+            _mark_form_unresolved(check, (check.get('dvp_row') or {}).get('form_name', ''))
+            if (check.get('dvp_row') or {}).get('form_name') and not (check.get('dvp_row') or {}).get('check_id')
+            else check
+            for check in parsed_checks
+        ]
+        return {
+            'expanded_checks': expanded,
+            'form_mapping': _form_mapping([], [], [], missing_names, parsed_checks),
+        }
 
     expanded: list[dict] = []
     match_details: list[dict] = []
@@ -326,35 +358,58 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
                 expanded.append({**check, 'dvp_row': new_row})
         else:
             missing.append(form_name)
+            expanded.append(_mark_form_unresolved(check, form_name))
 
-    if missing:
-        names = '、'.join(dict.fromkeys(missing))
-        suggestions = []
-        for mn in dict.fromkeys(missing):
-            close = [k for k in ctx.name_index if mn in k or k in mn]
-            if close:
-                suggestions.append(f'"{mn}" 可能与以下 RDMP 表单相关: {", ".join(close[:5])}')
-        if suggestions:
-            raise ValueError(
-                f'未找到以下 DVP 表单对应的 RDMP 表单 OID: {names}\n'
-                + '\n'.join(suggestions)
-            )
-        raise ValueError(
-            f'未找到以下 DVP 表单对应的 RDMP 表单 OID，请先完成项目初始化并确认表单名称一致: {names}'
-        )
+    missing_names = list(dict.fromkeys(missing))
+    form_mapping = _form_mapping(
+        all_matched,
+        ctx.lab_capable_forms,
+        match_details,
+        missing_names,
+        parsed_checks,
+    )
 
+    return {'expanded_checks': expanded, 'form_mapping': form_mapping}
+
+
+def _mark_form_unresolved(check: dict, form_name: str) -> dict:
+    """未匹配表单只拦截关联规则，不中断整份 DVP。"""
+    name = (form_name or '').strip() or '未填写表单'
+    reason = f'未找到 DVP 表单「{name}」对应的 RDMP 表单 OID，请确认表单名称或项目初始化数据'
+    existing = (check.get('manual_reason') or '').strip()
+    if existing and reason not in existing:
+        reason = f'{existing}；{reason}'
+    return {**check, 'needs_manual': True, 'manual_reason': reason}
+
+
+def _form_mapping(
+    all_matched: list[dict],
+    lab_capable_forms: list[dict],
+    match_details: list[dict],
+    missing_names: list[str],
+    parsed_checks: list[dict],
+) -> dict[str, Any]:
     lab_structural = [m for m in all_matched if m['match_level'] == 'lab_structural']
-    form_mapping: dict[str, Any] = {
+    unmatched_counts: dict[str, int] = defaultdict(int)
+    for check in parsed_checks:
+        row = check.get('dvp_row') or {}
+        form_name = (row.get('form_name') or '').strip()
+        if form_name in missing_names and not row.get('check_id'):
+            unmatched_counts[form_name] += 1
+    return {
         'lab_structural_count': len(lab_structural),
         'matched_forms': all_matched,
         'all_lab_capable_forms': [
             {'form_name': lf['form_name'], 'form_oid': lf['form_oid'], 'form_id': lf['form_id']}
-            for lf in ctx.lab_capable_forms
+            for lf in lab_capable_forms
         ],
         'match_details': match_details,
+        'unmatched_forms': [
+            {'dvp_form_name': name, 'rule_count': unmatched_counts.get(name, 0)}
+            for name in missing_names
+        ],
+        'unmatched_rule_count': sum(unmatched_counts.values()),
     }
-
-    return {'expanded_checks': expanded, 'form_mapping': form_mapping}
 
 
 def _collect_missing_forms(parsed_checks: list[dict]) -> list[str]:

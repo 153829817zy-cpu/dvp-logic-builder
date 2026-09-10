@@ -1,74 +1,66 @@
 <template>
   <div>
     <div class="section-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px">
-        <h3 class="section-title" style="margin: 0">项目列表</h3>
-        <el-button type="primary" :loading="createPreparing" @click="openCreateDialog">创建项目</el-button>
+      <SectionToolbar title="项目列表" subtitle="选择已初始化项目后，即可上传 DVP、构建并推送逻辑规则。">
+        <template #actions><el-button type="primary" :loading="createPreparing" @click="openCreateDialog">创建项目</el-button></template>
+      </SectionToolbar>
+
+      <div class="build-summary-grid">
+        <div class="build-summary-item">
+          <span class="label">项目总数</span>
+          <strong>{{ number(projects.length) }}</strong>
+        </div>
+        <div class="build-summary-item">
+          <span class="label">已就绪</span>
+          <strong>{{ number(portfolioMetrics.readyProjects) }}</strong>
+        </div>
+        <div class="build-summary-item">
+          <span class="label">初始化中</span>
+          <strong>{{ number(portfolioMetrics.initializingProjects) }}</strong>
+        </div>
+        <div class="build-summary-item">
+          <span class="label">累计构建规则</span>
+          <strong>{{ number(portfolioMetrics.totalRules) }}</strong>
+        </div>
       </div>
 
       <el-table
         v-loading="listLoading"
         :data="projects"
-        :row-class-name="projectRowClass"
         border
         stripe
         empty-text="暂无项目，请先创建"
-        @row-click="selectProjectForBuilder"
       >
-        <el-table-column prop="name" label="项目名称" min-width="140" />
+        <el-table-column prop="name" label="项目名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="rdmp_project_name" label="RDMP 项目" min-width="140" show-overflow-tooltip />
         <el-table-column label="状态" width="110" align="center">
           <template #default="{ row }">
             <el-tag :type="statusTag(row.init_status)" size="small">{{ statusLabel(row.init_status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="450" align="center">
+        <el-table-column label="操作" width="250" fixed="right" align="center">
           <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
-            <el-button
-              link
-              type="primary"
-              :disabled="row.init_status !== 'ready'"
-              @click="openBuilder(row)"
-            >
-              构建逻辑
-            </el-button>
-            <el-button
-              link
-              type="primary"
-              :disabled="row.init_status === 'initializing'"
-              @click="handleReinit(row)"
-            >
-              重新初始化
-            </el-button>
-            <el-button
-              link
-              type="danger"
-              :disabled="row.init_status === 'initializing'"
-              @click="handleDeleteProject(row)"
-            >
-              删除
-            </el-button>
-            <el-button
-              link
-              type="primary"
-              :disabled="row.init_status === 'initializing'"
-              @click.stop="openRdmpRules(row)"
-            >
-              规则详情
-            </el-button>
+            <el-tooltip :disabled="row.init_status === 'ready'" content="项目初始化完成后才能构建规则" placement="top">
+              <span><el-button type="primary" size="small" :disabled="row.init_status !== 'ready'" @click="openBuilder(row)">构建规则</el-button></span>
+            </el-tooltip>
+            <el-dropdown trigger="click" @command="(command) => handleProjectAction(command, row)">
+              <el-button link type="primary">更多<el-icon class="more-icon"><ArrowDown /></el-icon></el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="detail">项目详情</el-dropdown-item>
+                  <el-dropdown-item command="rules" :disabled="row.init_status === 'initializing'">已构建规则</el-dropdown-item>
+                  <el-dropdown-item command="reinit" :disabled="row.init_status === 'initializing'">重新初始化</el-dropdown-item>
+                  <el-dropdown-item command="delete" divided :disabled="row.init_status === 'initializing'" class="danger-menu-item">删除项目</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </template>
         </el-table-column>
       </el-table>
     </div>
 
-    <template v-if="activeProject">
-      <h3 class="section-title" style="margin: 24px 0 16px">逻辑构建 · {{ activeProject.name }}</h3>
-      <BuilderPanel :active-project="activeProject" />
-    </template>
-
     <!-- 创建项目 -->
-    <el-dialog v-model="showCreate" title="创建项目" width="720px" destroy-on-close @closed="resetCreate">
+    <el-dialog v-model="showCreate" title="创建项目" width="min(720px, 92vw)" destroy-on-close @closed="resetCreate">
       <el-form v-loading="createPreparing" :model="form" label-width="120px">
         <el-form-item label="项目名称" required>
           <el-input v-model="form.name" placeholder="便于识别的名称" />
@@ -449,12 +441,12 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import BuilderPanel from './BuilderPanel.vue'
+import { ArrowDown } from '@element-plus/icons-vue'
+import SectionToolbar from './SectionToolbar.vue'
 import {
   createProject,
   deleteProject,
   fetchProjects,
-  fetchProject,
   fetchProjectInitStatus,
   fetchProjectRdmpData,
   fetchProjectRdmpRuleDetail,
@@ -468,12 +460,9 @@ import {
   reinitProject,
 } from '../api'
 
-const emit = defineEmits(['open-rdmp-rules'])
-
-const ACTIVE_KEY = 'dvp_active_project_id'
+const emit = defineEmits(['open-rdmp-rules', 'open-builder', 'open-project-detail'])
 
 const projects = ref([])
-const activeProject = ref(null)
 const listLoading = ref(false)
 const showCreate = ref(false)
 const createPreparing = ref(false)
@@ -527,6 +516,14 @@ const form = reactive({
 })
 
 const initDone = computed(() => ['done', 'failed'].includes(progress.value.status))
+const number = (value) => new Intl.NumberFormat('zh-CN').format(value || 0)
+const portfolioMetrics = computed(() => projects.value.reduce((total, project) => {
+  const stats = project.build_stats || {}
+  total.totalRules += Number(stats.total_rules || 0)
+  if (project.init_status === 'ready') total.readyProjects += 1
+  if (project.init_status === 'initializing') total.initializingProjects += 1
+  return total
+}, { totalRules: 0, readyProjects: 0, initializingProjects: 0 }))
 const progressStatus = computed(() => {
   if (progress.value.status === 'failed') return 'exception'
   if (progress.value.status === 'done') return 'success'
@@ -570,11 +567,6 @@ async function loadProjects() {
     const res = await fetchProjects()
     if (res.code === 0) {
       projects.value = res.data || []
-      if (activeProject.value) {
-        const updated = projects.value.find((p) => p.id === activeProject.value.id)
-        if (updated) activeProject.value = updated
-        else activeProject.value = null
-      }
     }
   } finally {
     listLoading.value = false
@@ -746,15 +738,7 @@ function stopPolling() {
 }
 
 function openDetail(row) {
-  detailProject.value = row
-  rdmpData.value = null
-  rdmpTab.value = 'project'
-  // 重置分页
-  Object.keys(detailPagination.value).forEach((k) => { detailPagination.value[k].page = 1 })
-  showDetail.value = true
-  if (row.init_status === 'initializing') {
-    startPolling(row.id)
-  }
+  emit('open-project-detail', row)
 }
 
 async function loadRdmpData() {
@@ -827,36 +811,14 @@ async function openRdmpRuleDetail(row) {
 }
 
 function openBuilder(row) {
-  activeProject.value = row
-  localStorage.setItem(ACTIVE_KEY, row.id)
-  ElMessage.success(`已进入项目「${row.name}」的逻辑构建`)
+  emit('open-builder', row)
 }
 
-function projectRowClass({ row }) {
-  if (row.init_status !== 'ready') return ''
-  return row.id === activeProject.value?.id ? 'project-row--active' : 'project-row--ready'
-}
-
-function selectProjectForBuilder(row, _column, event) {
-  // 操作列按钮保留各自功能；点击表格其他区域则直接切换构建项目。
-  if (event?.target?.closest?.('.el-button')) return
-  if (row.init_status !== 'ready') {
-    ElMessage.warning('项目初始化完成后才能进入逻辑构建')
-    return
-  }
-  if (row.id === activeProject.value?.id) return
-  openBuilder(row)
-}
-
-async function restoreActiveProject() {
-  const savedId = localStorage.getItem(ACTIVE_KEY)
-  if (!savedId) return
-  try {
-    const res = await fetchProject(savedId)
-    if (res.code === 0 && res.data?.init_status === 'ready') {
-      activeProject.value = res.data
-    }
-  } catch (_) { /* ignore */ }
+function handleProjectAction(command, row) {
+  if (command === 'detail') return openDetail(row)
+  if (command === 'rules') return openRdmpRules(row)
+  if (command === 'reinit') return handleReinit(row)
+  if (command === 'delete') return handleDeleteProject(row)
 }
 
 async function handleDeleteProject(row) {
@@ -876,10 +838,6 @@ async function handleDeleteProject(row) {
       if (detailProject.value?.id === row.id) {
         showDetail.value = false
         detailProject.value = null
-      }
-      if (activeProject.value?.id === row.id) {
-        activeProject.value = null
-        localStorage.removeItem(ACTIVE_KEY)
       }
       stopPolling()
       await loadProjects()
@@ -918,7 +876,6 @@ async function handleReinit(row) {
 
 onMounted(async () => {
   await loadProjects()
-  await restoreActiveProject()
   try {
     await refreshAccountContext()
   } catch (_) { /* ignore */ }
@@ -949,15 +906,23 @@ onUnmounted(stopPolling)
   color: var(--muted-fg);
   margin-top: 4px;
 }
-
-:deep(.project-row--ready > td),
-:deep(.project-row--active > td) {
-  cursor: pointer;
+.build-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
-
-:deep(.project-row--active > td) {
-  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;
+.build-summary-item {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
 }
+.build-summary-item .label { color: var(--muted-fg); font-size: 12px; }
+.build-summary-item strong { color: var(--primary); font-size: 24px; line-height: 1.2; }
+
 .rule-cache-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .rule-cache-meta { color: var(--muted-fg); font-size: 13px; margin-bottom: 4px; }
 .rule-detail-json { max-height: calc(100vh - 360px); overflow: auto; margin: 0; padding: 12px; border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
@@ -965,6 +930,7 @@ onUnmounted(stopPolling)
   .rdmp-stat-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  .build-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rule-cache-toolbar { align-items: flex-start; flex-direction: column; }
 }
 </style>
