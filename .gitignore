@@ -15,6 +15,7 @@ local.env
 backend/.env
 **/.env
 backend/llm_configs.json
+backend/data/llm_configs.json
 
 backend/data/*.jsonl
 backend/data/rule_profile.sqlite*
