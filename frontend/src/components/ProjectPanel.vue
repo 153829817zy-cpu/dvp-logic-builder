@@ -15,10 +15,6 @@
           <strong>{{ number(portfolioMetrics.readyProjects) }}</strong>
         </div>
         <div class="build-summary-item">
-          <span class="label">初始化中</span>
-          <strong>{{ number(portfolioMetrics.initializingProjects) }}</strong>
-        </div>
-        <div class="build-summary-item">
           <span class="label">累计构建规则</span>
           <strong>{{ number(portfolioMetrics.totalRules) }}</strong>
         </div>
@@ -521,9 +517,8 @@ const portfolioMetrics = computed(() => projects.value.reduce((total, project) =
   const stats = project.build_stats || {}
   total.totalRules += Number(stats.total_rules || 0)
   if (project.init_status === 'ready') total.readyProjects += 1
-  if (project.init_status === 'initializing') total.initializingProjects += 1
   return total
-}, { totalRules: 0, readyProjects: 0, initializingProjects: 0 }))
+}, { totalRules: 0, readyProjects: 0 }))
 const progressStatus = computed(() => {
   if (progress.value.status === 'failed') return 'exception'
   if (progress.value.status === 'done') return 'success'

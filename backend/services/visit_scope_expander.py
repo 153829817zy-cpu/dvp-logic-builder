@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import re
 
-from services.rule_selector_hints import hint_matches_draft
+from services.rule_selector_hints import lookup_rule_selector_hint
 from services.visit_scope import is_all_visit_scope, scope_from_selector_path, visit_scope_mode
 
 
@@ -68,10 +68,12 @@ def expand_visit_scoped_checks(
         # ``*/*`` 或 ``JHNFS/*`` 时，本条 DVP 必须继续保持一个通配规则。若先按
         # Excel 中的换行拆分，会制造不存在的 _VISIT2/_VISIT3 规则。
         source_oid = str(row.get('source_check_id') or row.get('check_id') or '').strip()
-        published_hint = (selector_hints or {}).get(source_oid)
+        published_hint = lookup_rule_selector_hint(
+            selector_hints, source_oid, row.get('query_desc') or '',
+        )
         hint_path = str(((published_hint or {}).get('target') or {}).get('path') or '')
         published_scope = scope_from_selector_path(hint_path)
-        if published_scope and hint_matches_draft(published_hint, row.get('query_desc') or ''):
+        if published_scope and published_hint:
             preserved = copy.deepcopy(check)
             preserved_row = dict(preserved.get('dvp_row') or {})
             preserved_row['visit_scope'] = published_scope

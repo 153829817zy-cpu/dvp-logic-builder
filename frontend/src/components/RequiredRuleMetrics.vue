@@ -11,7 +11,8 @@
         </template>
         <strong>统计口径</strong>
         <p class="required-metrics__definition">
-          本地构建成功率 = 成功生成 ÷ DVP 全部非空规则；RDMP 试运行成功率 = 校验通过 ÷ 实际送检；
+          非空规则总数 = 普通非空 + 条件非空；
+          RDMP 试运行成功率 = 校验通过 ÷ 实际送检（通过 + 失败，不含跳过）；
           RDMP 全量覆盖率 = 校验通过 ÷ DVP 全部非空规则。
         </p>
       </el-popover>
@@ -22,11 +23,6 @@
         <span>非空规则总数</span>
         <strong>{{ metrics.total }}</strong>
         <small>普通非空 + 条件非空</small>
-      </div>
-      <div class="metric-card metric-card--primary">
-        <span>本地构建成功率</span>
-        <strong>{{ percent(metrics.local?.success_rate) }}</strong>
-        <small>{{ metrics.local?.success || 0 }} / {{ metrics.total }} 条</small>
       </div>
       <template v-if="metrics.rdmp">
         <div class="metric-card metric-card--success">
@@ -45,15 +41,6 @@
     <el-table :data="metrics.by_type || []" border size="small" class="required-metrics__table">
       <el-table-column prop="label" label="非空类型" min-width="130" />
       <el-table-column prop="total" label="总数" width="80" align="right" />
-      <el-table-column label="本地构建" min-width="180">
-        <template #default="{ row }">
-          <div class="rate-cell">
-            <span>{{ row.local_success }} / {{ row.total }}</span>
-            <el-progress :percentage="row.local_success_rate" :show-text="false" :stroke-width="7" />
-            <strong>{{ percent(row.local_success_rate) }}</strong>
-          </div>
-        </template>
-      </el-table-column>
       <el-table-column v-if="metrics.rdmp" label="RDMP 试运行" min-width="195">
         <template #default="{ row }">
           <div class="rate-cell">
@@ -84,6 +71,7 @@ function percent(value) {
   const number = Number(value || 0)
   return `${number.toFixed(number % 1 === 0 ? 0 : 2)}%`
 }
+
 </script>
 
 <style scoped>
@@ -97,8 +85,6 @@ function percent(value) {
 .metric-card { padding: 13px 14px; border: 1px solid var(--border); border-left: 3px solid var(--muted-fg); border-radius: 6px; background: var(--bg, #fff); }
 .metric-card span, .metric-card small { display: block; color: var(--muted-fg); font-size: 12px; }
 .metric-card strong { display: block; margin: 5px 0 3px; color: var(--fg); font-size: 24px; line-height: 1.1; }
-.metric-card--primary { border-left-color: var(--primary); }
-.metric-card--primary strong { color: var(--primary); }
 .metric-card--success { border-left-color: var(--success); }
 .metric-card--success strong { color: var(--success); }
 .metric-card--warning { border-left-color: var(--warning); }

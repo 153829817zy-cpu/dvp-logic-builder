@@ -1,9 +1,15 @@
 <template>
   <div class="panel-loading" role="status" aria-live="polite">
     <span class="panel-loading-indicator" aria-hidden="true" />
-    正在加载页面…
+    {{ message }}
   </div>
 </template>
+
+<script setup>
+defineProps({
+  message: { type: String, default: '正在加载页面…' },
+})
+</script>
 
 <style scoped>
 .panel-loading {

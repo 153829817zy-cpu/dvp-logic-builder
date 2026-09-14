@@ -14,6 +14,19 @@ from pathlib import Path
 from typing import Any
 
 
+class RuleSelectorHints(dict):
+    """按规则 OID 主索引、按规范化质疑文本唯一索引的提示集合。
+
+    保持 ``dict`` 兼容性，避免旧调用方的 ``.get(rule_oid)`` 失效；新调用应使用
+    :func:`lookup_rule_selector_hint`，以便 DVP 的规则编号缺失或被展开后仍可安全复用
+    唯一的线上规则证据。
+    """
+
+    def __init__(self, *args, by_query: dict[str, dict] | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.by_query = by_query or {}
+
+
 def normalize_rule_text(value: str) -> str:
     text = html.unescape(str(value or '')).replace('＜', '<').replace('＞', '>')
     text = re.sub(r'\s+', '', text).strip()
@@ -31,19 +44,19 @@ def load_rule_selector_hints(
     project_id: int,
     version_id: int,
     snapshot_id: int,
-) -> dict[str, dict]:
+) -> RuleSelectorHints:
     """读取与当前 RDMP 上下文完全一致的规则缓存并按规则 OID 建索引。"""
     rdmp_dir = Path(project_path) / 'rdmp'
     context_path = rdmp_dir / 'context.json'
     rules_path = rdmp_dir / 'rules.json'
     if not context_path.exists() or not rules_path.exists():
-        return {}
+        return RuleSelectorHints()
     try:
         context = json.loads(context_path.read_text(encoding='utf-8'))
         expected = (str(project_id), str(version_id), str(snapshot_id))
         actual = tuple(str(context.get(key) or '') for key in ('project_id', 'version_id', 'snapshot_id'))
         if actual != expected:
-            return {}
+            return RuleSelectorHints()
         rules = json.loads(rules_path.read_text(encoding='utf-8'))
     except (OSError, ValueError, TypeError):
         return {}
@@ -65,7 +78,41 @@ def load_rule_selector_hints(
             'target': target,
             'conditions': _unique_hints(condition_refs),
         }
-    return hints
+    # 同一规范化质疑文案只有唯一线上规则时才能作为 OID 缺失时的证据。重复文案
+    # 常见于不同表单/访视，绝不能任选其一。
+    grouped: dict[str, list[dict]] = {}
+    for hint in hints.values():
+        key = normalize_rule_text(hint.get('query_text'))
+        if key:
+            grouped.setdefault(key, []).append(hint)
+    by_query = {key: values[0] for key, values in grouped.items() if len(values) == 1}
+    return RuleSelectorHints(hints, by_query=by_query)
+
+
+def lookup_rule_selector_hint(
+    hints: dict[str, dict] | None,
+    rule_oid: str = '',
+    query_text: str = '',
+) -> dict | None:
+    """返回与 OID 或唯一规范化质疑文案一致的线上 selector 提示。
+
+    当 DVP OID 已存在于线上索引时必须同时命中该 OID 与文案，防止项目内复用/人工
+    改写编号误绑；新生成或按访视展开的 OID 不在索引时，才接受唯一文案命中。
+    ``load_rule_selector_hints`` 已校验项目、版本和快照一致性。
+    """
+    if not hints:
+        return None
+    oid = str(rule_oid or '').strip()
+    if oid:
+        candidate = hints.get(oid)
+        if candidate:
+            return candidate if hint_matches_draft(candidate, query_text) else None
+    key = normalize_rule_text(query_text)
+    by_query = getattr(hints, 'by_query', {})
+    candidate = by_query.get(key) if key else None
+    if candidate and hint_matches_draft(candidate, query_text):
+        return candidate
+    return None
 
 
 def hint_matches_draft(hint: dict | None, query_text: str) -> bool:

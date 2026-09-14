@@ -220,9 +220,9 @@ def _normalize_seq(val, fallback: int) -> int:
         return fallback
 
 
-def parse_dvp_excel(file_path: str) -> dict:
+def parse_dvp_excel(file_path: str, *, enrich_with_llm: bool = False) -> dict:
     rows = read_dvp_rows(file_path)
-    return classify_dvp_rows(rows)
+    return classify_dvp_rows(rows, enrich_with_llm=enrich_with_llm)
 
 
 def read_dvp_rows(file_path: str) -> list[DvpRow]:
@@ -340,11 +340,17 @@ def enrich_local_checks_with_llm(
     errors = []
     enriched_count = 0
     completed = 0
+    # 规则库只提供经脱敏的结构范式。检索失败时仍会返回内置范式，且绝不影响
+    # 本地模板的解析结果。
+    from services.rule_library_retriever import retrieve_rule_library_examples
+    rule_library_examples = retrieve_rule_library_examples([rows[index] for index in candidate_indexes])
     for start in range(0, len(candidate_indexes), batch_size):
         indexes = candidate_indexes[start:start + batch_size]
         batch_rows = [rows[index] for index in indexes]
         try:
-            ai_checks = classify_rows_with_llm_batched(batch_rows, batch_size=batch_size)
+            ai_checks = classify_rows_with_llm_batched(
+                batch_rows, batch_size=batch_size, rule_library_examples=rule_library_examples,
+            )
         except Exception as exc:
             errors.append(str(exc))
             completed += len(indexes)
@@ -790,7 +796,7 @@ def _arithmetic_parentheses_balanced(tokens: list[dict]) -> bool:
     return depth == 0
 
 
-def _build_classify_prompt(rows: list[DvpRow]) -> str:
+def _build_classify_prompt(rows: list[DvpRow], rule_library_examples: list[dict] | None = None) -> str:
     payload = [
         {
             'seq': _normalize_seq(row.seq, i + 1),
@@ -802,7 +808,15 @@ def _build_classify_prompt(rows: list[DvpRow]) -> str:
         }
         for i, row in enumerate(rows)
     ]
-    return f'请对以下 DVP 核查条目进行分类：\n{json.dumps(payload, ensure_ascii=False, indent=2)}'
+    library = rule_library_examples or []
+    reference = ''
+    if library:
+        reference = (
+            '\n\n以下是已验证规则库的结构参考，只用于学习规则类型与表达式形态。'
+            '其中的字段、表单、访视和任何写法均不能照抄到当前规则：\n'
+            f'{json.dumps(library, ensure_ascii=False, indent=2)}'
+        )
+    return f'请对以下 DVP 核查条目进行分类：\n{json.dumps(payload, ensure_ascii=False, indent=2)}{reference}'
 
 
 _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）分类专家。
@@ -832,6 +846,8 @@ _CLASSIFY_SYSTEM_PROMPT = """你是 EDC 临床试验 DVP（数据核查计划）
 严格要求：
 - target_field、condition_field、condition_value 只能来自「质疑描述」。
 - 不允许用「核查变量标签」或「核查内容」补全表达式字段。
+- 规则库样例仅用于判断规则结构；不得复用其中的字段名、表单名、访视、对象路径、取值或函数参数。
+- 无法从当前条目明确抽取的内容必须保留为空并标记 needs_manual=true，绝不能猜测。
 - REQUIRED 必须能从质疑描述抽取 target_field，否则 needs_manual=true。
 - CONDITIONAL_REQUIRED 必须能从质疑描述抽取 target_field、condition_field、condition_value，否则 needs_manual=true。
 - LAB 类型特征：[检查结果]在/不在[正常值范围]内，涉及正常值范围判定。target_field 为「检查结果」，condition_field 为「临床评估」，condition_value 为质疑描述中临床评估的期望取值。
@@ -1116,9 +1132,9 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
     """
     if not desc:
         return None
-    # DVP 中跨表单字段常写作连续的“[访视][表单][字段]”。将其转换成既有的
-    # 显式路径格式，后续所有比较模板都能复用同一套路径校验与字段解析。
-    # 仅当第一个片段具有访视特征时转换；“[表单][字段]”等二段写法仍不猜测。
+    # DVP 中跨表单字段常写作连续的“[访视][表单][字段]”或“[表单][字段]”。
+    # 将其转换成显式路径格式，后续所有比较模板都能复用同一套路径校验与字段
+    # 解析。二段式仅表示“当前访视下的表单+字段”，不会猜测跨访视位置。
     desc = _normalize_bracketed_field_paths(desc)
     # 日期 + 时间组合先后。这里要求两个端点都完整写出，避免将仅日期或仅时间
     # 的比较误编译为 timestamp 比较；每个字段也可使用显式跨访视引用。
@@ -1443,7 +1459,8 @@ def _regex_extract_comparison_from_desc(desc: str) -> dict | None:
 def _parse_field_reference(value: str) -> dict:
     """解析字段引用；省略路径时由当前 DVP 行的访视/表单补齐。
 
-    简写 `[字段]` 继续按当前行访视/表单解析；跨访视必须写成
+    简写 `[字段]` 继续按当前行访视/表单解析。`[表单][字段]` 标准化后可
+    省略访视，且仅回落当前行访视；跨访视必须写成
     `[访视=...；表单=...；字段=...]`，缺少任一段即不猜测。
     """
     if not any(marker in value for marker in ('访视=', '表单=', '字段组=', '字段=')):
@@ -1457,7 +1474,7 @@ def _parse_field_reference(value: str) -> dict:
     field = parts.get('字段', '')
     visit = parts.get('访视', '')
     form = parts.get('表单', '')
-    if not field or not visit or not form:
+    if not field or not form:
         return {'field': value}
     return {
         'field': field,
@@ -1468,16 +1485,22 @@ def _parse_field_reference(value: str) -> dict:
 
 
 def _looks_like_visit_label(value: str) -> bool:
-    """判断连续方括号路径的首段是否明确是访视，而不是普通表单名。"""
+    """判断连续方括号路径的首段是否明确是访视，而不是普通表单名。
+
+    访视名常写作 ``V2手术当天（0d）``、``V3 术后3天内（+3d）``，即 ``V`` 编号后
+    直接跟汉字或空白。旧正则要求编号后必须跟分隔符，会漏掉 ``V2手术当天`` 这类
+    编号后紧跟汉字、且不含“期/访视”字样的真实访视名，导致三段路径无法标准化。
+    """
     text = (value or '').strip()
-    return bool(re.match(r'^[Vv]\d+(?:\s|$|[（(\-_])', text) or '访视' in text or '期' in text)
+    return bool(re.match(r'^[Vv]\d+', text) or '访视' in text or '期' in text)
 
 
 def _normalize_bracketed_field_paths(desc: str) -> str:
-    """把 `[访视][表单][字段]` / `[访视][表单][字段组][字段]` 标准化。
+    """把 DVP 中明确写出的表单/访视字段路径标准化。
 
-    二段式路径在不同 DVP 中既可能是“表单+字段”，也可能是“字段组+字段”，
-    缺少稳定边界，不在此处推断。四段形式优先处理，避免被三段规则截断。
+    四段、三段路径只有首段像访视时才转换；二段路径只在其后紧跟取值操作时
+    解释为“当前访视的表单+字段”。因此不会把普通的“字段组+字段”静默绑定
+    为另一张表单；找不到该表单时仍会在对象解析阶段安全失败。
     """
     def replace_four(match: re.Match) -> str:
         visit, form, group, field_name = (match.group(index).strip() for index in range(1, 5))
@@ -1492,7 +1515,32 @@ def _normalize_bracketed_field_paths(desc: str) -> str:
         return f'[访视={visit}；表单={form}；字段={field_name}]'
 
     normalized = re.sub(r'\[([^\]]+)\]\s*\[([^\]]+)\]\s*\[([^\]]+)\]\s*\[([^\]]+)\]', replace_four, desc)
-    return re.sub(r'\[([^\]]+)\]\s*\[([^\]]+)\]\s*\[([^\]]+)\]', replace_three, normalized)
+    normalized = re.sub(r'\[([^\]]+)\]\s*\[([^\]]+)\]\s*\[([^\]]+)\]', replace_three, normalized)
+
+    def replace_two(match: re.Match) -> str:
+        form, field_name = (match.group(index).strip() for index in (1, 2))
+        if any(marker in form for marker in ('访视=', '表单=', '字段组=', '字段=')):
+            return match.group(0)
+        return f'[表单={form}；字段={field_name}]'
+
+    # 仅当二段引用立即进入“填写为/不为”等取值语句时才认为前段是表单名。
+    normalized = re.sub(
+        r'\[([^\]]+)\]\s*\[([^\]]+)\](?=\s*(?:填写不为|未填写为|填写为|写为|不为|填写))',
+        replace_two,
+        normalized,
+    )
+
+    def replace_named_problem_form(match: re.Match) -> str:
+        prefix, form, field_name = match.group(1), match.group(2).strip(), match.group(3).strip()
+        return f'{prefix}[表单={form}；字段={field_name}]'
+
+    # “不良事件问题页[有无发生不良事件]”省略了前一个方括号。只接受表单名
+    # 明确以“问题页”结尾且后续紧跟取值操作的写法，避免从普通自然语言猜路径。
+    return re.sub(
+        r'(^|[，,])\s*([\u4e00-\u9fffA-Za-z0-9（）()]+问题页)\s*\[([^\]]+)\](?=\s*(?:填写不为|未填写为|填写为|写为|不为|填写))',
+        replace_named_problem_form,
+        normalized,
+    )
 
 
 def _parse_comparison_reference(value: str) -> dict:
@@ -1522,13 +1570,15 @@ def _apply_comparison_target_reference(comparison: dict) -> dict:
 
 
 def _is_safe_field_reference(raw_value: str, reference: dict) -> bool:
-    """显式路径引用必须同时携带访视、表单、字段；简写字段才可回落当前 DVP 行。"""
+    """检查字段引用的边界；省略访视的表单路径只能回落当前 DVP 行。"""
     if not any(marker in raw_value for marker in ('访视=', '表单=', '字段组=', '字段=')):
         return bool(reference.get('field'))
-    return bool(reference.get('visit') and reference.get('form') and reference.get('field'))
+    if '访视=' in raw_value:
+        return bool(reference.get('visit') and reference.get('form') and reference.get('field'))
+    return bool(reference.get('form') and reference.get('field'))
 
 
-def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
+def classify_rows_with_llm(rows: list[DvpRow], *, rule_library_examples: list[dict] | None = None) -> list[ParsedCheck]:
     """使用大模型配置（OpenAI 兼容接口）对 DVP 条目进行分类。"""
     from models.llm_config_store import get_enabled_llm_config
     from services.llm_invoke import invoke_llm_chat
@@ -1540,7 +1590,7 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
     if not llm_config or not llm_config.get('api_key'):
         raise RuntimeError('未配置可用的大模型，请先在系统设置中添加并启用')
 
-    prompt = _build_classify_prompt(rows)
+    prompt = _build_classify_prompt(rows, rule_library_examples)
     messages = [
         {'role': 'system', 'content': _CLASSIFY_SYSTEM_PROMPT},
         {'role': 'user', 'content': prompt},
@@ -1833,7 +1883,9 @@ def classify_rows_with_llm(rows: list[DvpRow]) -> list[ParsedCheck]:
     return results
 
 
-def classify_rows_with_llm_batched(rows: list[DvpRow], batch_size: int = 30, on_progress=None):
+def classify_rows_with_llm_batched(
+    rows: list[DvpRow], batch_size: int = 30, on_progress=None, *, rule_library_examples: list[dict] | None = None,
+):
     """分批调用 LLM 分类，支持进度回调。
 
     on_progress: 回调函数，签名为 (completed, total)
@@ -1845,7 +1897,7 @@ def classify_rows_with_llm_batched(rows: list[DvpRow], batch_size: int = 30, on_
     all_results: list[ParsedCheck] = []
     for start in range(0, total, batch_size):
         batch = rows[start:start + batch_size]
-        batch_results = classify_rows_with_llm(batch)
+        batch_results = classify_rows_with_llm(batch, rule_library_examples=rule_library_examples)
         all_results.extend(batch_results)
         if on_progress:
             on_progress(len(all_results), total)

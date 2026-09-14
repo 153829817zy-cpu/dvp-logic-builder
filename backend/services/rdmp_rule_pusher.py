@@ -34,11 +34,12 @@ from services.expression_builder import (
     build_bmi_expression,
     build_derived_calculate_detail,
 )
-from services.object_resolver import ObjectResolveError, apply_relative_selector_template, build_visit_map, resolve_field, resolve_form, resolve_item_group, resolve_forms_in_visit, resolve_forms_in_visit_range
+from services.object_resolver import ObjectResolveError, apply_relative_selector_template, bind_to_target_instance, build_visit_map, resolve_field, resolve_form, resolve_item_group, resolve_forms_in_visit, resolve_forms_in_visit_range
 from services.codelist_resolver import CodelistResolveError, resolve_codelist_value_with_grammar
 from services.rdmp_client import RdmpApiError, RdmpAuthenticationError, RdmpClient
-from services.rule_selector_hints import condition_hint, hint_matches_draft
+from services.rule_selector_hints import condition_hint, hint_matches_draft, lookup_rule_selector_hint
 from services.visit_scope import scope_from_selector_path
+from services.project_semantic_mapping import map_field_reference
 
 
 @dataclass
@@ -137,9 +138,9 @@ def push_dvp_to_rdmp(
             row.get('source_check_id') or draft.get('original_rule_oid')
             or row.get('check_id') or draft.get('rule_oid') or ''
         )
-        rule_hint = (selector_hints or {}).get(source_oid)
-        if not hint_matches_draft(rule_hint, draft.get('query_desc') or draft.get('rule_desc') or ''):
-            rule_hint = None
+        rule_hint = lookup_rule_selector_hint(
+            selector_hints, source_oid, draft.get('query_desc') or draft.get('rule_desc') or '',
+        )
 
         if check.get('needs_manual'):
             result.status = 'skipped'
@@ -249,6 +250,24 @@ def push_one_rule(
     parsed.dvp_row = check.get('dvp_row', {})
     row = parsed.dvp_row
 
+    # 显式目标路径优先于 DVP 当前行。后续同上下文条件和 LAB 伴随字段也必须
+    # 沿用这组有效值，不能悄悄退回到当前行的访视/表单。
+    target_visit = parsed.target_visit or row.get('visit', '')
+    target_form = parsed.target_form or row.get('form_name', '')
+    target_scope = str(row.get('visit_scope') or '') if target_visit == row.get('visit', '') else ''
+    target_form_oid = (
+        str(row.get('form_oid') or '')
+        if target_form == row.get('form_name', '') else ''
+    )
+    target_mapping = map_field_reference(
+        project_id=project_id,
+        form_name=target_form,
+        field_label=parsed.target_field,
+        comparison_operator=parsed.comparison_operator,
+    )
+    target_form = target_mapping.form_name
+    target_field = target_mapping.field_label
+
     if parsed.check_type in ('INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION'):
         _push_activation_rule(
             client, parsed, draft, project_id=project_id, version_id=version_id, snapshot_id=snapshot_id,
@@ -266,15 +285,25 @@ def push_one_rule(
         client,
         snapshot_id=snapshot_id,
         version_id=version_id,
-        field_label=parsed.target_field,
-        form_name=parsed.target_form or row.get('form_name', ''),
+        field_label=target_field,
+        form_name=target_form,
         group_name=parsed.target_group or '',
-        visit_name=parsed.target_visit or row.get('visit', ''),
+        visit_name=target_visit,
         project_id=project_id,
         visit_map=visit_map,
+        prefer_codelist=(
+            False if parsed.check_type == 'CONDITIONAL_REQUIRED' else
+            True if parsed.check_type == 'REQUIRED' or parsed.comparison_operator in {
+                'FIELD_EQUAL_VALUE', 'FIELD_NOT_EQUAL_VALUE', 'INCLUDE', 'NOT_INCLUDE',
+            } else None
+        ),
+        allow_lab_singleton_all_visits=(
+            str(row.get('form_oid_source') or '') == 'COMPOSITE_LAB_FORM'
+        ),
         **_hint_kwargs(
             (rule_hint or {}).get('target'),
-            fallback_scope=str(row.get('visit_scope') or ''),
+            fallback_scope=target_scope,
+            fallback_form_oid=target_form_oid,
         ),
     )
 
@@ -296,24 +325,37 @@ def push_one_rule(
         condition_terms = []
         for clause_index, clause in enumerate(clauses):
             clause_hint = condition_hint(rule_hint, clause_index)
+            clause_visit = clause.get('visit') or target_visit
+            clause_form = clause.get('form') or target_form
+            same_visit = clause_visit == target_visit
+            same_form = clause_form == target_form
             cond = resolve_field(
                 client,
                 snapshot_id=snapshot_id,
                 version_id=version_id,
                 field_label=clause.get('field', ''),
-                form_name=clause.get('form') or row.get('form_name', ''),
+                form_name=clause_form,
                 group_name=clause.get('group', ''),
-                visit_name=clause.get('visit') or row.get('visit', ''),
+                visit_name=clause_visit,
                 project_id=project_id,
                 visit_map=visit_map,
+                context_target=target if same_visit and same_form else None,
+                prefer_codelist=True if clause.get('value') else None,
+                allow_lab_singleton_all_visits=(
+                    same_visit and same_form
+                    and str(row.get('form_oid_source') or '') == 'COMPOSITE_LAB_FORM'
+                ),
                 **_hint_kwargs(
                     clause_hint,
-                    fallback_scope=str(row.get('visit_scope') or ''),
+                    fallback_scope=target_scope if same_visit else '',
+                    fallback_form_oid=target_form_oid if same_form else '',
                 ),
             )
             cond = apply_relative_selector_template(
                 cond, str((clause_hint or {}).get('path') or ''),
             )
+            if same_visit and not clause_hint:
+                cond = bind_to_target_instance(cond, target)
             operator = clause.get('operator', 'EQUAL')
             if operator not in ('EQUAL', 'NOT_NA', 'INCLUDE', 'NOT_INCLUDE'):
                 raise ValueError(f'不支持的条件操作符: {operator}')
@@ -374,11 +416,16 @@ def push_one_rule(
             snapshot_id=snapshot_id,
             version_id=version_id,
             field_label=(parsed.lab_normal_range_field or '').strip() or '正常值范围',
-            form_name=row.get('form_name', ''),
-            visit_name=row.get('visit', ''),
+            form_name=target_form,
+            form_oid=target_form_oid,
+            context_target=target,
+            require_context_group=True,
+            visit_scope=target_scope,
+            visit_name=target_visit,
             project_id=project_id,
             visit_map=visit_map,
         )
+        normal_range = bind_to_target_instance(normal_range, target)
         # 3. 函数方向由已解析的“在/不在正常范围”决定；不能依据质疑文字里的
         # “异常”二字判断，因为它可能只是临床意义的枚举值。
         draft_result = draft.get('result_expression', '')
@@ -395,11 +442,16 @@ def push_one_rule(
                 snapshot_id=snapshot_id,
                 version_id=version_id,
                 field_label=parsed.condition_field,
-                form_name=row.get('form_name', ''),
-                visit_name=row.get('visit', ''),
+                form_name=target_form,
+                form_oid=target_form_oid,
+                context_target=target,
+                require_context_group=True,
+                visit_scope=target_scope,
+                visit_name=target_visit,
                 project_id=project_id,
                 visit_map=visit_map,
             )
+            clinical_field = bind_to_target_instance(clinical_field, target)
             cond_val = parsed.condition_value or ''
             values = [value.strip() for value in cond_val.split('||') if value.strip()]
             if not values:
@@ -515,9 +567,14 @@ def push_one_rule(
                 raise ValueError('多字段取值组合缺少前置条件')
             condition_terms = []
             for clause in clauses:
+                clause_mapping = map_field_reference(
+                    project_id=project_id,
+                    form_name=clause.get('form') or row.get('form_name', ''),
+                    field_label=clause.get('field', ''),
+                )
                 condition = resolve_field(
                     client, snapshot_id=snapshot_id, version_id=version_id,
-                    field_label=clause.get('field', ''), form_name=clause.get('form') or row.get('form_name', ''),
+                    field_label=clause_mapping.field_label, form_name=clause_mapping.form_name,
                     group_name=clause.get('group') or '', visit_name=clause.get('visit') or row.get('visit', ''),
                     project_id=project_id, visit_map=visit_map,
                 )
@@ -711,6 +768,51 @@ def push_one_rule(
         else:
             raise ValueError('该比较规则写法暂不支持自动构建')
 
+    # DVP 中的“体温/收缩压”等业务项目在该项目 CRF 内并非字段；目标已改写为
+    # 同一重复行的“检查结果”，这里补回“检查项目=体温”这一不可缺失的行限定。
+    # 这段只由 project_semantic_mapping 对已验证结构开启，拒绝通用名称猜测。
+    if target_mapping.condition_field:
+        semantic_field = resolve_field(
+            client,
+            snapshot_id=snapshot_id,
+            version_id=version_id,
+            field_label=target_mapping.condition_field,
+            form_name=target_form,
+            visit_name=target_visit,
+            project_id=project_id,
+            visit_map=visit_map,
+            context_target=target,
+            require_context_group=True,
+            prefer_codelist=True,
+            visit_scope=target_scope,
+        )
+        semantic_field = bind_to_target_instance(semantic_field, target)
+
+        def _semantic_detail(value: str) -> dict:
+            return build_logic_check_detail(
+                target_obj=target,
+                result_exp=result_exp,
+                query_exp=query_exp,
+                condition_exp=build_equal_expression(semantic_field, f"'{value}'"),
+                iff=False,
+            )
+
+        try:
+            semantic_value, mapping_note = resolve_codelist_value_with_grammar(
+                client,
+                field_selector=semantic_field,
+                display_value=target_mapping.condition_value,
+                make_detail_for_value=_semantic_detail,
+            )
+            if mapping_note:
+                result.message = (result.message + '；' if result.message else '') + mapping_note
+        except CodelistResolveError as cle:
+            semantic_value = target_mapping.condition_value
+            result.message = (result.message + '；' if result.message else '') + f'检查项目编码映射失败，回退原始值: {cle}'
+        semantic_exp = build_equal_expression(semantic_field, f"'{semantic_value}'")
+        condition_exp = build_and_expression([condition_exp or [], semantic_exp])
+        result.message = (result.message + '；' if result.message else '') + target_mapping.reason
+
     detail = build_logic_check_detail(
         target_obj=target,
         result_exp=result_exp,
@@ -761,10 +863,20 @@ def push_one_rule(
         result.rdmp_rule_id = None
 
 
-def _hint_kwargs(hint: Optional[dict], *, fallback_scope: str = '') -> dict:
-    """仅传入结构 OID；UID/contextKey 必须由当前快照重新生成。"""
+def _hint_kwargs(hint: Optional[dict], *, fallback_scope: str = '', fallback_form_oid: str = '') -> dict:
+    """仅传入结构 OID；UID/contextKey 必须由当前快照重新生成。
+
+    ``fallback_form_oid`` 来自 form_resolver 已解析出的 DVP 表单 OID（复合表单会
+    展开成具体子表单 OID）。首次推送没有已发布规则提示时，也必须用它收敛同名字段，
+    否则“标本采集日期”这类 LAB 字段会在多个化验子表单间歧义。
+    """
     if not hint:
-        return {'visit_scope': fallback_scope} if fallback_scope else {}
+        kwargs = {}
+        if fallback_scope:
+            kwargs['visit_scope'] = fallback_scope
+        if fallback_form_oid:
+            kwargs['form_oid'] = fallback_form_oid
+        return kwargs
     hint_scope = scope_from_selector_path(hint.get('path') or '')
     if not hint_scope and str(hint.get('visit_oid') or '') == '*':
         # 条件 selector 常写成 $EG/$E/...，其 * 表示“相对于当前目标实例”。
@@ -772,7 +884,7 @@ def _hint_kwargs(hint: Optional[dict], *, fallback_scope: str = '') -> dict:
         hint_scope = fallback_scope
     return {
         'field_oid': str(hint.get('field_oid') or ''),
-        'form_oid': str(hint.get('form_oid') or ''),
+        'form_oid': str(hint.get('form_oid') or fallback_form_oid or ''),
         'group_oid': str(hint.get('group_oid') or ''),
         # 通配范围属于 selector 结构的一部分；固定访视提示不能继承目标字段的
         # fallback_scope，避免把跨访视条件错误扩大为所有访视。

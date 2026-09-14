@@ -299,9 +299,9 @@ export function buildDvpRules({ file, projectId, dvpFilename }) {
   return request.post('/dvp/build', appendDvpSource(new FormData(), { file, projectId, dvpFilename }), { timeout: 600000 })
 }
 
-export async function buildDvpRulesStream({ file, projectId, dvpFilename }, onEvent) {
+export async function buildDvpRulesStream({ file, projectId, dvpFilename }, onEvent, options = {}) {
   const formData = appendDvpSource(new FormData(), { file, projectId, dvpFilename })
-  const resp = await fetch('/api/dvp/build-stream', { method: 'POST', body: formData })
+  const resp = await fetch('/api/dvp/build-stream', { method: 'POST', body: formData, signal: options.controller?.signal })
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
   const reader = resp.body.getReader()
   const decoder = new TextDecoder()
@@ -337,27 +337,31 @@ export function fetchBuildHistory(projectId) {
   return request.get('/dvp/history', { params: { project_id: projectId } })
 }
 
-export function fetchBuildDetail(id) {
-  return request.get(`/dvp/history/${id}`)
+export function fetchBuildDetail(id, projectId) {
+  return request.get(`/dvp/history/${id}`, { params: { project_id: projectId } })
 }
 
-export function deleteBuildHistory(id) {
-  return request.delete(`/dvp/history/${id}`)
+export function deleteBuildHistory(id, projectId) {
+  return request.delete(`/dvp/history/${id}`, { params: { project_id: projectId } })
 }
 
 export function fetchPushHistory(projectId) {
   return request.get('/dvp/push-history', { params: { project_id: projectId } })
 }
 
-export function fetchPushHistoryDetail(id) {
-  return request.get(`/dvp/push-history/${id}`)
+export function fetchPushHistoryDetail(id, projectId) {
+  return request.get(`/dvp/push-history/${id}`, { params: { project_id: projectId } })
+}
+
+export function deletePushHistory(id, projectId) {
+  return request.delete(`/dvp/push-history/${id}`, { params: { project_id: projectId } })
 }
 
 export function fetchRdmpConfig() {
   return request.get('/rdmp/config')
 }
 
-export function pushDvpToRdmp({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null }) {
+export function pushDvpToRdmp({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null, checkTypes = [] }) {
   const form = new FormData()
   if (file) form.append('file', file)
   if (dvpFilename) form.append('dvp_filename', dvpFilename)
@@ -372,10 +376,11 @@ export function pushDvpToRdmp({ file, rdmpConfig, dryRun = false, localProjectId
     form.append('snapshot_id', rdmpConfig.snapshotId)
   }
   form.append('dry_run', dryRun ? 'true' : 'false')
+  form.append('check_types', JSON.stringify(checkTypes || []))
   return request.post('/dvp/push', form)
 }
 
-export async function pushDvpToRdmpStream({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null }, onEvent) {
+export async function pushDvpToRdmpStream({ file, rdmpConfig, dryRun = false, localProjectId = null, dvpFilename = null, checkTypes = [] }, onEvent, options = {}) {
   const form = new FormData()
   if (file) form.append('file', file)
   if (dvpFilename) form.append('dvp_filename', dvpFilename)
@@ -390,7 +395,8 @@ export async function pushDvpToRdmpStream({ file, rdmpConfig, dryRun = false, lo
     form.append('snapshot_id', rdmpConfig.snapshotId)
   }
   form.append('dry_run', dryRun ? 'true' : 'false')
-  const resp = await fetch('/api/dvp/push-stream', { method: 'POST', body: form })
+  form.append('check_types', JSON.stringify(checkTypes || []))
+  const resp = await fetch('/api/dvp/push-stream', { method: 'POST', body: form, signal: options.controller?.signal })
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
   const reader = resp.body.getReader()
   const decoder = new TextDecoder()

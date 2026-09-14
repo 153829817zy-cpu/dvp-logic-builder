@@ -153,6 +153,10 @@ def load_rdmp_cache_summary(local_path: str) -> dict:
         if not field.get('form_name') and field.get('form_id'):
             field['form_name'] = form_name_map.get(str(field['form_id']), '')
 
+    # 旧项目可能尚未经历新版同步；读取时即时构建，避免用户必须手动重新初始化。
+    from services.project_structure_profile import load_project_structure_profile
+    structure_profile = load_project_structure_profile(local_path)
+
     return {
         'synced': True,
         'context': context,
@@ -188,4 +192,5 @@ def load_rdmp_cache_summary(local_path: str) -> dict:
         'groups': groups,
         'fields': fields,
         'rules': rules,
+        'structure_profile': structure_profile,
     }

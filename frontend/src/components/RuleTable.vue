@@ -44,13 +44,37 @@
       </template>
     </el-table-column>
     <el-table-column prop="logic_expression" label="逻辑表达式" min-width="280" show-overflow-tooltip />
+    <el-table-column label="操作" width="112" fixed="right" align="center">
+      <template #default="{ row }">
+        <el-button link type="primary" @click="openBuildJson(row)">构建 JSON</el-button>
+      </template>
+    </el-table-column>
   </el-table>
+
+  <el-drawer v-model="buildJsonVisible" title="规则构建 JSON" direction="rtl" size="50%" append-to-body>
+    <div v-if="selectedRule" class="rule-json-meta">
+      <strong>{{ selectedRule.rule_oid || '-' }}</strong>
+      <span>{{ selectedRule.rule_name || '未命名规则' }}</span>
+    </div>
+    <pre v-if="selectedRule" class="rule-json-content">{{ selectedRuleJson }}</pre>
+  </el-drawer>
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
+
 defineProps({
   rules: { type: Array, default: () => [] },
 })
+
+const buildJsonVisible = ref(false)
+const selectedRule = ref(null)
+const selectedRuleJson = computed(() => selectedRule.value ? JSON.stringify(selectedRule.value, null, 2) : '')
+
+function openBuildJson(rule) {
+  selectedRule.value = rule
+  buildJsonVisible.value = true
+}
 
 function typeTagClass(type) {
   const map = {
@@ -63,3 +87,33 @@ function typeTagClass(type) {
   return map[type] || ''
 }
 </script>
+
+<style scoped>
+.rule-json-meta {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.rule-json-meta strong { font-size: 14px; color: var(--fg); }
+.rule-json-meta span { color: var(--muted-fg); font-size: 13px; }
+.rule-json-content {
+  max-height: calc(100vh - 170px);
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'SF Mono', Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+@media (max-width: 768px) {
+  :deep(.el-drawer) { width: 100% !important; }
+}
+</style>

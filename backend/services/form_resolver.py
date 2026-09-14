@@ -17,8 +17,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from services.rule_selector_hints import lookup_rule_selector_hint
+
 # ── 实验室标准字段 OID（CDISC 标准，跨项目通用） ──
 LAB_FIELD_OIDS = frozenset({'SYSLBORRES', 'LBCLSIG', 'ZCZFW'})
+_LAB_FORM_WORDS = ('实验室', '检验', '化验')
 
 
 # ── 数据结构 ──
@@ -123,6 +126,12 @@ def _normalized_form_name(value: str) -> str:
     return re.sub(r'\s*([,;()])\s*', r'\1', text)
 
 
+def _looks_like_lab_form_name(value: str) -> bool:
+    """限制非 LAB 类型的结构发现，避免任意未匹配表单扩成全部实验室子表单。"""
+    text = _normalized_form_name(value)
+    return any(word in text for word in _LAB_FORM_WORDS)
+
+
 # ── LAB 结构自动发现 ──
 
 def _discover_lab_forms(fields: list[dict]) -> list[dict]:
@@ -171,6 +180,36 @@ def extract_bracket_subnames(name: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
+def _visit_qualified_form_match(name: str, ctx: FormResolutionContext) -> FormMatch | None:
+    """从 ``表单(V0)/表单`` 这类展示名恢复唯一的访视限定子表单。
+
+    只接受包含 V 编号的斜杠片段及唯一规范化精确匹配，避免把普通 ``A/B`` 名称
+    任意归到某张表单；该结构在同一 DVP 行合并基线与后续访视表单时出现。
+    """
+    parts = [part.strip() for part in re.split(r'[/\\]', name or '') if part.strip()]
+    candidates = []
+    for part in parts:
+        if not re.search(r'(?<![A-Za-z0-9])[Vv]\s*\d+(?![A-Za-z0-9])', part):
+            continue
+        normalized = _normalized_form_name(part)
+        candidates.extend(
+            fm for form_name, fm in ctx.name_index.items()
+            if _normalized_form_name(form_name) == normalized
+        )
+    if len(candidates) != 1:
+        return None
+    fm = candidates[0]
+    fid = str(fm.get('id') or '')
+    return FormMatch(
+        dvp_form_name=name,
+        rdmp_form_name=_pick(fm, 'formName', 'name'),
+        rdmp_form_oid=_pick(fm, 'oid', 'formOid'),
+        rdmp_form_id=fid,
+        match_level='visit_qualified_exact',
+        is_lab_capable=_is_lab_capable(fid, ctx),
+    )
+
+
 # ── 单条匹配 ──
 
 def resolve_form_oid(
@@ -183,13 +222,17 @@ def resolve_form_oid(
     匹配策略（四级降级）：
     1. 精确匹配
     2. 括号拆分 → 精确匹配子名称
-    3. LAB 结构自动发现（限 check_type == 'LAB'）
+    3. 实验室结构自动发现（LAB、必填及条件必填）
     4. 子串包含匹配（非 LAB 类型兜底）
     """
     if not form_name or not form_name.strip():
         return []
 
     fn = form_name.strip()
+
+    visit_qualified = _visit_qualified_form_match(fn, ctx)
+    if visit_qualified:
+        return [visit_qualified]
 
     # ── Level 1: 精确匹配 ──
     if fn in ctx.name_index:
@@ -242,7 +285,12 @@ def resolve_form_oid(
         return matched
 
     # ── Level 3: LAB 结构自动发现 ──
-    if check_type == 'LAB' and ctx.lab_capable_forms:
+    # 复合实验室表单的必填/条件必填规则也会引用实验室子表单字段；若只为
+    # ``LAB`` 类型展开，后续同名的“标本采集日期/检查结果”会丢失 form_oid。
+    if (
+        check_type == 'LAB'
+        or (check_type in {'REQUIRED', 'CONDITIONAL_REQUIRED'} and _looks_like_lab_form_name(fn))
+    ) and ctx.lab_capable_forms:
         return [FormMatch(
             dvp_form_name=fn,
             rdmp_form_name=lf['form_name'],
@@ -278,7 +326,9 @@ def _is_lab_capable(form_id: str, ctx: FormResolutionContext) -> bool:
 
 # ── 批量入口 ──
 
-def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
+def resolve_batch(
+    parsed_checks: list[dict], project: dict | None, *, selector_hints: dict[str, dict] | None = None,
+) -> dict:
     """批量处理：为每条检查匹配表单 OID，返回展开后的 checks + 摘要。
 
     Returns:
@@ -296,17 +346,30 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
     """
     ctx = build_resolution_context(project)
     if ctx is None or (not ctx.name_index and not ctx.lab_capable_forms):
-        missing = _collect_missing_forms(parsed_checks)
+        expanded = []
+        missing = []
+        for check in parsed_checks:
+            row = check.get('dvp_row') or {}
+            form_name = str(row.get('form_name') or '').strip()
+            row_id = str(row.get('source_check_id') or row.get('check_id') or '').strip()
+            hint = lookup_rule_selector_hint(selector_hints, row_id, row.get('query_desc') or '')
+            hint_form_oid = str(((hint or {}).get('target') or {}).get('form_oid') or '').strip()
+            if form_name and hint_form_oid:
+                next_row = dict(row)
+                next_row['form_oid'] = hint_form_oid
+                next_row['form_oid_source'] = 'PUBLISHED_SELECTOR_HINT'
+                expanded.append({**check, 'dvp_row': next_row})
+            elif form_name and not row.get('check_id'):
+                missing.append(form_name)
+                expanded.append(_mark_form_unresolved(check, form_name))
+            else:
+                expanded.append(check)
         missing_names = list(dict.fromkeys(missing))
-        expanded = [
-            _mark_form_unresolved(check, (check.get('dvp_row') or {}).get('form_name', ''))
-            if (check.get('dvp_row') or {}).get('form_name') and not (check.get('dvp_row') or {}).get('check_id')
-            else check
-            for check in parsed_checks
-        ]
+        form_mapping = _form_mapping([], [], [], missing_names, parsed_checks)
+        form_mapping['topology_diagnostics'] = _topology_diagnostics(expanded, project)
         return {
             'expanded_checks': expanded,
-            'form_mapping': _form_mapping([], [], [], missing_names, parsed_checks),
+            'form_mapping': form_mapping,
         }
 
     expanded: list[dict] = []
@@ -317,8 +380,9 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
     for check in parsed_checks:
         row = check.get('dvp_row') or {}
 
-        # 有 check_id 的跳过
-        if row.get('check_id'):
+        # 已有明确 form_oid 的记录无需重复展开；仅有 check_id 不能说明已绑定表单，
+        # 尤其复合实验室的 REQUIRED/CONDITIONAL 仍需注入子表单 OID。
+        if row.get('form_oid'):
             expanded.append(check)
             continue
 
@@ -328,7 +392,27 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
             continue
 
         check_type = check.get('check_type', '')
+        row_id = str(row.get('source_check_id') or row.get('check_id') or '').strip()
+        hint = lookup_rule_selector_hint(selector_hints, row_id, row.get('query_desc') or '')
+        hint_form_oid = str(((hint or {}).get('target') or {}).get('form_oid') or '').strip()
+        if hint_form_oid:
+            new_row = dict(row)
+            new_row['form_oid'] = hint_form_oid
+            new_row['form_oid_source'] = 'PUBLISHED_SELECTOR_HINT'
+            expanded.append({**check, 'dvp_row': new_row})
+            continue
+
         matches = resolve_form_oid(check_type, form_name, ctx)
+        if row.get('check_id'):
+            # 已发布规则没有 selector hint 时维持旧行为。唯一例外是 DVP 明确写出
+            # 括号复合实验室表单，且拆出的子表单被结构证实为 LAB，才安全展开。
+            is_composite = bool(extract_bracket_subnames(form_name))
+            safe_composite = [match for match in matches if match.match_level == 'bracket_split' and match.is_lab_capable]
+            safe_visit_qualified = [match for match in matches if match.match_level == 'visit_qualified_exact']
+            matches = safe_composite if is_composite and safe_composite else safe_visit_qualified
+            if not matches:
+                expanded.append(check)
+                continue
 
         if matches:
             detail_entry = {
@@ -355,6 +439,8 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
                 })
                 new_row = dict(row)
                 new_row['form_oid'] = m.rdmp_form_oid
+                if m.match_level == 'bracket_split' and m.is_lab_capable:
+                    new_row['form_oid_source'] = 'COMPOSITE_LAB_FORM'
                 expanded.append({**check, 'dvp_row': new_row})
         else:
             missing.append(form_name)
@@ -368,8 +454,24 @@ def resolve_batch(parsed_checks: list[dict], project: dict | None) -> dict:
         missing_names,
         parsed_checks,
     )
+    form_mapping['topology_diagnostics'] = _topology_diagnostics(expanded, project)
 
     return {'expanded_checks': expanded, 'form_mapping': form_mapping}
+
+
+def _topology_diagnostics(checks: list[dict], project: dict | None) -> list[dict]:
+    """以项目缓存解释草案规则，不因诊断读取失败影响既有解析流程。"""
+    from services.rule_topology import diagnose_rule_topologies
+
+    profile = None
+    if project:
+        try:
+            from services.project_store import resolve_project_path
+            from services.project_structure_profile import load_project_structure_profile
+            profile = load_project_structure_profile(resolve_project_path(project))
+        except (FileNotFoundError, OSError, TypeError, ValueError, json.JSONDecodeError):
+            profile = None
+    return diagnose_rule_topologies(checks, profile)
 
 
 def _mark_form_unresolved(check: dict, form_name: str) -> dict:
@@ -417,7 +519,7 @@ def _collect_missing_forms(parsed_checks: list[dict]) -> list[str]:
     missing = []
     for check in parsed_checks:
         row = check.get('dvp_row') or {}
-        if row.get('check_id'):
+        if row.get('form_oid'):
             continue
         fn = (row.get('form_name') or '').strip()
         if fn:

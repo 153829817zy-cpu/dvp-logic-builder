@@ -1,0 +1,735 @@
+[
+  {
+    "id": "6aa3c2f7a537b88f735e0a43",
+    "project_id": "a374bc0e734a",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 214,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 18
+    },
+    "required_metrics": {
+      "total": 330,
+      "local": {
+        "success": 330,
+        "pending_manual": 0,
+        "eligible": 330,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 131,
+          "local_success": 131,
+          "local_pending_manual": 0,
+          "local_eligible": 131,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 199,
+          "local_success": 199,
+          "local_pending_manual": 0,
+          "local_eligible": 199,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 564,
+    "created_at": "2026-09-11 08:59:35.900000"
+  },
+  {
+    "id": "6aa3a73120ffce51f1832502",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "-__V0.1_202603131-ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 214,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 18
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "eligible": 293,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_eligible": 120,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_eligible": 173,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 549,
+    "created_at": "2026-09-11 07:01:05.405000"
+  },
+  {
+    "id": "6aa39b53965f2d105f409fdb",
+    "project_id": "a374bc0e734a",
+    "filename": "北京智冉-植入式无线脑机接口系统-数据核查计划-V0.1-20260810.xlsx",
+    "total_rows": 451,
+    "type_stats": {
+      "REQUIRED": 93,
+      "COMPARISON": 250,
+      "CONDITIONAL_REQUIRED": 84,
+      "CUSTOM": 24
+    },
+    "required_metrics": {
+      "total": 221,
+      "local": {
+        "success": 221,
+        "pending_manual": 0,
+        "eligible": 221,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 106,
+          "local_success": 106,
+          "local_pending_manual": 0,
+          "local_eligible": 106,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 115,
+          "local_success": 115,
+          "local_pending_manual": 0,
+          "local_eligible": 115,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 533,
+    "created_at": "2026-09-11 06:10:27.559000"
+  },
+  {
+    "id": "6aa399ef965f2d105f409fda",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "-__V0.1_202603131-ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 214,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 18
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "eligible": 293,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_eligible": 120,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_eligible": 173,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 549,
+    "created_at": "2026-09-11 06:04:31.784000"
+  },
+  {
+    "id": "6aa3953b55822cd559e48a31",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "eligible": 293,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_eligible": 120,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_eligible": 173,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-11 05:44:27.276000"
+  },
+  {
+    "id": "6aa3765055822cd559e48a30",
+    "project_id": "240cfc8a9ba7",
+    "filename": "--V0.1_-20260303--20260309-0309.xlsx",
+    "total_rows": 1179,
+    "type_stats": {
+      "REQUIRED": 170,
+      "CONDITIONAL_REQUIRED": 616,
+      "COMPARISON": 232,
+      "CUSTOM": 73,
+      "LAB": 8,
+      "DYNAMIC_ACTIVATION": 4,
+      "INTABLE_ACTIVATION": 76
+    },
+    "required_metrics": {
+      "total": 790,
+      "local": {
+        "success": 790,
+        "pending_manual": 0,
+        "eligible": 790,
+        "failed": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 170,
+          "local_success": 170,
+          "local_pending_manual": 0,
+          "local_eligible": 170,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 620,
+          "local_success": 620,
+          "local_pending_manual": 0,
+          "local_eligible": 620,
+          "local_failed": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 1120,
+    "created_at": "2026-09-11 03:32:31.840000"
+  },
+  {
+    "id": "6aa26fc2cfec96e3074d7122",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-10 08:52:18.816000"
+  },
+  {
+    "id": "6aa26fb6cfec96e3074d7121",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-10 08:52:06.171000"
+  },
+  {
+    "id": "6aa26ec935915205edbd0cc9",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-10 08:48:09.731000"
+  },
+  {
+    "id": "6aa26e6c35915205edbd0cc8",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-10 08:46:36.152000"
+  },
+  {
+    "id": "6aa25c896cd24ed8f100e698",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {
+      "total": 293,
+      "local": {
+        "success": 293,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 120,
+          "local_success": 120,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 173,
+          "local_success": 173,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 538,
+    "created_at": "2026-09-10 07:30:17.901000"
+  },
+  {
+    "id": "6aa24824e62475d9efade786",
+    "project_id": "a374bc0e734a",
+    "filename": "北京智冉-植入式无线脑机接口系统-数据核查计划-V0.1-20260810.xlsx",
+    "total_rows": 451,
+    "type_stats": {
+      "REQUIRED": 93,
+      "COMPARISON": 249,
+      "CONDITIONAL_REQUIRED": 84,
+      "CUSTOM": 25
+    },
+    "required_metrics": {
+      "total": 221,
+      "local": {
+        "success": 221,
+        "pending_manual": 0,
+        "success_rate": 100.0
+      },
+      "rdmp": null,
+      "by_type": [
+        {
+          "code": "REQUIRED",
+          "label": "普通非空",
+          "total": 106,
+          "local_success": 106,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        },
+        {
+          "code": "CONDITIONAL_REQUIRED",
+          "label": "条件非空",
+          "total": 115,
+          "local_success": 115,
+          "local_pending_manual": 0,
+          "local_success_rate": 100.0,
+          "rdmp_tested": 0,
+          "rdmp_passed": 0,
+          "rdmp_failed": 0,
+          "rdmp_skipped": 0,
+          "rdmp_success_rate": 0.0,
+          "rdmp_coverage_rate": 0.0
+        }
+      ]
+    },
+    "rule_count": 532,
+    "created_at": "2026-09-10 06:03:16.545000"
+  },
+  {
+    "id": "6aa2200664b29d550ad8a9a1",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 203,
+      "CONDITIONAL_REQUIRED": 154,
+      "DERIVED_CALCULATE": 1,
+      "CUSTOM": 29
+    },
+    "required_metrics": {},
+    "rule_count": 578,
+    "created_at": "2026-09-10 03:12:06.214000"
+  },
+  {
+    "id": "6aa21f4064b29d550ad8a9a0",
+    "project_id": "240cfc8a9ba7",
+    "filename": "北京芯智达-植入式柔性颅内皮层脑机接口系统-V0.1 数据核查计划-20260303--山东备注20260309-0309修改.xlsx",
+    "total_rows": 1179,
+    "type_stats": {
+      "REQUIRED": 170,
+      "CONDITIONAL_REQUIRED": 616,
+      "COMPARISON": 232,
+      "CUSTOM": 73,
+      "LAB": 8,
+      "DYNAMIC_ACTIVATION": 4,
+      "INTABLE_ACTIVATION": 76
+    },
+    "required_metrics": {},
+    "rule_count": 1225,
+    "created_at": "2026-09-10 03:08:47.998000"
+  },
+  {
+    "id": "6a9e616bc8fc3abf125944f6",
+    "project_id": "bc6ac9a3c00b",
+    "filename": "春风化雨-脊柱外科手术导航定位系统_数据核查计划_V0.1_20260313(1)-新增ID.xlsx",
+    "total_rows": 503,
+    "type_stats": {
+      "REQUIRED": 116,
+      "COMPARISON": 191,
+      "CONDITIONAL_REQUIRED": 154,
+      "CUSTOM": 42
+    },
+    "required_metrics": {},
+    "rule_count": 503,
+    "created_at": "2026-09-07 07:02:03.383000"
+  }
+]

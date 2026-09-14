@@ -58,6 +58,7 @@ def list_push_records(local_project_id: str | None = None, limit: int = 20) -> l
         items = [item for item in items if item.get('local_project_id') == local_project_id]
     return [{
         'id': item['id'],
+        'local_project_id': item.get('local_project_id', ''),
         'filename': item.get('filename', ''),
         'dry_run': item.get('dry_run', False),
         'summary': item.get('summary', {}),
@@ -71,3 +72,18 @@ def get_push_record(record_id: str) -> dict | None:
             if item.get('id') == record_id:
                 return item
     return None
+
+
+def delete_push_record(record_id: str, *, local_project_id: str | None = None) -> bool:
+    """删除指定项目下的一条本地推送/试运行记录。"""
+    with _FILE_LOCK:
+        items = _load_all()
+        for index, item in enumerate(items):
+            if item.get('id') != record_id:
+                continue
+            if local_project_id and item.get('local_project_id') != local_project_id:
+                return False
+            del items[index]
+            _save_all(items)
+            return True
+    return False

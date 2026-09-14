@@ -129,6 +129,36 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual(local_checks[1].check_type, 'COMPARISON')
         self.assertEqual(outcome['enriched_count'], 1)
 
+    def test_cross_form_value_combination_uses_current_visit_without_guessing_a_visit(self):
+        row = DvpRow(
+            seq=244, visit='V0 筛选期', form_name='入选或排除标准', field_label='排除标准9',
+            query_desc='[妊娠试验][检查结果]填写为<阳性>，[排除标准9]填写为<否>，请核对。',
+        )
+
+        parsed = _fallback_classify(row)
+
+        self.assertEqual(parsed.check_type, 'COMPARISON')
+        self.assertEqual(parsed.comparison_operator, 'VALUE_COMBINATION_EQUAL')
+        self.assertEqual(parsed.target_field, '排除标准9')
+        self.assertEqual(parsed.condition_clauses[0]['field'], '检查结果')
+        self.assertEqual(parsed.condition_clauses[0]['form'], '妊娠试验')
+        self.assertEqual(parsed.condition_clauses[0]['visit'], '')
+        self.assertFalse(parsed.needs_manual)
+
+    def test_named_problem_page_condition_is_normalized_as_a_form_reference(self):
+        row = DvpRow(
+            seq=373, visit='不良事件', form_name='器械缺陷', field_label='器械缺陷是否导致严重不良事件',
+            query_desc='[器械缺陷是否导致严重不良事件]填写为<是>，严重不良事件问题页[有无发生严重不良事件]填写为<无>，请核对。',
+        )
+
+        parsed = _fallback_classify(row)
+
+        self.assertEqual(parsed.check_type, 'COMPARISON')
+        self.assertEqual(parsed.comparison_operator, 'VALUE_COMBINATION_EQUAL')
+        self.assertEqual(parsed.target_field, '有无发生严重不良事件')
+        self.assertEqual(parsed.target_form, '严重不良事件问题页')
+        self.assertEqual(parsed.condition_clauses[0]['field'], '器械缺陷是否导致严重不良事件')
+
     @patch('services.rdmp_rule_pusher.build_visit_map', return_value={})
     @patch('services.rdmp_rule_pusher.push_one_rule')
     def test_dry_run_uses_bounded_parallelism_and_keeps_result_order(self, push_one, _build_visit_map):
@@ -1393,6 +1423,35 @@ class RuleAstCompilerTests(unittest.TestCase):
         detail = client.grammar_check.call_args.args[0]
         self.assertEqual(result.status, 'dry_run_ok')
         self.assertIn('GREATER_THAN_OR_EQUAL', [item.get('subType') for item in detail['resultExp']])
+
+    @patch('services.rdmp_rule_pusher.resolve_codelist_value_with_grammar')
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_pushes_vital_business_item_through_verified_repeat_structure(self, resolve_field, resolve_code):
+        parsed = _fallback_classify(DvpRow(
+            seq=62, check_id='VITAL-TEMP', visit='V1', form_name='生命体征',
+            query_desc='[体温]大于<42>，请核对。',
+        ))
+        self.assertEqual(parsed.comparison_operator, 'NUMBER_GT')
+        resolve_field.side_effect = [
+            repeated_bound_selector('result', '检查结果', 'vs'),
+            repeated_bound_selector('test', '检查项目', 'vs'),
+        ]
+        resolve_code.side_effect = lambda _client, **kwargs: (kwargs['display_value'], '')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1718, version_id=2, snapshot_id=3, dry_run=True, result=result,
+            visit_map={'V1': 1},
+        )
+
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(resolve_field.call_args_list[0].kwargs['field_label'], '检查结果')
+        self.assertEqual(resolve_field.call_args_list[1].kwargs['field_label'], '检查项目')
+        detail = client.grammar_check.call_args.args[0]
+        self.assertIn('检查项目', str(detail['conditionExp']))
+        self.assertIn("'体温'", str(detail['conditionExp']))
 
     @patch('services.rdmp_rule_pusher.resolve_field')
     def test_pushes_single_field_value_rule_without_losing_multiple_values(self, resolve_field):

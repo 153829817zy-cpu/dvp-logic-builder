@@ -62,6 +62,7 @@ def list_build_records(limit: int = 20, project_id: str | None = None) -> list[d
     for r in items[:limit]:
         result.append({
             'id': r['id'],
+            'project_id': r.get('project_id', ''),
             'filename': r['filename'],
             'total_rows': r['total_rows'],
             'type_stats': r['type_stats'],
@@ -109,11 +110,13 @@ def get_build_record(record_id: str) -> Optional[dict]:
     return None
 
 
-def delete_build_record(record_id: str) -> bool:
+def delete_build_record(record_id: str, project_id: str | None = None) -> bool:
     """删除构建记录，返回是否成功。"""
     with _FILE_LOCK:
         items = _load_all()
-        new_items = [r for r in items if r['id'] != record_id]
+        new_items = [r for r in items if not (
+            r['id'] == record_id and (project_id is None or r.get('project_id') == project_id)
+        )]
         if len(new_items) == len(items):
             return False
         _save_all(new_items)

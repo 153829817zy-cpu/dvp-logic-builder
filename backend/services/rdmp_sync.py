@@ -368,5 +368,9 @@ class RdmpProjectSync:
             'visit_count': len(visits.get('data') or []) if isinstance(visits, dict) else len(visits or []),
         }
         _save_json(rdmp_dir / 'context.json', context)
+        # 结构画像只从刚同步的 RDMP 缓存提取事实，不参与网络请求或修改线上配置。
+        # 它为后续 DVP 规则的访视—表单约束、重复作用域判断提供可追溯证据。
+        from services.project_structure_profile import write_project_structure_profile
+        write_project_structure_profile(str(rdmp_dir.parent))
         report(100, 'RDMP 数据同步完成', 'done', 'done')
         return context

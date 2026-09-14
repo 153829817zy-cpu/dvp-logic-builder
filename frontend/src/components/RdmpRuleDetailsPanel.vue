@@ -120,63 +120,84 @@ const formatTime = (value) => {
 }
 
 async function load() {
+  const projectId = props.project.id
   loading.value = true
   try {
-    const res = await fetchProjectRdmpRules(props.project.id, { page: page.value, size, keyword: keyword.value.trim() || undefined })
+    const res = await fetchProjectRdmpRules(projectId, { page: page.value, size, keyword: keyword.value.trim() || undefined })
     if (res.code !== 0) throw new Error(res.message || '读取规则缓存失败')
-    data.value = res.data
+    // 项目切换后，旧请求即使晚返回也不能覆盖新项目的数据。
+    if (props.project.id === projectId) data.value = res.data
   } catch (error) {
-    data.value = null
-    ElMessage.error(error.message || '读取 MongoDB 规则缓存失败')
+    if (props.project.id === projectId) {
+      data.value = null
+      ElMessage.error(error.message || '读取 MongoDB 规则缓存失败')
+    }
   } finally {
-    loading.value = false
+    if (props.project.id === projectId) loading.value = false
   }
 }
 
 function search() { page.value = 1; load() }
 
 async function refresh() {
+  const projectId = props.project.id
   refreshing.value = true
   try {
-    const res = await refreshProjectRdmpRules(props.project.id)
+    const res = await refreshProjectRdmpRules(projectId)
     if (res.code !== 0) throw new Error(res.message || '刷新失败')
+    if (props.project.id !== projectId) return
     ElMessage.success(res.message || 'RDMP 规则已刷新')
     page.value = 1
     await load()
   } catch (error) {
-    ElMessage.error(error.message || '刷新 RDMP 规则失败')
+    if (props.project.id === projectId) ElMessage.error(error.message || '刷新 RDMP 规则失败')
   } finally {
-    refreshing.value = false
+    if (props.project.id === projectId) refreshing.value = false
   }
 }
 
 async function openDetail(row) {
+  const projectId = props.project.id
   try {
-    const res = await fetchProjectRdmpRuleDetail(props.project.id, row.rule_id)
+    const res = await fetchProjectRdmpRuleDetail(projectId, row.rule_id)
     if (res.code !== 0) throw new Error(res.message || '读取详情失败')
+    if (props.project.id !== projectId) return
     detail.value = res.data
     detailVisible.value = true
   } catch (error) {
-    ElMessage.error(error.message || '读取规则详情失败')
+    if (props.project.id === projectId) ElMessage.error(error.message || '读取规则详情失败')
   }
 }
 
 async function previewInverse(row) {
+  const projectId = props.project.id
   previewingRuleId.value = row.rule_id
   try {
-    const res = await previewProjectRdmpRuleInverse(props.project.id, row.rule_id)
+    const res = await previewProjectRdmpRuleInverse(projectId, row.rule_id)
     if (res.code !== 0) throw new Error(res.message || '逆向构建预检失败')
+    if (props.project.id !== projectId) return
     preview.value = res.data
     previewVisible.value = true
     ElMessage.success(res.message || '逆向构建预检完成')
   } catch (error) {
-    ElMessage.error(error.message || '逆向构建预检失败')
+    if (props.project.id === projectId) ElMessage.error(error.message || '逆向构建预检失败')
   } finally {
-    previewingRuleId.value = ''
+    if (props.project.id === projectId) previewingRuleId.value = ''
   }
 }
 
-watch(() => props.project.id, () => { page.value = 1; keyword.value = ''; load() })
+watch(() => props.project.id, () => {
+  // 详情、预检结果均属于某个项目，切换时必须完全丢弃。
+  page.value = 1
+  keyword.value = ''
+  data.value = null
+  detail.value = null
+  detailVisible.value = false
+  preview.value = null
+  previewVisible.value = false
+  previewingRuleId.value = ''
+  load()
+})
 onMounted(load)
 </script>
 

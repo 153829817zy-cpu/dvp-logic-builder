@@ -29,9 +29,9 @@ def summarize_required_rules(
 ) -> dict:
     """汇总普通非空和条件非空规则。
 
-    本地构建以 DVP 中识别出的全部非空规则为分母；规则生成成功且未标记
-    ``needs_manual`` 才计为成功。RDMP 成功率以实际返回通过/失败的规则为
-    分母，覆盖率则仍以 DVP 全部非空规则为分母。
+    本地构建以可自动构建的非空规则为分母；标记为 ``needs_manual`` 的待完善、
+    未支持规则单独统计，不进入成功率分母。RDMP 成功率以实际返回通过/失败的
+    规则为分母，覆盖率则仍以 DVP 全部非空规则为分母。
     """
     totals = Counter(
         _value(check, 'check_type')
@@ -44,6 +44,18 @@ def summarize_required_rules(
         if _value(rule, 'check_type') in REQUIRED_TYPES
         and not bool(_value(rule, 'needs_manual', False))
     )
+    parsed_excluded = Counter(
+        _value(check, 'check_type')
+        for check in parsed_checks
+        if _value(check, 'check_type') in REQUIRED_TYPES
+        and bool(_value(check, 'needs_manual', False))
+    )
+    generated_excluded = Counter(
+        _value(rule, 'check_type')
+        for rule in rules
+        if _value(rule, 'check_type') in REQUIRED_TYPES
+        and bool(_value(rule, 'needs_manual', False))
+    )
 
     result_counts = {rule_type: Counter() for rule_type in REQUIRED_TYPES}
     for result in push_results or []:
@@ -54,8 +66,10 @@ def summarize_required_rules(
     by_type = []
     for rule_type in REQUIRED_TYPES:
         total = totals[rule_type]
-        built = min(local_success[rule_type], total)
-        pending = max(total - built, 0)
+        excluded = min(max(parsed_excluded[rule_type], generated_excluded[rule_type]), total)
+        eligible = max(total - excluded, 0)
+        built = min(local_success[rule_type], eligible)
+        pending = excluded
         counts = result_counts[rule_type]
         passed = sum(counts[status] for status in _RDMP_PASSED_STATUSES)
         failed = counts['failed']
@@ -67,7 +81,9 @@ def summarize_required_rules(
             'total': total,
             'local_success': built,
             'local_pending_manual': pending,
-            'local_success_rate': _rate(built, total),
+            'local_eligible': eligible,
+            'local_failed': max(eligible - built, 0),
+            'local_success_rate': _rate(built, eligible),
             'rdmp_tested': tested,
             'rdmp_passed': passed,
             'rdmp_failed': failed,
@@ -79,6 +95,7 @@ def summarize_required_rules(
     total = sum(item['total'] for item in by_type)
     built = sum(item['local_success'] for item in by_type)
     pending = sum(item['local_pending_manual'] for item in by_type)
+    eligible = sum(item['local_eligible'] for item in by_type)
     has_rdmp_results = push_results is not None
     rdmp = None
     if has_rdmp_results:
@@ -100,7 +117,9 @@ def summarize_required_rules(
         'local': {
             'success': built,
             'pending_manual': pending,
-            'success_rate': _rate(built, total),
+            'eligible': eligible,
+            'failed': max(eligible - built, 0),
+            'success_rate': _rate(built, eligible),
         },
         'rdmp': rdmp,
         'by_type': by_type,

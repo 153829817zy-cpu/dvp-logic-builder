@@ -1,5 +1,7 @@
 import copy
+import html
 import re
+import unicodedata
 from typing import Optional
 
 from services.rdmp_client import RdmpClient
@@ -48,10 +50,23 @@ def resolve_visit_event_id(
         return None
     if visit_name in visit_map:
         return visit_map[visit_name]
-    for name, vid in visit_map.items():
-        if visit_name in name or name in visit_name:
-            return vid
+    normalized = _normalize_visit_name(visit_name)
+    exact = [vid for name, vid in visit_map.items() if _normalize_visit_name(name) == normalized]
+    if len(exact) == 1:
+        return exact[0]
+    fuzzy = [vid for name, vid in visit_map.items()
+             if normalized and (normalized in _normalize_visit_name(name)
+                                or _normalize_visit_name(name) in normalized)]
+    if len(fuzzy) == 1:
+        return fuzzy[0]
     return None
+
+
+def _normalize_visit_name(value: str) -> str:
+    """仅用于匹配访视展示名；保留语义字符，忽略 HTML、空白与常见全半角分隔。"""
+    text = html.unescape(str(value or ''))
+    text = unicodedata.normalize('NFKC', text)
+    return re.sub(r'[\s\-—_（）()【】\[\]，,。.:：;；/]+', '', text).lower()
 
 
 def resolve_field(
@@ -70,6 +85,10 @@ def resolve_field(
     form_oid: str = '',
     group_oid: str = '',
     visit_scope: str = '',
+    context_target: Optional[dict] = None,
+    require_context_group: bool = False,
+    prefer_codelist: Optional[bool] = None,
+    allow_lab_singleton_all_visits: bool = False,
 ) -> dict:
     field_label = (field_label or '').strip()
     if not field_label:
@@ -107,14 +126,71 @@ def resolve_field(
         visit_event_id=visit_event_id,
         field_oid=field_oid,
     )
+    unhinted_candidates = list(candidates)
+
+    # 复合实验室标题在子表单中对应“血常规/凝血功能”等检查开关，
+    # 不能与同样被子串搜索命中的“实验室”字段并列。
+    if form_oid and field_label == form_name and '实验室' in form_name:
+        switches = [(score, item) for score, item in candidates if any(
+            node.get('nodeType') == 3 and str(node.get('oid') or '') == str(form_oid)
+            and node.get('cnName') == item.get('cnName')
+            for node in item.get('parentPathList') or []
+        )]
+        if switches:
+            candidates = switches
 
     if field_oid:
         candidates = [
             (score, item) for score, item in candidates
             if str(item.get('oid') or '') == str(field_oid)
-            and _path_contains_oid(item, form_oid, node_type=3)
-            and _path_contains_oid(item, group_oid, node_type=4)
         ]
+        # 线上规则的字段 OID 可能已在当前快照发生替换。只恢复到同一结构约束下的
+        # 名称候选，后续仍必须唯一；绝不把旧 OID 当作可以跨表单/字段组猜测的许可。
+        if not candidates:
+            candidates = unhinted_candidates
+    # 表单/字段组 OID 提示应独立生效：DVP 表单名已由 form_resolver 展开成具体
+    # 子表单 OID（复合表单“实验室检查（血常规，血生化…）”场景），首次推送没有
+    # field_oid 提示时也必须用 form_oid 收敛同名字段，否则会在多个子表单间歧义。
+    if form_oid:
+        candidates = [
+            (score, item) for score, item in candidates
+            if _path_contains_oid(item, form_oid, node_type=3)
+        ]
+    if group_oid:
+        candidates = [
+            (score, item) for score, item in candidates
+            if _path_contains_oid(item, group_oid, node_type=4)
+        ]
+    # 复合实验室子表单的“标本采集日期/实验室”等表头伴随字段位于主字段组，
+    # 其 group OID 与 form OID 相同；同表单的结果重复组也可能有同名伴随字段。
+    # 没有显式字段组或目标行上下文时，优先这个通用结构特征，再验证全访视 schema。
+    if form_oid and not group_oid and not group_name and not context_target:
+        primary_group = [(score, item) for score, item in candidates
+                         if _path_contains_oid(item, form_oid, node_type=4)]
+        if primary_group:
+            candidates = primary_group
+
+    if context_target:
+        target_nodes = context_target.get('selector', {}).get('list', [])
+        # 同一重复组的兄弟字段优先，避免结果/单位匹配到别的实验室组。
+        target_group = next((n.get('oid') for n in target_nodes if n.get('nodeType') == 4), None)
+        target_form = next((n.get('oid') for n in target_nodes if n.get('nodeType') == 3), None)
+        siblings = [(s, i) for s, i in candidates
+                    if _path_contains_oid(i, target_form, node_type=3)
+                    and _path_contains_oid(i, target_group, node_type=4)]
+        if siblings and (require_context_group or (not group_name and not group_oid)):
+            candidates = siblings
+        elif require_context_group:
+            raise ObjectResolveError(
+                f'字段「{field_label}」未找到与目标字段相同的表单和字段组，'
+                '不能为实验室规则混用不同字段组的范围或临床意义字段'
+            )
+
+    if prefer_codelist is not None:
+        preferred = [(score, item) for score, item in candidates
+                     if _is_codelist_field(item) == prefer_codelist]
+        if preferred:
+            candidates = preferred
 
     if not candidates:
         parts = [f'未找到字段「{field_label}」']
@@ -133,6 +209,7 @@ def resolve_field(
     if all_visits:
         return _resolve_all_visits_field(
             client, candidates, field_label, form_name, group_name, scope_mode=scope_mode,
+            form_oid=form_oid, allow_lab_singleton=allow_lab_singleton_all_visits,
         )
 
     candidates.sort(key=lambda x: x[0], reverse=True)
@@ -159,6 +236,8 @@ def _resolve_all_visits_field(
     group_name: str,
     *,
     scope_mode: str,
+    form_oid: str = '',
+    allow_lab_singleton: bool = False,
 ) -> dict:
     """从同一结构的多个访视实例构造 RDMP 的全访视 selector。
 
@@ -175,7 +254,12 @@ def _resolve_all_visits_field(
             return build_selector_element(client, wildcard_items[0])
 
     signatures = {_schema_signature(item) for item in top_items}
-    if len(top_items) < 2 or len(signatures) != 1:
+    singleton_lab_main_group = (
+        allow_lab_singleton and len(top_items) == 1 and bool(form_oid)
+        and _path_contains_oid(top_items[0], form_oid, node_type=3)
+        and _path_contains_oid(top_items[0], form_oid, node_type=4)
+    )
+    if (len(top_items) < 2 and not singleton_lab_main_group) or len(signatures) != 1:
         raise ObjectResolveError(
             f'字段「{field_label}」不能安全生成全访视路径：目标表单、字段组或字段结构不唯一'
             + (f'（表单：{form_name}）' if form_name else '')
@@ -593,6 +677,32 @@ def apply_relative_selector_template(selector: dict, template_path: str) -> dict
     return result
 
 
+def bind_to_target_instance(selector: dict, target: dict) -> dict:
+    """将已确认同访视引用绑定到目标实例；重复组使用线上规则的 $IG[$]。"""
+    nodes = selector.get('selector', {}).get('list', [])
+    target_nodes = target.get('selector', {}).get('list', [])
+    segments = str(selector.get('path') or '').split('/')
+    if len(nodes) != len(target_nodes) or len(nodes) != len(segments):
+        return selector
+    # 此函数只表示“当前目标实例”。跨访视字段必须保留其固定的事件组和访视
+    # OID；若只在第一个节点改成 $EG，仍会把固定引用伪装成相对引用。
+    for kind in (1, 2):
+        node = next((item for item in nodes if item.get('nodeType') == kind), None)
+        current = next((item for item in target_nodes if item.get('nodeType') == kind), None)
+        if not node or not current or node.get('oid') != current.get('oid'):
+            return selector
+    tokens = {1: '$EG', 2: '$E', 3: '$F', 4: '$IG'}
+    for index, (node, current) in enumerate(zip(nodes, target_nodes)):
+        kind = node.get('nodeType')
+        if kind not in tokens or kind != current.get('nodeType'):
+            break
+        if node.get('oid') != current.get('oid') and current.get('oid') != '*':
+            break
+        repeated = node.get('repeatability') in (True, '是', 'true')
+        segments[index] = tokens[kind] + ('[$]' if repeated else '')
+    return apply_relative_selector_template(selector, '/'.join(segments))
+
+
 def _flatten_visits(resp: dict) -> list[dict]:
     data = resp.get('data') or {}
     if isinstance(data.get('visitListRespList'), list):
@@ -633,8 +743,11 @@ def _score_item(item: dict, field_label: str, form_name: str, visit_name: str, *
             # 表单名不匹配只轻微扣分，避免字段名完全匹配时被误过滤
             score -= 10
 
-    if visit_name and visit_name in abs_path:
-        score += 20
+    if visit_name:
+        wanted_visit = _normalize_visit_name(visit_name)
+        actual_visit = _normalize_visit_name(abs_path)
+        if wanted_visit and (wanted_visit == actual_visit or wanted_visit in actual_visit):
+            score += 20
 
     return score
 
@@ -647,6 +760,13 @@ def _path_contains_oid(item: dict, oid: str, *, node_type: int) -> bool:
         node.get('nodeType') == node_type and str(node.get('oid') or '') == str(oid)
         for node in item.get('parentPathList') or [] if isinstance(node, dict)
     )
+
+
+def _is_codelist_field(item: dict) -> bool:
+    """兼容 RDMP 搜索对象中 CodeList/术语表的不同字段名。"""
+    return any(item.get(key) not in (None, '', 0) for key in (
+        'glossaryId', 'glossaryOid', 'codeListId', 'codelistId', 'codelistOid',
+    ))
 
 
 def _path_contains_form(item: dict, form_name: str) -> bool:

@@ -4,7 +4,7 @@ from services.required_rule_metrics import summarize_required_rules
 
 
 class RequiredRuleMetricsTests(unittest.TestCase):
-    def test_local_build_rate_uses_all_recognized_required_rules(self):
+    def test_local_build_rate_excludes_pending_and_unsupported_rules(self):
         checks = [
             {'check_type': 'REQUIRED'},
             {'check_type': 'REQUIRED'},
@@ -23,7 +23,9 @@ class RequiredRuleMetricsTests(unittest.TestCase):
         self.assertEqual(metrics['total'], 3)
         self.assertEqual(metrics['local']['success'], 2)
         self.assertEqual(metrics['local']['pending_manual'], 1)
-        self.assertEqual(metrics['local']['success_rate'], 66.67)
+        self.assertEqual(metrics['local']['eligible'], 2)
+        self.assertEqual(metrics['local']['failed'], 0)
+        self.assertEqual(metrics['local']['success_rate'], 100.0)
         self.assertIsNone(metrics['rdmp'])
 
     def test_rdmp_rate_and_full_coverage_have_different_denominators(self):

@@ -73,6 +73,74 @@ class FormResolverTests(unittest.TestCase):
         self.assertTrue(result['expanded_checks'][0]['needs_manual'])
         self.assertEqual(result['form_mapping']['unmatched_rule_count'], 1)
 
+    def test_required_composite_lab_form_expands_to_child_form_oids(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {
+            '血常规': {'id': '1', 'formName': '血常规', 'oid': 'lbbr'},
+            '尿常规': {'id': '2', 'formName': '尿常规', 'oid': 'lbur'},
+        }
+        matches = resolve_form_oid('CONDITIONAL_REQUIRED', '实验室检查（血常规、尿常规）', ctx)
+        self.assertEqual([match.rdmp_form_oid for match in matches], ['lbbr', 'lbur'])
+
+    def test_check_id_without_form_oid_still_resolves_composite_child_forms(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {'血常规': {'id': '1', 'formName': '血常规', 'oid': 'lbbr'}}
+        ctx.lab_capable_forms = [{'form_id': '1', 'form_name': '血常规', 'form_oid': 'lbbr'}]
+        check = {
+            'check_type': 'REQUIRED', 'dvp_row': {
+                'check_id': 'HH-BR-1', 'form_name': '实验室检查（血常规）',
+            },
+        }
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project'})
+        self.assertEqual(result['expanded_checks'][0]['dvp_row']['form_oid'], 'lbbr')
+
+    def test_check_id_without_hint_or_composite_lab_form_is_preserved(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {'普通表单': {'id': '1', 'formName': '普通表单', 'oid': 'normal'}}
+        check = {'check_type': 'REQUIRED', 'dvp_row': {'check_id': 'OLD-1', 'form_name': '普通表单'}}
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project'})
+        self.assertEqual(result['expanded_checks'], [check])
+
+    def test_check_id_uses_unique_visit_qualified_form_segment(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {
+            '血生化(V0)': {'id': '1', 'formName': '血生化(V0)', 'oid': 'lbbb'},
+            '血生化': {'id': '2', 'formName': '血生化', 'oid': 'lbbb3'},
+        }
+        check = {'check_type': 'REQUIRED', 'dvp_row': {
+            'check_id': 'LBBB-1_V0', 'form_name': '血生化（V0）/血生化',
+        }}
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project'})
+        self.assertEqual(result['expanded_checks'][0]['dvp_row']['form_oid'], 'lbbb')
+
+    def test_non_lab_required_name_does_not_expand_to_all_lab_forms(self):
+        ctx = FormResolutionContext()
+        ctx.lab_capable_forms = [
+            {'form_id': '1', 'form_name': '血常规', 'form_oid': 'lbbr'},
+            {'form_id': '2', 'form_name': '尿常规', 'form_oid': 'lbur'},
+        ]
+        self.assertEqual(resolve_form_oid('REQUIRED', '知情同意书', ctx), [])
+
+    def test_unmatched_form_uses_strictly_matched_published_hint(self):
+        ctx = FormResolutionContext()
+        check = {
+            'check_type': 'REQUIRED', 'dvp_row': {
+                'check_id': 'XR2-1', 'form_name': '组合表单展示名', 'query_desc': '[结果]缺失，请核对。',
+            },
+        }
+        hints = {'XR2-1': {
+            'query_text': '[结果]缺失，请核对。', 'target': {'form_oid': 'xr2'},
+        }}
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project'}, selector_hints=hints)
+        row = result['expanded_checks'][0]['dvp_row']
+        self.assertEqual(row['form_oid'], 'xr2')
+        self.assertEqual(row['form_oid_source'], 'PUBLISHED_SELECTOR_HINT')
+        self.assertFalse(result['expanded_checks'][0].get('needs_manual'))
+
 
 if __name__ == '__main__':
     unittest.main()

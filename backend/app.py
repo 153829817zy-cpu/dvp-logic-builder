@@ -10,12 +10,12 @@ from pathlib import Path
 from flask import Flask, Response, jsonify, request, send_file, stream_with_context
 from flask_cors import CORS
 from mongoengine import connect
-from werkzeug.utils import secure_filename
 
 from config import MONGODB_URI, UPLOAD_DIR, MAX_CONTENT_LENGTH, RDMP_API_BASE, RDMP_TOKEN, SECRET_KEY
 from utils.time_format import format_beijing_time
 from models.build_record import BuildRecord, GeneratedRuleEmbedded
 from services.dvp_parser import parse_dvp_excel
+from services.dvp_filename import timestamped_dvp_filename, validate_dvp_filename
 from services.knowledge_base import KNOWLEDGE_BASE
 from services.cursor_agent_service import (
     chat_test,
@@ -42,7 +42,7 @@ from models.build_record_store import (
     get_build_record,
     list_build_records,
 )
-from models.push_record_store import create_push_record, get_push_record, list_push_records
+from models.push_record_store import create_push_record, delete_push_record, get_push_record, list_push_records
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = MAX_CONTENT_LENGTH
@@ -52,6 +52,41 @@ if _cors_origins:
     CORS(app, origins=_cors_origins.split(','))
 else:
     CORS(app)
+
+_BUILD_CHECK_TYPES = {
+    'REQUIRED', 'CONDITIONAL_REQUIRED', 'COMPARISON', 'LAB',
+    'INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION', 'DERIVED_CALCULATE', 'CUSTOM',
+}
+
+
+def _selected_build_check_types() -> list[str]:
+    """读取构建类别范围；空列表表示处理全部类别。"""
+    raw = (request.form.get('check_types') or '').strip()
+    if not raw:
+        return []
+    try:
+        values = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError('构建类别参数格式错误') from exc
+    if not isinstance(values, list):
+        raise ValueError('构建类别参数格式错误')
+    selected = []
+    for value in values:
+        check_type = str(value or '').strip().upper()
+        if not check_type:
+            continue
+        if check_type not in _BUILD_CHECK_TYPES:
+            raise ValueError(f'不支持的构建类别：{check_type}')
+        if check_type not in selected:
+            selected.append(check_type)
+    return selected
+
+
+def _filter_checks_by_type(checks: list[dict], selected_types: list[str]) -> list[dict]:
+    if not selected_types:
+        return checks
+    selected = set(selected_types)
+    return [check for check in checks if check.get('check_type') in selected]
 
 try:
     connect(host=MONGODB_URI, alias='default')
@@ -1007,26 +1042,39 @@ def create_project_api():
     return jsonify({'code': 0, 'message': '项目创建成功，正在后台初始化…', 'data': record})
 
 
-def _resolve_project_file_path(project_id: str, filename: str, *, require_ready: bool = True) -> tuple:
+def _resolve_project_file_path(
+    project_id: str,
+    filename: str,
+    *,
+    require_ready: bool = True,
+    add_timestamp: bool = False,
+) -> tuple:
     from services.project_store import get_project, dvp_dir
     project = get_project(project_id)
     if not project:
         raise ValueError('项目不存在')
     if require_ready and project.get('init_status') != 'ready':
         raise ValueError('项目尚未就绪，请等待初始化完成')
-    safe_name = secure_filename(filename) or 'upload.xlsx'
+    # 新上传文件持久保存时追加毫秒时间戳，避免同名文件互相覆盖；
+    # 「使用已有文件」按历史列表中的实际文件名查找，不加时间戳。
+    safe_name = timestamped_dvp_filename(filename) if add_timestamp else validate_dvp_filename(filename)
     save_path = dvp_dir(project) / safe_name
     return project, str(save_path), safe_name
 
 
-def _resolve_dvp_input():
-    """解析 DVP 输入：新上传文件，或项目 dvp/ 目录下已有文件。"""
+def _resolve_dvp_input(*, persist_project_file: bool = True):
+    """解析 DVP 输入：新上传文件，或项目 dvp/ 目录下已有文件。
+
+    persist_project_file=False 时（预览解析），新上传文件只写入临时目录、
+    解析后删除，不进入项目 dvp/ 目录，避免预览其他项目 DVP 时污染
+    当前项目的历史文件列表；构建、推送等需要留存的步骤保持持久保存。
+    """
     project_id = (request.form.get('project_id') or '').strip()
     dvp_filename = (request.form.get('dvp_filename') or '').strip()
     file = request.files.get('file')
 
     if file and file.filename:
-        return _save_uploaded_dvp(file)
+        return _save_uploaded_dvp(file, persist_project_file=persist_project_file)
 
     if project_id and dvp_filename:
         project, save_path, safe_name = _resolve_project_file_path(
@@ -1041,9 +1089,7 @@ def _resolve_dvp_input():
 
 
 def _dvp_display_filename(safe_name: str) -> str:
-    file = request.files.get('file')
-    if file and file.filename:
-        return file.filename
+    """返回项目内实际保存的 DVP 名称，供历史、列表和下载保持一致。"""
     return safe_name
 
 
@@ -1078,6 +1124,7 @@ def _attach_form_oids(parsed_checks: list[dict], project: dict | None):
             selector_hints = {}
     result = resolve_batch(
         expand_visit_scoped_checks(parsed_checks, selector_hints=selector_hints), project,
+        selector_hints=selector_hints,
     )
     return result['expanded_checks'], result.get('form_mapping', {})
 
@@ -1104,26 +1151,37 @@ def _manual_rule_briefs(pending_manual_checks: list[dict]) -> list[dict]:
 
 
 
-def _save_uploaded_dvp(file):
-    safe_name = secure_filename(file.filename) or 'upload.xlsx'
+def _save_uploaded_dvp(file, *, persist_project_file: bool = True):
+    safe_name = timestamped_dvp_filename(file.filename)
     project_id = request.form.get('project_id', '').strip()
     delete_after = True
 
-    if project_id:
-        project, save_path, safe_name = _resolve_project_file_path(project_id, file.filename)
+    if project_id and persist_project_file:
+        project, save_path, safe_name = _resolve_project_file_path(
+            project_id, file.filename, add_timestamp=True,
+        )
         delete_after = False
         return save_path, delete_after, safe_name, project_id, project
 
+    # 预览解析或未指定项目：文件只落临时目录，解析完成后删除，不进入项目历史。
+    project = None
+    if project_id:
+        from services.project_store import get_project
+        project = get_project(project_id)
+        if not project:
+            raise ValueError('项目不存在')
     temp_name = f"{uuid.uuid4().hex}_{safe_name}"
     save_path = str(UPLOAD_DIR / temp_name)
     file.save(save_path)
-    return save_path, delete_after, safe_name, None, None
+    return save_path, delete_after, safe_name, project_id, project
 
 
 @app.route('/api/dvp/parse', methods=['POST'])
 def parse_dvp():
     try:
-        save_path, delete_after, safe_name, project_id, project = _resolve_dvp_input()
+        save_path, delete_after, safe_name, project_id, project = _resolve_dvp_input(
+            persist_project_file=False,
+        )
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1135,7 +1193,7 @@ def parse_dvp():
         request.files['file'].save(save_path)
 
     try:
-        parsed = parse_dvp_excel(save_path)
+        parsed = parse_dvp_excel(save_path, enrich_with_llm=True)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
         # 预览是当前步骤，必须完整展示自动和待人工完善规则，供用户处理。
         rules = generate_rules(parsed['parsed_checks'])
@@ -1170,7 +1228,9 @@ def parse_dvp():
 def parse_dvp_stream():
     """SSE 流式解析 DVP：先推送总数，再分批分类推送进度，最后推送完整结果。"""
     try:
-        save_path, delete_after, safe_name, project_id, project = _resolve_dvp_input()
+        save_path, delete_after, safe_name, project_id, project = _resolve_dvp_input(
+            persist_project_file=False,
+        )
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1183,7 +1243,7 @@ def parse_dvp_stream():
 
     def generate():
         try:
-            from services.dvp_parser import read_dvp_rows, _fallback_classify
+            from services.dvp_parser import enrich_local_checks_with_llm, read_dvp_rows, _fallback_classify
             rows = read_dvp_rows(save_path)
             total = len(rows)
             yield f"data: {json.dumps({'type': 'total', 'total': total}, ensure_ascii=False)}\n\n"
@@ -1210,9 +1270,13 @@ def parse_dvp_stream():
                 completed = len(all_parsed_checks)
                 yield f"data: {json.dumps({'type': 'progress', 'completed': completed, 'total': total}, ensure_ascii=False)}\n\n"
 
-            # 预览必须在本地模板解析完成后立即可用。AI 补充依赖外部模型，
-            # 网络超时时不能让用户误以为 Excel 解析失败或无限停在 100%。
-            classification_error = '已使用本地确定性规则模板解析；复杂写法已标记为需人工完善。'
+            # 模板未命中的条目再使用“规则库结构参考 + AI”补充分类。调用失败
+            # 会保留本地 CUSTOM/人工完善状态，不能让 AI 影响已验证模板结果。
+            yield f"data: {json.dumps({'type': 'progress', 'completed': total, 'total': total, 'phase': 'ai_enrich'}, ensure_ascii=False)}\n\n"
+            enrich = enrich_local_checks_with_llm(rows, all_parsed_checks)
+            if enrich['enriched_count']:
+                classification_source = 'local+llm'
+            classification_error = enrich['message'] or classification_error
 
             # 构建完整结果
             from dataclasses import asdict as _asdict
@@ -1267,7 +1331,7 @@ def build_dvp():
         request.files['file'].save(save_path)
 
     try:
-        parsed = parse_dvp_excel(save_path)
+        parsed = parse_dvp_excel(save_path, enrich_with_llm=True)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
         executable_checks, pending_manual_checks = _next_step_checks(parsed['parsed_checks'])
         rules = generate_rules(executable_checks)
@@ -1638,6 +1702,7 @@ def _load_push_selector_hints(project, rdmp_params):
 def push_dvp():
     try:
         rdmp_params = _rdmp_params_from_request()
+        selected_check_types = _selected_build_check_types()
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1655,9 +1720,10 @@ def push_dvp():
 
     try:
         # 先解析 DVP 并生成规则草案（与构建预览保持一致，避免重复 OID）
-        parsed = parse_dvp_excel(save_path)
+        parsed = parse_dvp_excel(save_path, enrich_with_llm=True)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
-        executable_checks, pending_manual_checks = _next_step_checks(parsed['parsed_checks'])
+        scoped_checks = _filter_checks_by_type(parsed['parsed_checks'], selected_check_types)
+        executable_checks, pending_manual_checks = _next_step_checks(scoped_checks)
         rules = generate_rules(executable_checks)
 
         data = push_dvp_to_rdmp(
@@ -1671,12 +1737,13 @@ def push_dvp():
             dry_run=rdmp_params['dry_run'],
             selector_hints=_load_push_selector_hints(project, rdmp_params),
         )
-        required_metrics = summarize_required_rules(parsed['parsed_checks'], rules, data['results'])
+        required_metrics = summarize_required_rules(scoped_checks, rules, data['results'])
         data['required_metrics'] = required_metrics
         data['summary']['required_metrics'] = required_metrics
         data['summary']['excluded_manual'] = len(pending_manual_checks)
         data['summary']['excluded_manual_rules'] = _manual_rule_briefs(pending_manual_checks)
         data['excluded_manual_count'] = len(pending_manual_checks)
+        data['selected_check_types'] = selected_check_types
         try:
             record = create_push_record(
                 filename=_dvp_display_filename(safe_name),
@@ -1703,6 +1770,7 @@ def push_dvp_stream():
     """SSE 流式推送：解析进度 + 逐条推送进度 + 完成结果。"""
     try:
         rdmp_params = _rdmp_params_from_request()
+        selected_check_types = _selected_build_check_types()
     except ValueError as exc:
         return jsonify({'code': 400, 'message': str(exc)}), 400
 
@@ -1752,7 +1820,8 @@ def push_dvp_stream():
             # 阶段3：生成规则
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
-            executable_checks, pending_manual_checks = _next_step_checks(parsed_checks_dicts)
+            scoped_checks = _filter_checks_by_type(parsed_checks_dicts, selected_check_types)
+            executable_checks, pending_manual_checks = _next_step_checks(scoped_checks)
             rules = generate_rules(executable_checks)
 
             # 阶段4：逐条推送
@@ -1825,12 +1894,13 @@ def push_dvp_stream():
             if outcome.get('error'):
                 raise outcome['error']
             data = outcome['data']
-            required_metrics = summarize_required_rules(parsed_checks_dicts, rules, data['results'])
+            required_metrics = summarize_required_rules(scoped_checks, rules, data['results'])
             data['required_metrics'] = required_metrics
             data['summary']['required_metrics'] = required_metrics
             data['summary']['excluded_manual'] = len(pending_manual_checks)
             data['summary']['excluded_manual_rules'] = _manual_rule_briefs(pending_manual_checks)
             data['excluded_manual_count'] = len(pending_manual_checks)
+            data['selected_check_types'] = selected_check_types
             try:
                 record = create_push_record(
                     filename=_dvp_display_filename(safe_name),
@@ -1857,6 +1927,8 @@ def push_dvp_stream():
 @app.route('/api/dvp/push-history', methods=['GET'])
 def push_history():
     project_id = (request.args.get('project_id') or '').strip() or None
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后读取记录'}), 400
     records = list_push_records(project_id, limit=20)
     for record in records:
         record['created_at'] = format_beijing_time(record['created_at'])
@@ -1865,20 +1937,36 @@ def push_history():
 
 @app.route('/api/dvp/push-history/<record_id>', methods=['GET'])
 def push_history_detail(record_id):
+    project_id = (request.args.get('project_id') or '').strip()
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后读取记录'}), 400
     record = get_push_record(record_id)
-    if not record:
+    if not record or record.get('local_project_id') != project_id:
         return jsonify({'code': 404, 'message': '推送记录不存在'}), 404
     record['created_at'] = format_beijing_time(record['created_at'])
     return jsonify({'code': 0, 'data': record})
 
 
+@app.route('/api/dvp/push-history/<record_id>', methods=['DELETE'])
+def delete_push_history(record_id):
+    project_id = (request.args.get('project_id') or '').strip()
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后删除记录'}), 400
+    if not delete_push_record(record_id, local_project_id=project_id):
+        return jsonify({'code': 404, 'message': '当前项目中记录不存在'}), 404
+    return jsonify({'code': 0, 'message': '推送与试运行记录已删除'})
+
+
 @app.route('/api/dvp/history', methods=['GET'])
 def build_history():
     project_id = (request.args.get('project_id') or '').strip()
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后读取记录'}), 400
     try:
         records = BuildRecord.objects(project_id=project_id).limit(20) if project_id else BuildRecord.objects().limit(20)
         data = [{
             'id': str(r.id),
+            'project_id': r.project_id,
             'filename': r.filename,
             'total_rows': r.total_rows,
             'type_stats': r.type_stats,
@@ -1900,8 +1988,13 @@ def build_history():
 
 @app.route('/api/dvp/history/<record_id>', methods=['GET'])
 def build_history_detail(record_id):
+    project_id = (request.args.get('project_id') or '').strip()
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后读取记录'}), 400
     try:
         record = BuildRecord.objects.get(id=record_id)
+        if record.project_id != project_id:
+            return jsonify({'code': 404, 'message': '当前项目中记录不存在'}), 404
         rules = [{
             'rule_oid': r.rule_oid,
             'rule_name': r.rule_name,
@@ -1919,6 +2012,7 @@ def build_history_detail(record_id):
             'code': 0,
             'data': {
                 'id': str(record.id),
+                'project_id': record.project_id,
                 'filename': record.filename,
                 'total_rows': record.total_rows,
                 'type_stats': record.type_stats,
@@ -1931,12 +2025,13 @@ def build_history_detail(record_id):
         print(f'[warn] MongoDB 读取历史详情失败({record_id})，降级到 JSON: {exc}')
         try:
             record = get_build_record(record_id)
-            if not record:
+            if not record or record.get('project_id') != project_id:
                 return jsonify({'code': 404, 'message': '记录不存在'}), 404
             return jsonify({
                 'code': 0,
                 'data': {
                     'id': record['id'],
+                    'project_id': record['project_id'],
                     'filename': record['filename'],
                     'total_rows': record['total_rows'],
                     'type_stats': record['type_stats'],
@@ -1951,14 +2046,19 @@ def build_history_detail(record_id):
 
 @app.route('/api/dvp/history/<record_id>', methods=['DELETE'])
 def delete_build_history(record_id):
+    project_id = (request.args.get('project_id') or '').strip()
+    if not project_id:
+        return jsonify({'code': 400, 'message': '请选择项目后删除记录'}), 400
     try:
         record = BuildRecord.objects.get(id=record_id)
+        if record.project_id != project_id:
+            return jsonify({'code': 404, 'message': '当前项目中记录不存在'}), 404
         record.delete()
         return jsonify({'code': 0, 'message': '构建记录已删除'})
     except Exception as exc:
         print(f'[warn] MongoDB 删除历史失败({record_id})，降级到 JSON: {exc}')
         try:
-            if delete_build_record(record_id):
+            if delete_build_record(record_id, project_id=project_id):
                 return jsonify({'code': 0, 'message': '构建记录已删除'})
             return jsonify({'code': 404, 'message': '记录不存在'}), 404
         except Exception:
