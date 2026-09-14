@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,6 +25,11 @@ class PushRecordStoreTests(unittest.TestCase):
                     dry_run=False,
                     summary={},
                     results=[],
+                )
+
+                self.assertEqual(
+                    datetime.fromisoformat(first['created_at']).tzinfo,
+                    timezone.utc,
                 )
 
                 self.assertFalse(push_record_store.delete_push_record(first['id'], local_project_id='project-b'))

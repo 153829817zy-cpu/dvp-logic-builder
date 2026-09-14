@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, request, send_file, stream_with_context
 from flask_cors import CORS
-from mongoengine import connect
+from mongoengine import connect, disconnect
 
 from config import MONGODB_URI, UPLOAD_DIR, MAX_CONTENT_LENGTH, RDMP_API_BASE, RDMP_TOKEN, SECRET_KEY
 from utils.time_format import format_beijing_time
@@ -55,7 +55,7 @@ else:
 
 _BUILD_CHECK_TYPES = {
     'REQUIRED', 'CONDITIONAL_REQUIRED', 'COMPARISON', 'LAB',
-    'INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION', 'DERIVED_CALCULATE', 'CUSTOM',
+    'INTABLE_ACTIVATION', 'DYNAMIC_ACTIVATION', 'DERIVED_CALCULATE', 'VERIFIED_REBIND', 'CUSTOM',
 }
 
 
@@ -97,6 +97,13 @@ try:
     if _boot_cfg and _boot_cfg.cursor_api_key:
         mirror_agent_config_to_file(_boot_cfg)
 except Exception as exc:
+    # `connect()` may have already created a client before the first query proves
+    # the server is unavailable. Close that partial client so local JSON-fallback
+    # mode does not leave an unclosed MongoClient warning in tests or on startup.
+    try:
+        disconnect(alias='default')
+    except Exception:
+        pass
     print(f'[warn] MongoDB 连接失败，历史记录功能不可用: {exc}')
 
 from services.project_init import reset_stuck_initializing
@@ -1122,6 +1129,10 @@ def _attach_form_oids(parsed_checks: list[dict], project: dict | None):
             )
         except (KeyError, TypeError, ValueError, FileNotFoundError):
             selector_hints = {}
+    # 对复杂写法，优先检查当前项目已缓存的已发布规则是否存在“编号/文案完全
+    # 一致”的 AST；命中后仍在推送时重绑定当前 selector，而不是复制旧规则。
+    from services.verified_rule_rebind import apply_verified_rule_rebinds
+    parsed_checks = apply_verified_rule_rebinds(parsed_checks, project)
     result = resolve_batch(
         expand_visit_scoped_checks(parsed_checks, selector_hints=selector_hints), project,
         selector_hints=selector_hints,
@@ -1148,6 +1159,15 @@ def _manual_rule_briefs(pending_manual_checks: list[dict]) -> list[dict]:
             'manual_reason': check.get('manual_reason') or '需人工完善',
         })
     return briefs
+
+
+def _check_type_stats(checks: list[dict]) -> dict[str, int]:
+    """按表单匹配、已验证 AST 重绑定后的最终分类统计。"""
+    stats: dict[str, int] = {}
+    for check in checks:
+        check_type = str(check.get('check_type') or 'CUSTOM')
+        stats[check_type] = stats.get(check_type, 0) + 1
+    return stats
 
 
 
@@ -1195,6 +1215,7 @@ def parse_dvp():
     try:
         parsed = parse_dvp_excel(save_path, enrich_with_llm=True)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['type_stats'] = _check_type_stats(parsed['parsed_checks'])
         # 预览是当前步骤，必须完整展示自动和待人工完善规则，供用户处理。
         rules = generate_rules(parsed['parsed_checks'])
         required_metrics = summarize_required_rules(parsed['parsed_checks'], rules)
@@ -1280,12 +1301,9 @@ def parse_dvp_stream():
 
             # 构建完整结果
             from dataclasses import asdict as _asdict
-            type_stats = {}
-            for p in all_parsed_checks:
-                type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
-
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
+            type_stats = _check_type_stats(parsed_checks_dicts)
             # 预览保留全部规则；门禁从“本地构建草案”开始生效。
             rules = generate_rules(parsed_checks_dicts)
             required_metrics = summarize_required_rules(parsed_checks_dicts, rules)
@@ -1333,6 +1351,7 @@ def build_dvp():
     try:
         parsed = parse_dvp_excel(save_path, enrich_with_llm=True)
         parsed['parsed_checks'], form_mapping = _attach_form_oids(parsed['parsed_checks'], project)
+        parsed['type_stats'] = _check_type_stats(parsed['parsed_checks'])
         executable_checks, pending_manual_checks = _next_step_checks(parsed['parsed_checks'])
         rules = generate_rules(executable_checks)
         required_metrics = summarize_required_rules(parsed['parsed_checks'], rules)
@@ -1460,12 +1479,9 @@ def build_dvp_stream():
 
             yield f"data: {json.dumps({'type': 'progress', 'completed': total, 'total': total, 'phase': 'save'}, ensure_ascii=False)}\n\n"
 
-            type_stats = {}
-            for p in all_parsed_checks:
-                type_stats[p.check_type] = type_stats.get(p.check_type, 0) + 1
-
             parsed_checks_dicts = [_asdict(p) for p in all_parsed_checks]
             parsed_checks_dicts, form_mapping = _attach_form_oids(parsed_checks_dicts, project)
+            type_stats = _check_type_stats(parsed_checks_dicts)
             executable_checks, pending_manual_checks = _next_step_checks(parsed_checks_dicts)
             rules = generate_rules(executable_checks)
             required_metrics = summarize_required_rules(parsed_checks_dicts, rules)

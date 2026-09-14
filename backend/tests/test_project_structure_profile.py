@@ -38,6 +38,43 @@ class ProjectStructureProfileTests(unittest.TestCase):
         self.assertTrue(ae['has_repeatable_node'])
         self.assertEqual(ae['visit_names'], ['筛选期'])
         self.assertEqual(profile['summary']['forms_without_cached_visit_relation'], 0)
+        self.assertEqual(ae['scope_type'], 'LOG_REPEATABLE')
+        dm = next(form for form in profile['forms'] if form['oid'] == 'DM')
+        self.assertEqual(dm['scope_type'], 'NORMAL_SINGLE_VISIT')
+
+    def test_profile_reads_rdmp_apply_event_codes_for_multi_visit_normal_form(self):
+        visits = [
+            {'id': 'visit-0', 'code': 'V0', 'cnName': '基线', 'type': 1},
+            {'id': 'visit-1', 'code': 'V1', 'cnName': '治疗日', 'type': 1},
+        ]
+        forms = [{'id': 'VS', 'oid': 'VS', 'formName': '生命体征', 'applyEvent': 'V0,V1'}]
+        groups = [{'id': 'VSG', 'oid': 'VSG', '_form_id': 'VS', 'formGroupName': '生命体征', 'repeatability': False}]
+
+        profile = build_structure_profile(visits, forms, groups, [])
+
+        form = profile['forms'][0]
+        self.assertEqual(form['visit_names'], ['基线', '治疗日'])
+        self.assertEqual(form['scope_type'], 'NORMAL_MULTI_VISIT')
+        self.assertEqual(profile['summary']['matrix_relation_count'], 2)
+
+    def test_profile_prefers_group_form_ids_over_stale_cache_form_id(self):
+        forms = [
+            {'id': 'DM', 'oid': 'DM', 'formName': '人口学资料', 'visitEventId': 'V1'},
+            {'id': 'AE', 'oid': 'AE', 'formName': '不良事件', 'visitEventId': 'V1'},
+        ]
+        groups = [
+            # _form_id 是缓存抓取上下文，formIds 是 RDMP 返回的真实所属表单。
+            {'id': 'AELOG', 'oid': 'AELOG', '_form_id': 'DM', 'formIds': 'AE',
+             'formGroupName': '不良事件记录', 'repeatability': True},
+            {'id': 'DMG', 'oid': 'DMG', '_form_id': 'DM', 'formIds': 'DM',
+             'formGroupName': '基本资料', 'repeatability': False},
+        ]
+        profile = build_structure_profile(self.visits, forms, groups, [])
+
+        ae = next(form for form in profile['forms'] if form['oid'] == 'AE')
+        dm = next(form for form in profile['forms'] if form['oid'] == 'DM')
+        self.assertEqual(ae['scope_type'], 'LOG_REPEATABLE')
+        self.assertEqual(dm['scope_type'], 'NORMAL_SINGLE_VISIT')
 
     def test_profile_can_be_written_and_loaded_from_project_cache(self):
         with tempfile.TemporaryDirectory() as directory:

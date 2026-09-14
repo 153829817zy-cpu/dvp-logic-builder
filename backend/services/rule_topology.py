@@ -124,6 +124,8 @@ def diagnose_rule_topology(check: dict, profile: dict | None = None) -> dict:
             'oid': form_oid or str((form or {}).get('oid') or ''),
             'name': str(check.get('target_form') or row.get('form_name') or ''),
             'has_repeatable_node': has_repeatable_node,
+            'scope_type': str((form or {}).get('scope_type') or 'UNKNOWN'),
+            'repeatable_group_names': list((form or {}).get('repeatable_group_names') or []),
         },
         'blockers': blockers,
         'automation_ready': not blockers,

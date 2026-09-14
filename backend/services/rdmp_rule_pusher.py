@@ -21,6 +21,7 @@ from services.expression_builder import (
     build_or_expression,
     build_group_expression,
     build_time_diff_expression,
+    build_not_time_serial_expression,
     build_time_diff_within_a_day_expression,
     build_to_time_stamp_expression,
     build_to_number_expression,
@@ -29,6 +30,7 @@ from services.expression_builder import (
     build_include_expression,
     build_numeric_comparison_expression,
     build_range_expression,
+    build_get_site_code_equals_expression,
     build_activation_detail,
     build_arithmetic_expression,
     build_bmi_expression,
@@ -40,6 +42,8 @@ from services.rdmp_client import RdmpApiError, RdmpAuthenticationError, RdmpClie
 from services.rule_selector_hints import condition_hint, hint_matches_draft, lookup_rule_selector_hint
 from services.visit_scope import scope_from_selector_path
 from services.project_semantic_mapping import map_field_reference
+from services.rule_ast_binding import build_current_project_bindings
+from services.rule_ast_compiler import compile_supported_rule, is_rebindable_logic_check
 
 
 @dataclass
@@ -250,6 +254,13 @@ def push_one_rule(
     parsed.dvp_row = check.get('dvp_row', {})
     row = parsed.dvp_row
 
+    if parsed.check_type == 'VERIFIED_REBIND':
+        _push_verified_rebind_rule(
+            client, parsed, draft, project_id=project_id, version_id=version_id,
+            snapshot_id=snapshot_id, dry_run=dry_run, result=result, visit_map=visit_map,
+        )
+        return
+
     # 显式目标路径优先于 DVP 当前行。后续同上下文条件和 LAB 伴随字段也必须
     # 沿用这组有效值，不能悄悄退回到当前行的访视/表单。
     target_visit = parsed.target_visit or row.get('visit', '')
@@ -325,6 +336,10 @@ def push_one_rule(
         condition_terms = []
         for clause_index, clause in enumerate(clauses):
             clause_hint = condition_hint(rule_hint, clause_index)
+            operator = clause.get('operator', 'EQUAL')
+            if operator == 'SITE_CODE_EQUAL':
+                condition_terms.append(build_get_site_code_equals_expression(clause.get('value', '')))
+                continue
             clause_visit = clause.get('visit') or target_visit
             clause_form = clause.get('form') or target_form
             same_visit = clause_visit == target_visit
@@ -356,11 +371,13 @@ def push_one_rule(
             )
             if same_visit and not clause_hint:
                 cond = bind_to_target_instance(cond, target)
-            operator = clause.get('operator', 'EQUAL')
-            if operator not in ('EQUAL', 'NOT_NA', 'INCLUDE', 'NOT_INCLUDE'):
+            if operator not in ('EQUAL', 'NOT_NA', 'IS_NA', 'INCLUDE', 'NOT_INCLUDE'):
                 raise ValueError(f'不支持的条件操作符: {operator}')
             if operator == 'NOT_NA':
                 condition_terms.append(build_not_na_expression(cond))
+                continue
+            if operator == 'IS_NA':
+                condition_terms.append(build_is_na_expression(cond))
                 continue
 
             raw_values = [value.strip() for value in str(clause.get('value') or '').split('||') if value.strip()]
@@ -497,7 +514,7 @@ def push_one_rule(
             )
             condition_exp = build_and_expression([build_not_na_expression(target), build_not_na_expression(reference)])
             iff = False
-        elif operator in ('DATE_BEFORE_FIELD', 'DATE_AFTER_FIELD', 'DATE_BEFORE_FIELD_OFFSET', 'DATE_AFTER_FIELD_OFFSET', 'DATE_NOT_SAME_DAY', 'DATE_APART_GT', 'DATE_APART_LT', 'DATE_APART_OUTSIDE_RANGE'):
+        elif operator in ('DATE_BEFORE_FIELD', 'DATE_AFTER_FIELD', 'DATE_BEFORE_FIELD_OFFSET', 'DATE_AFTER_FIELD_OFFSET', 'DATE_NOT_SAME_DAY', 'DATE_APART_GT', 'DATE_APART_LT', 'DATE_APART_OUTSIDE_RANGE', 'TIME_OUTSIDE_RANGE'):
             reference = resolve_field(
                 client, snapshot_id=snapshot_id, version_id=version_id,
                 field_label=parsed.comparison_right_field,
@@ -506,7 +523,14 @@ def push_one_rule(
                 visit_name=parsed.comparison_right_visit or row.get('visit', ''),
                 project_id=project_id, visit_map=visit_map,
             )
-            if operator in ('DATE_APART_GT', 'DATE_APART_LT'):
+            if operator == 'TIME_OUTSIDE_RANGE':
+                result_exp = build_not_time_serial_expression(
+                    target, reference,
+                    unit=parsed.comparison_time_unit,
+                    lower_bound=parsed.comparison_value,
+                    upper_bound=parsed.comparison_upper_value,
+                )
+            elif operator in ('DATE_APART_GT', 'DATE_APART_LT'):
                 result_exp = build_date_apart_expression(target, reference)
                 result_exp += [{
                     'type': 'SYMBOL',
@@ -863,6 +887,54 @@ def push_one_rule(
         result.rdmp_rule_id = None
 
 
+def _push_verified_rebind_rule(
+    client: RdmpClient,
+    parsed: ParsedCheck,
+    draft: dict,
+    *,
+    project_id: int,
+    version_id: int,
+    snapshot_id: int,
+    dry_run: bool,
+    result: PushResult,
+    visit_map: Optional[dict],
+) -> None:
+    """重新绑定当前项目中已验证的完整规则 AST，再执行 grammarCheck。"""
+    ast = parsed.verified_rule_ast or {}
+    if not is_rebindable_logic_check(ast):
+        raise ValueError('已验证规则 AST 不完整或包含未支持函数，无法安全重绑定')
+    bindings = build_current_project_bindings(
+        client, ast, project_id=project_id, version_id=version_id,
+        snapshot_id=snapshot_id, visit_map=visit_map,
+    )
+    detail = compile_supported_rule(ast, bindings)
+    # 文案已在匹配时做过规范化全等校验；仍以当前 DVP 文案作为最终查询文本。
+    detail['queryExp'] = build_query_expression(draft.get('query_desc') or draft.get('rule_desc') or '')
+    grammar_data = (client.grammar_check(detail).get('data') or {})
+    result.grammar_valid = grammar_data.get('validOrNot')
+    if not result.grammar_valid:
+        result.status = 'failed'
+        result.message = grammar_data.get('completeSentence') or '已验证表达式重绑定后的语法校验未通过'
+        return
+    if dry_run:
+        result.status = 'dry_run_ok'
+        result.message = f'已验证表达式重绑定通过（{len(bindings)} 个对象已重新解析；试运行未创建）'
+        return
+    oid = draft.get('rule_oid') or client.generate_rule_oid()
+    client.create_rule(build_create_rule_payload(
+        oid=oid,
+        name=draft.get('rule_name', ''),
+        desc=draft.get('rule_desc', ''),
+        project_id=project_id,
+        version_id=version_id,
+        snapshot_id=snapshot_id,
+        detail=detail,
+    ))
+    result.status = 'success'
+    result.rule_oid = oid
+    result.message = f'已验证表达式重绑定成功（{len(bindings)} 个对象已重新解析）'
+
+
 def _hint_kwargs(hint: Optional[dict], *, fallback_scope: str = '', fallback_form_oid: str = '') -> dict:
     """仅传入结构 OID；UID/contextKey 必须由当前快照重新生成。
 
@@ -926,7 +998,7 @@ def _push_derived_calculation_rule(
             for label in parsed.derived_input_fields
         }
         condition_exp = build_arithmetic_expression(parsed.derived_expression, field_selectors)
-        calculation_label = '四则运算'
+        calculation_label = '显式公式'
     else:
         raise ValueError('暂不支持该衍生计算函数或参数')
     detail = build_derived_calculate_detail(
@@ -968,9 +1040,14 @@ def _push_activation_rule(
     condition_selectors = []
     condition_terms = []
     for clause in clauses:
+        condition_mapping = map_field_reference(
+            project_id=project_id,
+            form_name=clause.get('form') or row.get('form_name', ''),
+            field_label=clause.get('field', ''),
+        )
         condition = resolve_field(
-            client, snapshot_id=snapshot_id, version_id=version_id, field_label=clause.get('field', ''),
-            form_name=clause.get('form') or row.get('form_name', ''), visit_name=clause.get('visit') or row.get('visit', ''),
+            client, snapshot_id=snapshot_id, version_id=version_id, field_label=condition_mapping.field_label,
+            form_name=condition_mapping.form_name, visit_name=clause.get('visit') or row.get('visit', ''),
             group_name=clause.get('group', ''),
             project_id=project_id, visit_map=visit_map,
         )
@@ -979,7 +1056,8 @@ def _push_activation_rule(
         if operator == 'NOT_NA':
             condition_terms.append(build_not_na_expression(condition))
             continue
-        values = [value.strip() for value in str(clause.get('value') or '').split('||') if value.strip()]
+        raw_value = condition_mapping.value_override or str(clause.get('value') or '')
+        values = [value.strip() for value in raw_value.split('||') if value.strip()]
         if not values or operator not in ('EQUAL', 'INCLUDE', 'NOT_INCLUDE'):
             raise ValueError(f'激活规则不支持的条件操作符或条件值: {operator}')
         terms = [

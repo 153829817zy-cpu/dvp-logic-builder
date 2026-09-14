@@ -23,6 +23,16 @@ from services.rule_selector_hints import lookup_rule_selector_hint
 LAB_FIELD_OIDS = frozenset({'SYSLBORRES', 'LBCLSIG', 'ZCZFW'})
 _LAB_FORM_WORDS = ('实验室', '检验', '化验')
 
+# 仅记录已由同一项目 RDMP 表单快照证实的一对一旧称。它不是全局同义词：不同
+# 方案中“入组结果”“实验室检查”可能对应完全不同的 CRF 结构，因此必须按 RDMP
+# 项目 ID 限定，并且目标名称仍需存在于本地快照后才会生效。
+_VERIFIED_PROJECT_FORM_ALIASES: dict[int, dict[str, str]] = {
+    1701: {
+        '不良事件问题页': '不良事件（adverse event, AE）记录表问题页',
+        '实验室检查': '实验室',
+    },
+}
+
 
 # ── 数据结构 ──
 
@@ -130,6 +140,22 @@ def _looks_like_lab_form_name(value: str) -> bool:
     """限制非 LAB 类型的结构发现，避免任意未匹配表单扩成全部实验室子表单。"""
     text = _normalized_form_name(value)
     return any(word in text for word in _LAB_FORM_WORDS)
+
+
+def _verified_project_form_alias(
+    project: dict | None, form_name: str, ctx: FormResolutionContext,
+) -> str:
+    """返回经当前项目快照验证的 DVP 旧表单名称对应 CRF 名称。
+
+    未知项目、未列别名或快照没有目标表单时都原样返回，保证不因为别名表过期
+    而扩大表单匹配范围。
+    """
+    try:
+        project_id = int((project or {}).get('rdmp_project_id') or 0)
+    except (TypeError, ValueError):
+        project_id = 0
+    target = _VERIFIED_PROJECT_FORM_ALIASES.get(project_id, {}).get(form_name)
+    return target if target and target in ctx.name_index else form_name
 
 
 # ── LAB 结构自动发现 ──
@@ -402,7 +428,19 @@ def resolve_batch(
             expanded.append({**check, 'dvp_row': new_row})
             continue
 
-        matches = resolve_form_oid(check_type, form_name, ctx)
+        resolved_form_name = _verified_project_form_alias(project, form_name, ctx)
+        matches = resolve_form_oid(check_type, resolved_form_name, ctx)
+        if resolved_form_name != form_name:
+            # 匹配详情继续展示用户 DVP 中的原始旧称；真正进入对象解析和推送的
+            # form_name 则使用已验证的 CRF 名称，避免后续字段解析重新按旧称失败。
+            matches = [FormMatch(
+                dvp_form_name=form_name,
+                rdmp_form_name=match.rdmp_form_name,
+                rdmp_form_oid=match.rdmp_form_oid,
+                rdmp_form_id=match.rdmp_form_id,
+                match_level='verified_project_alias',
+                is_lab_capable=match.is_lab_capable,
+            ) for match in matches]
         if row.get('check_id'):
             # 已发布规则没有 selector hint 时维持旧行为。唯一例外是 DVP 明确写出
             # 括号复合实验室表单，且拆出的子表单被结构证实为 LAB，才安全展开。
@@ -439,6 +477,10 @@ def resolve_batch(
                 })
                 new_row = dict(row)
                 new_row['form_oid'] = m.rdmp_form_oid
+                if m.match_level == 'verified_project_alias':
+                    new_row['form_name_source'] = form_name
+                    new_row['form_name'] = m.rdmp_form_name
+                    new_row['form_oid_source'] = 'VERIFIED_PROJECT_ALIAS'
                 if m.match_level == 'bracket_split' and m.is_lab_capable:
                     new_row['form_oid_source'] = 'COMPOSITE_LAB_FORM'
                 expanded.append({**check, 'dvp_row': new_row})

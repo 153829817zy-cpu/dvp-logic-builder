@@ -160,6 +160,7 @@ def generate_single_rule(check: dict, form_seq: int = 0, fallback_oid: str = '')
         'comparison_right_auxiliary_form': parsed.comparison_right_auxiliary_form,
         'comparison_value': parsed.comparison_value,
         'comparison_upper_value': parsed.comparison_upper_value,
+        'comparison_time_unit': parsed.comparison_time_unit,
         'query_desc': query_desc,
         'needs_manual': parsed.needs_manual,
         'manual_reason': parsed.manual_reason,
@@ -184,6 +185,8 @@ def generate_single_rule(check: dict, form_seq: int = 0, fallback_oid: str = '')
         rule.update(_build_activation_rule(parsed, query_desc))
     elif parsed.check_type == 'DERIVED_CALCULATE':
         rule.update(_build_derived_calculation_rule(parsed, query_desc))
+    elif parsed.check_type == 'VERIFIED_REBIND':
+        rule.update(_build_verified_rebind_rule(parsed, query_desc))
     else:
         rule.update(_build_custom_placeholder(parsed, query_desc))
 
@@ -208,7 +211,11 @@ def _require_conditional_parts(parsed: ParsedCheck) -> tuple[str, str, str]:
     target = _require_target(parsed)
     cond_field = (parsed.condition_field or '').strip()
     cond_val = (parsed.condition_value or '').strip()
-    if not cond_field or not cond_val:
+    clauses = parsed.condition_clauses or []
+    has_value_free_condition = any(
+        clause.get('operator') in ('NOT_NA', 'IS_NA') for clause in clauses
+    )
+    if not cond_field or (not cond_val and not has_value_free_condition):
         form_name = parsed.dvp_row.get('form_name') or '未填写表单名'
         raise ValueError(f'表单「{form_name}」无法从质疑描述完整解析条件字段或条件值，无法生成条件表达式')
     return target, cond_field, cond_val
@@ -251,8 +258,20 @@ def _build_required_rule(parsed: ParsedCheck, query_desc: str) -> dict:
 def _build_conditional_required_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     target, cond_field, cond_val = _require_conditional_parts(parsed)
     result_exp = f"isNA({target})"
-    # RDMP logicRule 中条件不带空格：是否再次签署知情同意书='是'
-    condition_exp = f"{cond_field}='{cond_val}'"
+    clauses = parsed.condition_clauses or []
+    if len(clauses) == 1 and clauses[0].get('operator') == 'SITE_CODE_EQUAL':
+        condition_exp = f"getSiteCode(#var_code)='{cond_val}'"
+    elif len(clauses) == 1 and clauses[0].get('operator') == 'IS_NA':
+        condition_exp = f"isNA({cond_field})"
+    elif len(clauses) == 1 and clauses[0].get('operator') == 'NOT_NA':
+        condition_exp = f"notNA({cond_field})"
+    else:
+        # 草案展示与 RDMP 实际推送均把 ``||`` 视为同一字段的多值 OR，不能把
+        # 分隔符原样显示成一个不存在的枚举值。RDMP AST 仍在 pusher 中按每个
+        # 值逐一做 CodeList 映射。
+        values = [value.strip() for value in cond_val.split('||') if value.strip()]
+        terms = [f"{cond_field}='{value}'" for value in values]
+        condition_exp = ' 或 '.join(terms) if terms else f"{cond_field}='{cond_val}'"
     readable = query_desc
     # 与 RDMP 真实 logicRule 对齐：对于「目标」，当{条件}，期望{isNA(目标)}，则触发质疑
     # 注意 RDMP 的"当"在"期望"之前，与通用模板不同
@@ -316,6 +335,21 @@ def _build_custom_placeholder(parsed: ParsedCheck, query_desc: str) -> dict:
     }
 
 
+def _build_verified_rebind_rule(parsed: ParsedCheck, query_desc: str) -> dict:
+    """展示来自同项目已验证 AST 的草案；表达式在试运行时重新绑定。"""
+    return {
+        'readable_rule': query_desc,
+        'logic_expression': '已匹配当前项目已验证规则，将在试运行时重新绑定字段路径',
+        'result_expression': '已验证表达式重绑定',
+        'condition_expression': '',
+        'condition_iff': None,
+        'trigger_mode': 'then',
+        'trigger_query': True,
+        'query_desc': query_desc,
+        'needs_manual': False,
+    }
+
+
 def _build_derived_calculation_rule(parsed: ParsedCheck, query_desc: str) -> dict:
     if parsed.derived_function == 'BMI' and parsed.derived_input_fields == ['身高', '体重']:
         return {
@@ -361,6 +395,18 @@ def _format_derived_expression(tokens: list[dict]) -> str:
     for token in tokens:
         if token.get('kind') == 'FIELD':
             display.append(f"[{token.get('value', '')}]")
+        elif token.get('kind') == 'FUNCTION':
+            args = []
+            for argument in token.get('arguments') or []:
+                if argument.get('kind') == 'FIELD':
+                    args.append(f"[{argument.get('value', '')}]")
+                else:
+                    args.append(str(argument.get('value') or ''))
+            function_name = {
+                'FLOOR': 'floor',
+                'GET_SCORE': 'getScore',
+            }.get(str(token.get('name') or '').upper(), str(token.get('name') or ''))
+            display.append(f"{function_name}({', '.join(args)})")
         else:
             display.append(str(token.get('value') or ''))
     return ''.join(display)

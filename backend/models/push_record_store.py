@@ -6,7 +6,7 @@
 import json
 import threading
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from config import BASE_DIR
 
@@ -42,7 +42,7 @@ def create_push_record(
         'dry_run': dry_run,
         'summary': summary,
         'results': results,
-        'created_at': datetime.utcnow().isoformat(),
+        'created_at': datetime.now(timezone.utc).isoformat(),
     }
     with _FILE_LOCK:
         items = _load_all()

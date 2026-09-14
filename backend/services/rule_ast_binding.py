@@ -92,6 +92,10 @@ def _resolve_reference(
         version_id=version_id,
         project_id=project_id,
         field_label=name,
+        # 已发布表达式的字段 OID 是当前快照内消除同名字段歧义的证据。若新
+        # 快照替换过 OID，resolve_field 会在同一表单/字段组约束下安全回退到
+        # 唯一名称候选；不会把旧 OID 直接复制进新规则。
+        field_oid=str(field.get('oid') or ''),
         form_name=form_name,
         group_name=group_name,
         visit_name=visit_name,

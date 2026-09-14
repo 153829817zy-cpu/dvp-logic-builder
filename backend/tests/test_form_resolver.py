@@ -141,6 +141,38 @@ class FormResolverTests(unittest.TestCase):
         self.assertEqual(row['form_oid_source'], 'PUBLISHED_SELECTOR_HINT')
         self.assertFalse(result['expanded_checks'][0].get('needs_manual'))
 
+    def test_verified_project_alias_rewrites_only_the_confirmed_project_form(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {
+            '不良事件（adverse event, AE）记录表问题页': {
+                'id': '10', 'formName': '不良事件（adverse event, AE）记录表问题页', 'oid': 'aehq',
+            },
+        }
+        check = {
+            'check_type': 'DYNAMIC_ACTIVATION', 'needs_manual': False,
+            'dvp_row': {'seq': 1, 'form_name': '不良事件问题页'},
+        }
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project', 'rdmp_project_id': 1701})
+        row = result['expanded_checks'][0]['dvp_row']
+        self.assertEqual(row['form_name_source'], '不良事件问题页')
+        self.assertEqual(row['form_name'], '不良事件（adverse event, AE）记录表问题页')
+        self.assertEqual(row['form_oid'], 'aehq')
+        self.assertEqual(row['form_oid_source'], 'VERIFIED_PROJECT_ALIAS')
+        self.assertEqual(result['form_mapping']['matched_forms'][0]['dvp_form_name'], '不良事件问题页')
+
+    def test_project_alias_does_not_leak_to_other_projects(self):
+        ctx = FormResolutionContext()
+        ctx.name_index = {
+            '不良事件（adverse event, AE）记录表问题页': {
+                'id': '10', 'formName': '不良事件（adverse event, AE）记录表问题页', 'oid': 'aehq',
+            },
+        }
+        check = {'check_type': 'DYNAMIC_ACTIVATION', 'needs_manual': False, 'dvp_row': {'seq': 1, 'form_name': '不良事件问题页'}}
+        with patch('services.form_resolver.build_resolution_context', return_value=ctx):
+            result = resolve_batch([check], {'id': 'project', 'rdmp_project_id': 9999})
+        self.assertTrue(result['expanded_checks'][0]['needs_manual'])
+
 
 if __name__ == '__main__':
     unittest.main()

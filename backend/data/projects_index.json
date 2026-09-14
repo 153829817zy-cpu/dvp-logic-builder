@@ -31,10 +31,10 @@
     "rdmp_project_name": "脊柱外科手术导航定位系统-春风化雨-BB-202601006",
     "rdmp_version_id": 2039230749349040128,
     "rdmp_snapshot_id": 2048651248646750208,
-    "init_status": "ready",
+    "init_status": "failed",
     "created_at": "2026-09-07T02:07:28.278024",
-    "updated_at": "2026-09-10T09:08:42.519970",
-    "error": "服务重启导致初始化中断，请重新初始化"
+    "updated_at": "2026-09-14T03:00:29.085518",
+    "error": "RDMP 登录已失效，请重新获取 Token 后再试运行"
   },
   {
     "id": "aa7516b84764",

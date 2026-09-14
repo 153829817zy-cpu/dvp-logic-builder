@@ -1,4 +1,5 @@
 import shutil
+import tempfile
 import threading
 from pathlib import Path
 
@@ -26,6 +27,44 @@ def _clear_dir_contents(path: Path):
             shutil.rmtree(item)
         else:
             item.unlink()
+
+
+def _replace_reinit_cache(root: Path, stage_root: Path):
+    """在完整暂存同步成功后，再替换项目学习资料和 RDMP 缓存。
+
+    重新初始化是一次读外部 RDMP、写本地缓存的长任务。旧实现会在鉴权前清空
+    ``learning/`` 与 ``rdmp/``；Token 失效、网络超时或 RDMP 异常时，用户就会
+    同时失去上一次可用缓存。这里以目录级事务保留旧数据，任一步替换失败时恢复。
+    """
+    cache_names = ('learning', 'rdmp')
+    backup_root = Path(tempfile.mkdtemp(prefix='.reinit-backup-', dir=root))
+    moved_old: list[str] = []
+    moved_new: list[str] = []
+    try:
+        for name in cache_names:
+            current = root / name
+            if current.exists():
+                current.rename(backup_root / name)
+                moved_old.append(name)
+        for name in cache_names:
+            staged = stage_root / name
+            if not staged.exists():
+                raise RuntimeError(f'重新初始化暂存结果缺少 {name}/')
+            staged.rename(root / name)
+            moved_new.append(name)
+    except Exception:
+        # 当前目录中可能已有部分新缓存，先移走；再按原状恢复旧缓存。
+        for name in moved_new:
+            current = root / name
+            if current.exists():
+                shutil.rmtree(current)
+        for name in moved_old:
+            previous = backup_root / name
+            if previous.exists():
+                previous.rename(root / name)
+        raise
+    finally:
+        shutil.rmtree(backup_root, ignore_errors=True)
 
 
 def _copy_learning_materials(local_path: str):
@@ -96,6 +135,7 @@ def run_project_init(project_id: str, *, reinit: bool = False):
 
     _running_inits.add(project_id)
     local_path = resolve_project_path(project)
+    stage_root: Path | None = None
 
     def progress(percent, message, steps):
         save_progress(local_path, {
@@ -114,14 +154,16 @@ def run_project_init(project_id: str, *, reinit: bool = False):
         (root / 'dvp').mkdir(parents=True, exist_ok=True)
 
         if reinit:
-            _clear_dir_contents(root / 'learning')
-            _clear_dir_contents(root / 'rdmp')
+            # 不触碰现有缓存；先在同一磁盘的暂存目录同步成功，后续再原子替换。
+            stage_root = Path(tempfile.mkdtemp(prefix='.reinit-stage-', dir=root))
         else:
             for sub in ('learning', 'rdmp', 'dvp'):
                 (root / sub).mkdir(parents=True, exist_ok=True)
 
+        write_root = stage_root if reinit else root
+
         progress(8, '复制学习资料…', [{'step': 'learning', 'message': '复制学习资料', 'status': 'running'}])
-        _copy_learning_materials(local_path)
+        _copy_learning_materials(str(write_root))
 
         manifest = load_manifest(local_path)
         rdmp_cfg = manifest.get('rdmp', {})
@@ -142,13 +184,16 @@ def run_project_init(project_id: str, *, reinit: bool = False):
         sync = RdmpProjectSync(base_url, token)
 
         ctx = sync.sync_to_directory(
-            Path(local_path) / 'rdmp',
+            write_root / 'rdmp',
             local_project_id=project_id,
             project_id=rdmp_cfg['project_id'],
             version_id=rdmp_cfg.get('version_id'),
             snapshot_id=rdmp_cfg.get('snapshot_id'),
             on_progress=progress,
         )
+
+        if reinit:
+            _replace_reinit_cache(root, write_root)
 
         manifest['rdmp']['version_id'] = ctx['version_id']
         manifest['rdmp']['snapshot_id'] = ctx['snapshot_id']
@@ -197,6 +242,8 @@ def run_project_init(project_id: str, *, reinit: bool = False):
         except Exception:
             pass
     finally:
+        if stage_root is not None:
+            shutil.rmtree(stage_root, ignore_errors=True)
         _running_inits.discard(project_id)
 
 

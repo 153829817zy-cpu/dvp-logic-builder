@@ -1,4 +1,5 @@
 import time
+import threading
 from typing import Any
 
 import requests
@@ -12,6 +13,38 @@ from services.llm_connect_test import (
     resolve_api_format,
     test_llm_connection,
 )
+
+
+# AI 补充是可选增强，不能因为 DNS/网络暂时故障反复阻塞 DVP 解析。仅对请求层
+# 网络异常熔断；HTTP 业务错误仍照常返回，便于用户修正模型配置后立即重试。
+_NETWORK_COOLDOWN_SECONDS = 60
+_network_circuit_lock = threading.Lock()
+_network_unavailable_until = 0.0
+_network_unavailable_reason = ''
+
+
+def _network_circuit_error() -> str:
+    with _network_circuit_lock:
+        remaining = _network_unavailable_until - time.monotonic()
+        reason = _network_unavailable_reason
+    if remaining <= 0:
+        return ''
+    return f'模型服务暂时不可达，将在 {max(1, int(remaining))} 秒后自动重试' + (f'：{reason}' if reason else '')
+
+
+def _record_network_failure(error: str) -> None:
+    global _network_unavailable_until, _network_unavailable_reason
+    with _network_circuit_lock:
+        _network_unavailable_until = time.monotonic() + _NETWORK_COOLDOWN_SECONDS
+        # 网络库错误可能很长；页面提示保留可操作摘要，不回显请求配置或载荷。
+        _network_unavailable_reason = str(error or '网络连接失败')[:180]
+
+
+def _clear_network_failure() -> None:
+    global _network_unavailable_until, _network_unavailable_reason
+    with _network_circuit_lock:
+        _network_unavailable_until = 0.0
+        _network_unavailable_reason = ''
 
 
 def _upstream_error_message(
@@ -108,6 +141,15 @@ def invoke_llm_chat(
     if not api_base or not api_key or not model_name:
         return {'success': False, 'message': '', 'error': '大模型配置不完整'}
 
+    circuit_error = _network_circuit_error()
+    if circuit_error:
+        return {
+            'success': False,
+            'message': '',
+            'error': circuit_error,
+            'duration_ms': int((time.time() - t0) * 1000),
+        }
+
     max_tokens = max(16, min(int(max_tokens or 256), 8192))
 
     try:
@@ -158,6 +200,7 @@ def invoke_llm_chat(
                 timeout=timeout,
             )
     except requests.RequestException as exc:
+        _record_network_failure(str(exc))
         return {
             'success': False,
             'message': '',
@@ -166,6 +209,7 @@ def invoke_llm_chat(
         }
 
     duration_ms = int((time.time() - t0) * 1000)
+    _clear_network_failure()
     try:
         body = resp.json() if resp.content else {}
         if not isinstance(body, dict):

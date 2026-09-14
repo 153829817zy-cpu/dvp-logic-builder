@@ -27,6 +27,7 @@ GENERAL_EXPRESSION_FUNCTIONS = {
     'EQUAL', 'NOT_EQUAL', 'IS_NA', 'NOT_NA',
     # 数值与衍生计算（完整规则 JSON 中以 token 表达；此处不执行计算）
     'PLUS', 'MINUS', 'MULTIPLY', 'DIVISION', 'FLOOR', 'BMI', 'GET_SCORE',
+    'CALCULATE_TOTAL_SCORE',
     # 转换、范围、包含与站点函数
     'TO_TIME_STAMP',
     'TO_NUMBER',

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 
 CHUNFENG_PROJECT_ID = 1718
+XINZHIDA_PROJECT_ID = 1701
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class SemanticFieldMapping:
     form_name: str
     condition_field: str = ''
     condition_value: str = ''
+    value_override: str = ''
     reason: str = ''
 
 
@@ -34,7 +36,22 @@ def map_field_reference(
     """
     form = (form_name or '').strip()
     field = (field_label or '').strip()
-    if int(project_id or 0) != CHUNFENG_PROJECT_ID:
+    current_project_id = int(project_id or 0)
+    if current_project_id == XINZHIDA_PROJECT_ID:
+        # 当前项目已发布动态规则 TZ-15 证明：DVP 的旧字段/取值写法对应 AE
+        # 问题页的 AEYN 及其真实 CodeList 展示值。仅在这一完整组合中改写。
+        if (
+            form == '不良事件（adverse event, AE）记录表问题页'
+            and field == '有无不良事件发生'
+        ):
+            return SemanticFieldMapping(
+                '试验期间是否出现不良事件', form,
+                value_override='是（请填写下表）',
+                reason='芯智达已发布规则 TZ-15：有无不良事件发生=是对应 AEYN=是（请填写下表）',
+            )
+        return SemanticFieldMapping(field, form)
+
+    if current_project_id != CHUNFENG_PROJECT_ID:
         return SemanticFieldMapping(field, form)
 
     # 已由项目 CRF 结构核实的命名差异：DVP “妊娠试验”对应 CRF “妊娠检查”。

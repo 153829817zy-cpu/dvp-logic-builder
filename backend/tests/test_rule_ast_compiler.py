@@ -145,6 +145,41 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual(parsed.condition_clauses[0]['visit'], '')
         self.assertFalse(parsed.needs_manual)
 
+    def test_conditional_required_ignores_explicit_form_context_prefix(self):
+        row = DvpRow(
+            seq=81, check_id='LAB-81', visit='V1', form_name='实验室检查', field_label='检查结果',
+            query_desc=(
+                '[实验室检查] [临床意义判断]填写为<正常>或<异常无临床意义>或<异常有临床意义>，'
+                '[检查结果]缺失，请核对。'
+            ),
+        )
+
+        parsed = _fallback_classify(row)
+
+        self.assertEqual(parsed.check_type, 'CONDITIONAL_REQUIRED')
+        self.assertEqual(parsed.target_field, '检查结果')
+        self.assertEqual(parsed.condition_field, '临床意义判断')
+        self.assertEqual(parsed.condition_value, '正常||异常无临床意义||异常有临床意义')
+        self.assertFalse(parsed.needs_manual)
+        self.assertEqual(
+            generate_single_rule(asdict(parsed))['condition_expression'],
+            "临床意义判断='正常' 或 临床意义判断='异常无临床意义' 或 临床意义判断='异常有临床意义'",
+        )
+
+    def test_field_comparison_allows_an_explicit_unbracketed_right_operand(self):
+        row = DvpRow(
+            seq=92, check_id='VS-92', visit='V1', form_name='生命体征',
+            query_desc='[舒张压]大于收缩压，请核对。',
+        )
+
+        parsed = _fallback_classify(row)
+
+        self.assertEqual(parsed.check_type, 'COMPARISON')
+        self.assertEqual(parsed.comparison_operator, 'FIELD_GREATER_THAN')
+        self.assertEqual(parsed.target_field, '舒张压')
+        self.assertEqual(parsed.comparison_right_field, '收缩压')
+        self.assertFalse(parsed.needs_manual)
+
     def test_named_problem_page_condition_is_normalized_as_a_form_reference(self):
         row = DvpRow(
             seq=373, visit='不良事件', form_name='器械缺陷', field_label='器械缺陷是否导致严重不良事件',
@@ -691,6 +726,18 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual({item['contextKey'] for item in bindings.values()}, {'target-start', 'target-end'})
 
     @patch('services.rule_ast_binding.resolve_field')
+    def test_current_project_bindings_use_verified_field_oid_to_disambiguate_same_name_fields(self, resolve_field):
+        selector = source_selector('source-rate', '成功率')
+        selector['selector']['list'][-1]['oid'] = 'MCSUR2'
+        ast = build_rule_ast({'scene': 'LOGIC_CHECK', 'targetObj': selector, 'resultExp': [selector]})
+        resolve_field.return_value = bound_selector('rate-2', '成功率')
+        build_current_project_bindings(
+            object(), ast, project_id=9, version_id=8, snapshot_id=7, visit_map={'来源访视': 1},
+        )
+        self.assertEqual(resolve_field.call_args.kwargs['field_label'], '成功率')
+        self.assertEqual(resolve_field.call_args.kwargs['field_oid'], 'MCSUR2')
+
+    @patch('services.rule_ast_binding.resolve_field')
     def test_current_project_bindings_passes_repeating_group_to_resolver(self, resolve_field):
         selector = source_selector('dose', '剂量')
         selector['selector']['list'].insert(-1, {
@@ -842,6 +889,74 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual(parsed.check_type, 'CONDITIONAL_REQUIRED')
         self.assertFalse(parsed.needs_manual)
         self.assertEqual(parsed.condition_clauses[0]['operator'], 'NOT_NA')
+
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_missing_pair_condition_compiles_to_two_is_na_expressions(self, resolve_field):
+        parsed = _fallback_classify(DvpRow(
+            seq=960, check_id='CM-960', visit='V1', form_name='合并用药记录表',
+            query_desc='[是否持续]未填写，[结束日期]缺失，请核对。',
+        ))
+
+        self.assertEqual(parsed.check_type, 'CONDITIONAL_REQUIRED')
+        self.assertEqual(parsed.condition_clauses[0]['operator'], 'IS_NA')
+        self.assertFalse(parsed.needs_manual)
+        self.assertEqual(generate_single_rule(asdict(parsed))['condition_expression'], 'isNA(是否持续)')
+
+        resolve_field.side_effect = [
+            bound_selector('target', '结束日期'), bound_selector('continued', '是否持续'),
+        ]
+        client = Mock()
+        client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True,
+            result=result, visit_map={'V1': 1},
+        )
+
+        detail = client.grammar_check.call_args.args[0]
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(
+            [node['subType'] for node in detail['conditionExp'] if node.get('type') == 'FUNCTION'],
+            ['IS_NA'],
+        )
+        self.assertEqual(detail['resultExp'][0]['subType'], 'IS_NA')
+
+    @patch('services.rdmp_rule_pusher.compile_supported_rule')
+    @patch('services.rdmp_rule_pusher.build_current_project_bindings')
+    def test_verified_rebind_recompiles_cached_ast_before_grammar_check(self, bindings, compile_rule):
+        source = source_selector('score', '总分')
+        part = source_selector('item', '评分项')
+        ast = build_rule_ast({
+            'scene': 'LOGIC_CHECK', 'targetObj': source, 'triggerQuery': True,
+            'resultExp': [part, {'type': 'SYMBOL', 'subType': 'NOT_EQUAL', 'code': '!='}, source],
+        }, query_text='[总分]与计算结果不一致，请核对。')
+        parsed = ParsedCheck(
+            check_type='VERIFIED_REBIND', check_type_label='已验证规则重绑定', target_field='总分',
+            verified_rule_ast=ast, needs_manual=False,
+            dvp_row={'seq': 1, 'check_id': 'SCORE-01', 'visit': 'V1', 'form_name': '量表',
+                     'query_desc': '[总分]与计算结果不一致，请核对。'},
+        )
+        bindings.return_value = {'source-score': bound_selector('score', '总分')}
+        compile_rule.return_value = {
+            'scene': 'LOGIC_CHECK', 'targetObj': bound_selector('score', '总分'),
+            'resultExp': [], 'queryExp': [],
+        }
+        client = Mock()
+        client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+
+        push_one_rule(
+            client, asdict(parsed), {'rule_oid': 'SCORE-01', 'rule_name': '评分',
+                                     'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1, version_id=2, snapshot_id=3, dry_run=True,
+            result=result, visit_map={'V1': 1},
+        )
+
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(result.grammar_valid, True)
+        self.assertEqual(bindings.call_args.kwargs['snapshot_id'], 3)
+        self.assertEqual(client.grammar_check.call_args.args[0]['queryExp'][0]['content'], parsed.dvp_row['query_desc'])
 
     def test_or_group_preserves_parentheses_when_combined_with_and(self):
         grouped = build_group_expression([
@@ -1018,6 +1133,37 @@ class RuleAstCompilerTests(unittest.TestCase):
         self.assertEqual(result.status, 'dry_run_ok')
         self.assertEqual(detail['scene'], 'DYNAMIC_ACTIVATION')
         self.assertEqual(detail['targetObjs'][0]['frontStyle'], 2)
+
+    @patch('services.rdmp_rule_pusher.resolve_form')
+    @patch('services.rdmp_rule_pusher.resolve_field')
+    def test_xinzhida_verified_ae_activation_alias_uses_published_field_and_value(self, resolve_field, resolve_form):
+        parsed = ParsedCheck(
+            check_type='DYNAMIC_ACTIVATION', check_type_label='动态激活规则',
+            target_field='不良事件（adverse event, AE）记录表',
+            condition_field='有无不良事件发生', condition_value='是',
+            condition_clauses=[{'operator': 'EQUAL', 'field': '有无不良事件发生', 'value': '是'}],
+            activation_target_type='FORM', activation_targets=['不良事件（adverse event, AE）记录表'],
+            activation_target_forms=['不良事件（adverse event, AE）记录表'],
+            activation_target_visits=['量表'],
+            dvp_row={
+                'visit': '量表',
+                'form_name': '不良事件（adverse event, AE）记录表问题页',
+                'query_desc': '[有无不良事件发生]填写为<是>，触发不良事件表。',
+            },
+        )
+        resolve_field.return_value = bound_selector('aeyn', '试验期间是否出现不良事件')
+        resolve_form.return_value = bound_selector('ae', '不良事件（adverse event, AE）记录表')
+        client = Mock(); client.grammar_check.return_value = {'data': {'validOrNot': True}}
+        result = PushResult()
+        push_one_rule(
+            client, asdict(parsed), {'query_desc': parsed.dvp_row['query_desc']},
+            project_id=1701, version_id=2, snapshot_id=3, dry_run=True,
+            result=result, visit_map={'量表': 1},
+        )
+        self.assertEqual(result.status, 'dry_run_ok')
+        self.assertEqual(resolve_field.call_args.kwargs['field_label'], '试验期间是否出现不良事件')
+        rendered = str(client.grammar_check.call_args.args[0]['conditionExp'])
+        self.assertIn('是（请填写下表）', rendered)
 
     @patch('services.rdmp_rule_pusher.resolve_form')
     @patch('services.rdmp_rule_pusher.resolve_field')

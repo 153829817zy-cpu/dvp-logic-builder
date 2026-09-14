@@ -4,6 +4,22 @@ from services.project_semantic_mapping import map_field_reference
 
 
 class ProjectSemanticMappingTests(unittest.TestCase):
+
+    def test_xinzhida_ae_problem_page_alias_is_limited_to_verified_condition(self):
+        mapping = map_field_reference(
+            project_id=1701,
+            form_name='不良事件（adverse event, AE）记录表问题页',
+            field_label='有无不良事件发生',
+        )
+        self.assertEqual(mapping.field_label, '试验期间是否出现不良事件')
+        self.assertEqual(mapping.value_override, '是（请填写下表）')
+        untouched = map_field_reference(
+            project_id=1701,
+            form_name='不良事件（adverse event, AE）记录表问题页',
+            field_label='有无严重不良事件发生',
+        )
+        self.assertEqual(untouched.field_label, '有无严重不良事件发生')
+        self.assertEqual(untouched.value_override, '')
     def test_chunfeng_pregnancy_alias_is_explicit_and_project_scoped(self):
         mapped = map_field_reference(
             project_id=1718, form_name='妊娠试验', field_label='检查类型',

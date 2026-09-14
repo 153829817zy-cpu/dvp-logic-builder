@@ -74,6 +74,33 @@ def build_time_diff_expression(left_selector: dict, right_selector: dict) -> lis
     ]
 
 
+def build_not_time_serial_expression(
+    left_selector: dict,
+    right_selector: dict,
+    *,
+    unit: str,
+    lower_bound: str,
+    upper_bound: str,
+) -> list[dict]:
+    """构建 notTimeSerial(开始, 结束, 单位, 下限, 上限)。"""
+    if unit not in {'yy', 'MM', 'ww', 'dd', 'hh', 'mm', 'ss'}:
+        raise ValueError(f'不支持的 notTimeSerial 时间单位: {unit}')
+    return [
+        {'type': 'FUNCTION', 'subType': 'NOT_TIME_SERIAL', 'expCode': 'notTimeSerial'},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+        _clone_selector(left_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        _clone_selector(right_selector),
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        {'type': 'INPUT', 'content': f"'{unit}'"},
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        {'type': 'INPUT', 'content': str(lower_bound)},
+        {'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','},
+        {'type': 'INPUT', 'content': str(upper_bound)},
+        {'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'},
+    ]
+
+
 def build_time_diff_within_a_day_expression(
     left_selector: dict, right_selector: dict, *, unit: str = 'mm'
 ) -> list[dict]:
@@ -152,10 +179,19 @@ def build_arithmetic_expression(tokens: list[dict], field_selectors: dict[str, d
         kind = token.get('kind')
         value = str(token.get('value') or '')
         if kind == 'FIELD':
-            selector = field_selectors.get(value)
-            if not selector:
-                raise ValueError(f'衍生公式字段「{value}」未解析到 RDMP 对象')
-            expression.append(_clone_selector(selector))
+            expression.extend(_formula_field_expression(value, field_selectors))
+        elif kind == 'FUNCTION':
+            name = str(token.get('name') or '').upper()
+            arguments = token.get('arguments') or []
+            if name == 'FLOOR' and len(arguments) == 1:
+                expression.extend(build_floor_expression(_formula_argument_expression(arguments[0], field_selectors)))
+            elif name == 'GET_SCORE' and len(arguments) == 2:
+                score_type = str((arguments[1] or {}).get('value') or '')
+                expression.extend(build_get_score_expression(
+                    _formula_argument_expression(arguments[0], field_selectors), score_type,
+                ))
+            else:
+                raise ValueError(f'不支持的衍生公式函数或参数: {name}')
         elif kind == 'NUMBER':
             expression.append({'type': 'INPUT', 'content': value})
         elif kind == 'OPERATOR' and value in operator_map:
@@ -167,6 +203,22 @@ def build_arithmetic_expression(tokens: list[dict], field_selectors: dict[str, d
         else:
             raise ValueError(f'不支持的衍生公式 token: {kind}:{value}')
     return expression
+
+
+def _formula_argument_expression(argument: dict, field_selectors: dict[str, dict]) -> list[dict]:
+    kind = argument.get('kind')
+    if kind == 'FIELD':
+        return _formula_field_expression(str(argument.get('value') or ''), field_selectors)
+    if kind == 'NUMBER':
+        return [{'type': 'INPUT', 'content': str(argument.get('value') or '')}]
+    raise ValueError(f'不支持的函数参数: {kind}')
+
+
+def _formula_field_expression(label: str, field_selectors: dict[str, dict]) -> list[dict]:
+    selector = field_selectors.get(label)
+    if not selector:
+        raise ValueError(f'衍生公式字段「{label}」未解析到 RDMP 对象')
+    return [_clone_selector(selector)]
 
 
 def build_date_apart_expression(left_selector: dict, right_selector: dict) -> list[dict]:
@@ -248,6 +300,45 @@ def build_not_equal_expression(field_selector: dict, value: str) -> list[dict]:
         {'type': 'SYMBOL', 'subType': 'NOT_EQUAL', 'code': '!='},
         {'type': 'INPUT', 'content': value},
     ]
+
+
+def build_floor_expression(value_expression: list[dict]) -> list[dict]:
+    """构建 floor(x)，仅用于 DVP 明确写出的衍生计算公式。"""
+    return _build_expression_function('FLOOR', 'floor', [value_expression])
+
+
+def build_get_score_expression(field_expression: list[dict], score_type: str) -> list[dict]:
+    """构建 getScore(量表字段, 计分类型)。"""
+    if not str(score_type).isdigit():
+        raise ValueError('getScore 计分类型必须是整数')
+    return _build_expression_function(
+        'GET_SCORE', 'getScore', [field_expression, [{'type': 'INPUT', 'content': str(score_type)}]],
+    )
+
+
+def build_get_site_code_equals_expression(site_code: str) -> list[dict]:
+    """构建 getSiteCode(#var_code) = '中心编码' 条件。"""
+    code = str(site_code or '').strip()
+    if not code or not all(char.isalnum() or char in {'-', '_'} for char in code):
+        raise ValueError('中心编码仅支持字母、数字、连字符和下划线')
+    return [
+        *_build_expression_function('GET_SITE_CODE', 'getSiteCode', [[{'type': 'INPUT', 'content': '#var_code'}]]),
+        {'type': 'SYMBOL', 'subType': 'EQUAL', 'code': '='},
+        {'type': 'INPUT', 'content': f"'{code}'"},
+    ]
+
+
+def _build_expression_function(sub_type: str, exp_code: str, arguments: list[list[dict]]) -> list[dict]:
+    expression = [
+        {'type': 'FUNCTION', 'subType': sub_type, 'expCode': exp_code},
+        {'type': 'SYMBOL', 'subType': 'LEFT_BRACKET', 'code': '('},
+    ]
+    for index, argument in enumerate(arguments):
+        if index:
+            expression.append({'type': 'SYMBOL', 'subType': 'COMMA', 'code': ','})
+        expression.extend(argument)
+    expression.append({'type': 'SYMBOL', 'subType': 'RIGHT_BRACKET', 'code': ')'})
+    return expression
 
 
 def build_lb_is_normal_expression(

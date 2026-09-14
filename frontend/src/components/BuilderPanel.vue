@@ -349,6 +349,9 @@
             <el-table-column label="目标作用域" width="140" align="center">
               <template #default="{ row }">{{ topologyScopeLabel(row.targetScope) }}</template>
             </el-table-column>
+            <el-table-column label="表单结构" width="145" align="center">
+              <template #default="{ row }">{{ topologyFormScopeLabel(row.formScopeType) }}</template>
+            </el-table-column>
             <el-table-column label="访视关系" width="110" align="center">
               <template #default="{ row }">{{ topologyVisitLabel(row.visitRelation) }}</template>
             </el-table-column>
@@ -707,6 +710,7 @@ const TYPE_LABELS = {
   INTABLE_ACTIVATION: '表内激活',
   DYNAMIC_ACTIVATION: '动态激活',
   DERIVED_CALCULATE: '衍生计算',
+  VERIFIED_REBIND: '已验证规则重绑定',
   CUSTOM: '自定义',
 }
 const checkTypeOptions = Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))
@@ -882,6 +886,7 @@ function normalizeFormMapping(fm) {
       checkId: item.check_id || '-',
       scene: item.scene || '',
       targetScope: item.target_scope || '',
+      formScopeType: item.form?.scope_type || '',
       visitRelation: item.visit_relation || '',
       bindingEvidence: item.binding_evidence || '',
       blockers: item.blockers || [],
@@ -955,6 +960,16 @@ function topologyScopeLabel(scope) {
     CURRENT_REPEAT_CANDIDATE: '当前重复记录候选',
     ALL_REPEAT: '全部重复记录',
     UNKNOWN: '重复结构未确认',
+  }[scope] || scope || '-'
+}
+
+function topologyFormScopeLabel(scope) {
+  return {
+    NORMAL_SINGLE_VISIT: '固定单次表单',
+    NORMAL_MULTI_VISIT: '跨访视复用表单',
+    LOG_REPEATABLE: '重复记录（Log）',
+    COMMON_UNASSIGNED: '未关联访视表单',
+    UNKNOWN: '结构待确认',
   }[scope] || scope || '-'
 }
 
